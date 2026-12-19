@@ -32,8 +32,10 @@ class Template(unittest.TestCase):
     def test_routes_and_payload_version(self):
         events = self.fn["Properties"]["Events"]
         routes = {(e["Properties"]["Method"], e["Properties"]["Path"]) for e in events.values()}
+        # The original four Sprint 11 routes plus the Sprint 12 metadata-only planner.
         self.assertEqual(routes, {("GET", "/api/health"), ("POST", "/api/analyze"),
-                                  ("POST", "/api/check"), ("POST", "/api/validate-evidence")})
+                                  ("POST", "/api/check"), ("POST", "/api/validate-evidence"),
+                                  ("POST", "/api/local-jobs/plan")})
         for e in events.values():
             self.assertEqual(e["Type"], "HttpApi")
             self.assertEqual(e["Properties"]["PayloadFormatVersion"], "2.0")

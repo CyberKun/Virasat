@@ -1,6 +1,6 @@
-# Optional local OpenSearch adapter (Sprint 11 proof)
+# Optional local OpenSearch adapter
 
-This folder holds a local proof of integration. Virasat's cookbook search runs entirely in the browser (`web/src/lib/s11Search.ts`). Nothing here is imported by the web bundle or started by `server.py`, and nothing here reads the vault in `localStorage`. The adapter only ever sees the synthetic fixture.
+The default search runs in the browser (`web/src/lib/s11Search.ts`). The standalone smoke test only uses synthetic data. Sprint 12 adds an opt-in session service for the local app. It can receive selected text and queries after consent. It never reads browser storage directly.
 
 Run `node --expose-gc integrations/opensearch/benchmark.mjs` from the project root with Node 24 to compare the old filter and browser index. The [integration report](../../docs/sprint11-validation.md) also covers the live node.
 
@@ -42,6 +42,20 @@ $env:VIRASAT_OPENSEARCH_LIVE = "1"
 `smoke.py` exits 0 on pass, 1 on mismatch or engine error and 2 when not configured. It creates `virasat-s11-test-<12 hex>`, refuses to proceed if that name exists, and deletes only that index in a `finally` block. Certificate verification stays on. Plain `http` needs `--allow-http` (or `VIRASAT_OPENSEARCH_ALLOW_HTTP=1` for the unit test) and is still loopback-only. Proxies and redirects are never followed. Credentials are read from the environment and never printed.
 
 Remove the variables afterwards with `Remove-Item Env:VIRASAT_OPENSEARCH_*`.
+
+## Sprint 12: per-session search service (`s12_api.py`)
+
+`server.py` mounts `POST /api/local-search/{session,sync,query,remove,revoke}` for the local cookbook. It needs `VIRASAT_LOCAL_SEARCH=1`, a genuine local Cedar runtime (see [`../cedar/README.md`](../cedar/README.md)) and the same `VIRASAT_OPENSEARCH_*` settings as the smoke test. Missing any of them, the service is unavailable and nothing is indexed.
+
+Each browser tab that has consent gets its own `virasat-s12-session-<24 hex>` index, tagged in its mapping `_meta` with the SHA-256 of its capability and an expiry (30 minutes by default, `VIRASAT_LOCAL_SEARCH_TTL` seconds, at most 7200). `SessionIndex` reuses `CookbookIndex` for documents and search. `CookbookIndex` itself still only accepts `virasat-s11-test-*`. The service never modifies an index without that tag, and lists indices read-only to find its own after a restart.
+
+```powershell
+.\local.ps1 -m unittest discover -s integrations/opensearch -v
+# Disposable real node (opt-in). The full-service live test also needs VIRASAT_CEDAR_LIVE=1 and a runtime.
+$env:VIRASAT_OPENSEARCH_LIVE = "1"; $env:VIRASAT_OPENSEARCH_URL = "https://127.0.0.1:9200"
+.\local.ps1 -m unittest discover -s integrations/opensearch -p "test_s12_api.py" -v
+Remove-Item Env:VIRASAT_OPENSEARCH_*
+```
 
 ## Matching rule (same in browser and adapter)
 

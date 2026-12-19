@@ -54,7 +54,7 @@ run. To verify an actual SDK call, follow the [AWS Strands recording instruction
 
 [Build timeline](docs/timeline.md) · [Submission write-up](docs/submission.md)
 
-## Sprint 11 local integrations
+## Local integrations
 
 The default inference path stays on `auto`. On the supported Windows Ollama installation,
 `VIRASAT_LOCAL_ENGINE=strands-compact` runs observation, composition, verification
@@ -62,10 +62,13 @@ and Cooking Rescue through tool-free Strands Agents. The separate `strands`
 Ollama adapter remains experimental on this laptop.
 
 Cookbook search now includes ingredients, instructions, cues and family answers.
-It stays in the browser. The [OpenSearch adapter](integrations/opensearch/README.md)
-checks search parity on synthetic data. The [SAM CLI harness](integrations/sam/README.md)
-serves health and evidence validation locally. It omits the models.
-See [measurements and limitations](docs/sprint11-validation.md).
+Browser search works on its own. On a local installation, the optional
+[OpenSearch adapter](integrations/opensearch/README.md) uses Cedar to restrict
+temporary copies to the session and fields you authorize. The public site has
+no search service connection. The [SAM CLI harness](integrations/sam/README.md)
+can validate job plans locally. The host still runs the models.
+See [Sprint 11](docs/sprint11-validation.md), [Sprint 12](docs/sprint12-validation.md)
+and the [proposed AWS demo budget](docs/aws-demo-budget.md).
 
 ## Evidence, tools and reuse
 

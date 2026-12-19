@@ -2,7 +2,9 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import type { FamilyEntry } from "../lib/family";
 import { Link } from "../lib/router";
 import { indexEntry, matchRecord, parseSearchQuery, type SearchField } from "../lib/s11Search";
+import { useLocalSearch } from "../lib/s12SearchReact";
 import { VaultError, readVault, removeEntry, type VaultReport } from "../lib/vault";
+import { S12SearchPanel } from "../components/S12SearchPanel";
 import "./vault.css";
 
 type Load = { kind: "ready"; report: VaultReport } | { kind: "error"; message: string };
@@ -112,7 +114,10 @@ export function VaultPage() {
     if (confirming) keepRef.current?.focus();
   }, [confirming]);
 
-  const all = state.kind === "ready" ? state.report.entries : [];
+  const all = useMemo(() => (state.kind === "ready" ? state.report.entries : []), [state]);
+  // Optional local search service (local app only, after consent). Browser search stays the fallback.
+  const local = useLocalSearch(all, query);
+  const remote = local.remote;
   // Project and tokenize each saved recipe once per load; keystrokes only look words up.
   const records = useMemo(() => all.map(indexEntry), [all]);
   const { shown, found } = useMemo(() => {
@@ -121,12 +126,15 @@ export function VaultPage() {
     const list = all.filter((e, i) => {
       const hit = matchRecord(records[i], q);
       if (hit.matched) found.set(e.id, foundIn(hit.fields));
-      return hit.matched;
+      // The optional local service may add matches for this exact query and copy, never hide one.
+      const extra = !hit.matched && !!remote?.ids.has(e.id);
+      if (extra) found.set(e.id, "Found by local search");
+      return hit.matched || extra;
     });
     if (sort === "oldest") return { found, shown: [...list].sort((a, b) => a.updatedAt - b.updatedAt) };
     if (sort === "title") return { found, shown: [...list].sort((a, b) => collator.compare(a.edits.title, b.edits.title)) };
     return { found, shown: list }; // readVault already lists newest first
-  }, [all, records, query, sort]);
+  }, [all, records, query, sort, remote]);
 
   const cancel = (id: string) => {
     setConfirming(null);
@@ -164,11 +172,17 @@ export function VaultPage() {
         {all.length > 0 && <Link to="/upload" className="btn btn--primary vault__create">Create a recipe</Link>}
       </header>
       <p className="vault__privacy">
-        Saved recipes stay <strong>in this browser only</strong>. Anyone using this browser profile can read them.
+        Saved recipes are stored <strong>in this browser only</strong> by default. Anyone using this browser profile can read them.
+        {local.allowed && " Optional local search copies selected fields to a service on this computer. "}
         My cookbook saves text without encryption and excludes videos and photos.
         Reopen your original file to watch an upload again. Clearing this site’s data removes saved copies.
         Saving a family copy never changes the original evidence.
       </p>
+
+      {local.allowed && state.kind === "ready" &&
+        (all.length > 0 || local.state.phase !== "off" || local.state.pendingCleanup > 0) && (
+        <S12SearchPanel state={local.state} onEnable={local.enable} onDisable={local.disable} onRetry={local.retry} />
+      )}
 
       <p className="vault__done" role="status">
         {status}
@@ -212,6 +226,7 @@ export function VaultPage() {
               <label htmlFor={`${uid}-q`}>Search your recipes</label>
               <input id={`${uid}-q`} ref={searchRef} type="search" value={query} dir="auto"
                 placeholder="Title, ingredient, step or family answer" autoComplete="off" maxLength={120}
+                enterKeyHint="search"
                 onChange={(e) => setQuery(e.target.value)} />
             </div>
             <div className="vault__field">

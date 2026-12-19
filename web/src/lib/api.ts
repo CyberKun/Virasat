@@ -1,9 +1,10 @@
 /**
  * Client for the local Virasat API (server.py). The routes and shapes here
- * mirror docs/dev-log/WORK.md section A exactly; no other endpoints are used.
+ * support synchronous requests and optional SAM-gated local jobs.
  */
 
 import { publicDemo } from "./site";
+import { createJobClient, jobsEnabled } from "./s12Jobs";
 
 export type EvidenceSource = "speech" | "visual";
 
@@ -166,11 +167,18 @@ export async function getSampleCheck(kind: SampleCheck, signal?: AbortSignal): P
   return parseCheck(await request(`/api/demo/${kind}`, { signal }));
 }
 
+const jobs = createJobClient({
+  enabled: !publicDemo && jobsEnabled(import.meta.env),
+  parseRecipe, parseCheck,
+  makeError: (message, status) => new ApiError(message, status),
+});
+
 export async function checkPhoto(step: Step, jpeg: string, signal?: AbortSignal): Promise<CheckResult> {
   const body = JSON.stringify({ step, jpeg });
   if (new Blob([body]).size > MAX_CHECK_BYTES) {
     throw new ApiError("This photo is too large to check. Try a smaller picture.", 413);
   }
+  if (jobs.enabled) return jobs.checkPhoto(step, jpeg, { signal });
   return parseCheck(
     await request("/api/check", {
       method: "POST",
@@ -197,6 +205,7 @@ export interface AnalyzeHandlers {
  */
 export function analyzeVideo(file: File, handlers: AnalyzeHandlers = {}): Promise<Recipe> {
   if (publicDemo) return Promise.reject(new ApiError("Run Virasat locally to analyse a video.", 0));
+  if (jobs.enabled) return jobs.analyzeVideo(file, handlers);
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/analyze");
