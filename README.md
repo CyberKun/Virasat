@@ -2,6 +2,10 @@
 
 Turn a narrated cooking video into a recipe you can check, edit and keep. Replay a direction, compare spoken instructions with on-screen text and add the details your family knows by heart.
 
+[Open Winter Kitchen](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/) · [Try the interactive walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough)
+
+Replay a licensed recording, jump to a cooking step and save a family answer in your browser. The walkthrough uses saved evidence. [Run locally](#running-the-real-pipeline-locally) to generate recipes or check photos.
+
 ![Virasat home with upload and cookbook links](docs/screenshots/cookbook-home.png)
 
 ## Create your first recipe
@@ -46,7 +50,9 @@ locate the right moment. It cannot confirm a quantity or doneness.
 With the local models installed and clip prepared, run `python show_strands.py`
 to repeat the analysis. The command reports the SDK version, model, elapsed
 time and matched evidence. It never substitutes the saved output for a failed
-run. [Build timeline](docs/timeline.md) · [Submission write-up](docs/submission.md)
+run. To verify an actual SDK call, follow the [AWS Strands recording instructions](docs/demo-runbook.md#show-aws-strands-running-locally).
+
+[Build timeline](docs/timeline.md) · [Submission write-up](docs/submission.md)
 
 ## Evidence, tools and reuse
 
