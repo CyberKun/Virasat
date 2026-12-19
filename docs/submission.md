@@ -2,6 +2,8 @@
 
 A grandmother making gajar ka halwa says “thoda sa” as she pours. A first-time cook needs to see the pour, hear what comes next and know which details to ask her about. Virasat turns a narrated cooking video into steps the family can replay, correct and keep.
 
+[Open Winter Kitchen](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/) · [Try the interactive walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) · [Reproduce the AWS Strands call](demo-runbook.md#show-aws-strands-running-locally)
+
 ## What the camera adds
 
 In our [reviewed halwa example](../contracts/winter.json), step 8 brings together three kinds of evidence. The screen shows ½ cup of sugar at 119.33 seconds. A frame at 121.45 seconds shows a pour. The cardamom label appears at 124.25 seconds, and the Hindi summary links to 128.8 seconds. Treating those moments as simultaneous could attach the wrong ingredient to the gesture.
