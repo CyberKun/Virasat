@@ -1,6 +1,6 @@
 /**
  * Client for the local Virasat API (server.py). The routes and shapes here
- * mirror WORK.md section A exactly; no other endpoints are used.
+ * mirror docs/dev-log/WORK.md section A exactly; no other endpoints are used.
  */
 
 import { publicDemo } from "./site";

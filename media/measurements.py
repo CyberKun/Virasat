@@ -32,7 +32,8 @@ def parse_label(line):
             continue
         food = match['food'].strip()
         amount = match['amount']
-        if not amount.strip("0. ") or len(food.split()) > 6:
+        if (not amount.split("/")[0].strip("0. ") or len(food.split()) > 6
+                or re.search(r"\b(?:and|or|plus|each)\b", food, re.I)):
             continue
         if re.search(r"\b(?:for|cook|heat|minutes?|stir|seconds?|wait|mix|serve)\b", food, re.I):
             continue

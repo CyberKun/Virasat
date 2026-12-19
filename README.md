@@ -39,8 +39,11 @@ flowchart LR
 
 **Check the AWS integration.** The [note builder](agents/draft.py) selects
 frames within a budget and invokes the [Strands provider](agents/strands_provider.py).
-The recorded pasta example uses the SDK's Ollama integration. Motion checks
-can use a dedicated adapter with a [compact local runner](docs/performance.md).
+The recorded pasta example used the SDK's Ollama integration. In the current
+quick and detailed modes, the default Qwen model with thinking disabled uses
+`MotionModel`. It calls the local Ollama `/api/generate` endpoint directly or,
+for supported pours and additions, a [temporary Windows runner](docs/performance.md).
+Those motion requests do not use the SDK’s `OllamaModel.stream` method.
 The [Ollama adapter](agents/ollama_local.py) checks for a local model before
 the [observer](agents/brief.py) streams its response. A matching action helps
 locate the right moment. It cannot confirm a quantity or doneness.
@@ -49,6 +52,13 @@ With the local models installed and clip prepared, run `python show_strands.py`
 to repeat the analysis. The command reports the SDK version, model, elapsed
 time and matched evidence. It never substitutes the saved output for a failed
 run. [Build timeline](docs/timeline.md) · [Submission write-up](docs/submission.md)
+
+## Evidence, tools and reuse
+
+- **Dadi’s Andaaza** uses rules. For example, an unnamed second measure prompts a question even when the first ingredient is clear. [Hindi and Hinglish examples](docs/hindi-ocr.md) explain what the rules can miss.
+- **Privacy.** The family vault stores text in this browser without encryption. Anyone with access to the same browser profile can read it. Use a sample answer on shared devices and remove the saved copy afterwards.
+- **Development tools.** We used Kiro and ChatGPT/Codex for planning, implementation, testing and documentation. Gemini reviewed the project. The runtime models are Whisper and Qwen3-VL.
+- **Reuse.** The [MIT license](LICENSE) covers the contributors’ original code. Third-party media, model weights, fonts and dependencies retain their own terms. See [media credits](docs/media-validation.md) and [development history](docs/timeline.md).
 
 ## Try the demo without a model
 

@@ -66,7 +66,17 @@ def clarify(recipe, observations):
     ends = {s["start"]: s["end"] for s in observations["segments"]}
     for step in recipe["steps"]:
         text = step["instruction"]
-        if not re.search("[अ-ह]", text) or (len(text) < 55 and "\ufffd" not in text):
+        if not re.search("[अ-ह]", text):
+            continue
+        cues = {
+            "Replay the cook's words to confirm this instruction.": "मूल आवाज़ में समय और तरीका दोबारा सुनें।",
+            "Listen for what to stop or avoid before continuing.": "क्या रोकना या नहीं करना है, यह दोबारा सुनें।",
+        }
+        if step["cue"].startswith("A nearby frame also suggests this action."):
+            step["cue"] = "वीडियो में यह क्रिया दिखती है। मात्रा और समय अलग से जाँचें।"
+        else:
+            step["cue"] = cues.get(step["cue"], step["cue"])
+        if len(text) < 55 and "\ufffd" not in text:
             continue
         quotes = [e for e in step["evidence"] if e["source"] == "speech"]
         labels = [x for x in observations.get("measurements", [])
@@ -86,12 +96,3 @@ def clarify(recipe, observations):
         if labels:
             summary += " स्क्रीन पर " + " और ".join(map(_amount, labels)) + "।"
         step["instruction"] = summary
-        if step["cue"].startswith("A nearby frame also suggests this action."):
-            step["cue"] = "वीडियो में यह क्रिया दिखती है। मात्रा और समय अलग से जाँचें।"
-        elif step["cue"] in ("Replay the cook's words to confirm this instruction.",
-                             "Listen for what to stop or avoid before continuing."):
-            step["cue"] = "आगे बढ़ने से पहले मूल आवाज़ में समय और तरीका जाँचें।"
-        if step.get("question") == "What should I look for before moving on?":
-            step["question"] = "आगे बढ़ने से पहले क्या देखना चाहिए?"
-        elif "question" in step:
-            step["question"] = "इस चरण में सही सामग्री और मात्रा क्या है?"

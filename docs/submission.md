@@ -14,9 +14,9 @@ copy stays in that browser. The vault saves text and excludes video and photos.
 ## Where AWS fits
 
 The recorded pasta example used the open-source Strands Agents SDK
-with Ollama and local Qwen3-VL 2B. For motion checks our provider can
-also use a dedicated adapter with a [temporary local runner](performance.md)
-for additions and pours. Our code checks
+with Ollama and local Qwen3-VL 2B. The current default quick and detailed
+motion checks use a dedicated adapter that talks directly to local Ollama or a
+[temporary Windows runner](performance.md). The saved demo runs without model calls. Our code checks
 whether the action matches the narration before attaching visual evidence.
 If vision fails, the app can still return speech notes. No AWS cloud endpoint
 is required for this path.
@@ -34,10 +34,23 @@ reviewed English notes and links back to the creator. It excludes the original
 footage and transcript. Word accuracy has not been measured. Live pan assessment
 and complete recipe generation remain experimental.
 
+## What to check in the demo
+
+At step 8 the frame at 2:01 shows a pour. The reviewed Hindi summary links
+to 2:08. These are separate evidence points. The pour alone cannot establish
+the ingredient or quantity. Use the on-screen measurement link to check the label.
+
+Dadi’s Andaaza uses rules to ask for missing detail. It cannot recover a family
+measurement from a gesture. On the development laptop, a 252.68-second Hindi
+clip took [255.05 seconds](performance.md) to analyse. The public reader opens
+the reviewed result immediately.
+
+[Recording plan and credit checklist](demo-runbook.md)
+
 ## Tools and credits
 
 We used Kiro and OpenAI ChatGPT/Codex for planning, implementation, testing,
-debugging, integration and documentation. Runtime models are Whisper and
+debugging, integration and documentation. Gemini assisted with review. Our original code is [MIT licensed](../LICENSE). Runtime models are Whisper and
 Qwen3-VL. See [media credits](media-validation.md) for the source footage
 and licences. The bundled pasta video is a 75-second excerpt of Northampton
 Community Television's *Cooking with Laura Homemade Pasta*, trimmed and

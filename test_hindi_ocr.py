@@ -39,7 +39,7 @@ class LabelTests(unittest.TestCase):
             with self.subTest(line=line):
                 self.assertEqual(tuple(parse_label(line).values()), expected)
         for line in ("Boil for 10 minutes", "Milk - 1/0 cup", "Mix well", "Add 0 ml water",
-                     "Oil - 3 thsp", "Sugar - 1 tsp?", "Add raisins", "2 cups"):
+                     "Oil - 3 thsp", "Sugar - 1 tsp?", "Add raisins", "2 cups", "0/2 cup oil", "1 tsp sugar or salt", "2 cups rice and lentils"):
             self.assertIsNone(parse_label(line))
 
     def test_two_distinct_frames_and_separate_additions(self):

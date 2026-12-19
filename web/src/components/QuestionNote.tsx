@@ -50,7 +50,13 @@ export function QuestionNote({ question, kind, storageKey, onNote, quote, replay
   const [later, setLater] = useState(() => read(storageKey + ":later") === "yes");
   const quantity = !kind && /how much|how many|kitn[iaey]|कितन/i.test(question)
     && !/how much longer|how many minutes|कितनी देर|कितनी नरम|कितना सूख/i.test(question);
-  const hint = kind ? {
+  const devanagari = /[\u0900-\u097F]/.test(question);
+  const hint = kind && !devanagari ? {
+    texture: "Describe the colour, moisture or texture",
+    timing: "How long, and what tells you it’s time?",
+    heat: "What heat do you use and when do you change it?",
+    amount: "Name each ingredient, amount and unit",
+  }[kind] : kind ? {
     texture: "रंग, नमी या नरमपन से पहचान कैसे होती है?",
     timing: "समय और पकने की पहचान लिखें",
     heat: "आँच और उसे बदलने का सही समय लिखें",
@@ -87,7 +93,7 @@ export function QuestionNote({ question, kind, storageKey, onNote, quote, replay
         <span className="qnote__status">{status}</span>
       </header>
 
-      <label htmlFor={id} className="question__label" dir="auto">{question}</label>
+      <label htmlFor={id} className="question__label" lang={devanagari ? "hi" : undefined} dir="auto">{question}</label>
 
       {(quote || replay) && <div className="qnote__heard">
         {quote && <p className="andaaza-quote" dir="auto"><span className="qnote__heard-label">The cook said</span>

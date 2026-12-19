@@ -43,4 +43,19 @@ With Hindi narration selected, recognized phrases can prompt a question about te
 
 Use the caption timestamp to check the on-screen text and the replay button under Dadi’s Andaaza to hear the relevant speech. Write the cook’s answer in the field or choose **Ask Dadi later**. Review and save the family copy to retain the answer separately from the original evidence. Saved copies retain text and timestamps only.
 
+### Beyond the winter recipe
+
+The local speech, quick and detailed modes also ask about missing information in other dishes. The prompts use the cited speech and link to a speech timestamp. They never fill in a family answer.
+
+| Spoken example | What the reader asks about |
+| --- | --- |
+| थोड़ा नमक डालें। | Amount of salt |
+| thoda paani daalo | Amount of water, in Roman Hindi |
+| तेल गरम करें। | Heat level |
+| थोड़ी देर पकाएं। | Cooking time |
+| Reduce the sauce. | What to look for before continuing |
+| Add two cups of rice and one spoon. | Which ingredient the second measure belongs to |
+
+These examples are transcript tests. The winter recipe remains the only Hindi video benchmark. The rules use a limited vocabulary, can miss compound ingredients and may decline a valid paraphrase. Carrot-specific recovery remains a separate heuristic. In generated recipes the amount guard compares recognized quantities and units with their cited speech, including simple ingredient names when available. It cannot establish that a transcription was correct.
+
 Run `python -m unittest test_completeness` from the project root and `npm test -- src/test/andaaza.test.tsx` from `web` for focused checks.
