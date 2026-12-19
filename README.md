@@ -2,9 +2,19 @@
 
 [Open the public HTTPS demo](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/) · [Explore the winter recipe](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=winter)
 
-The winter reader starts at the milk reduction question. Explore 14 reviewed notes, check timestamps on [Kabita’s Kitchen](https://www.youtube.com/watch?v=Itmgm80jDJA), and save family answers in this browser. The public build uses a curated [winter snapshot](contracts/winter.json) with Hindi summaries and editorial English instructions. The creator’s video, frames and raw transcript stay out of the package. The illustrated pan check is a separate teaching example. Upload analysis requires the local backend.
+Virasat helps a first-time cook replay the moment behind a family recipe. It pairs spoken directions with video evidence and lets the family fill in what the cook left unsaid.
 
-**When does Dadi add the sugar?** Virasat helps a first-time cook replay the moment behind a family recipe. It pairs spoken directions with video evidence and lets the family fill in what the cook left unsaid.
+![Virasat’s winter kitchen asks when to add sugar and shows milk pooling around grated carrots in the pan.](docs/screenshots/winter-kitchen.png)
+
+## Cooking on a phone
+
+| Hindi and English notes | Measurements and timestamps | Dadi’s Andaaza |
+|:---:|:---:|:---:|
+| ![Step 6 explains how to check the milk before adding sugar.](docs/screenshots/halwa.png) | ![Seven ingredient amounts link back to the moments they appeared on screen.](docs/screenshots/measurements.png) | ![A scripted example asks how much sugar the family used and offers a custom answer.](docs/screenshots/andaaza.png) |
+
+The winter reader starts at the milk reduction question. Explore 14 reviewed notes, check timestamps on [Kabita’s Kitchen](https://www.youtube.com/watch?v=Itmgm80jDJA), and save family answers in this browser. The public build uses a curated [winter snapshot](contracts/winter.json) with Hindi summaries and editorial English instructions. The creator’s video, frames and raw transcript stay out of the package. The third mobile screenshot shows a scripted Dadi’s Andaaza question from the illustrated walkthrough. Upload analysis requires the local backend.
+
+## How Virasat checks a cooking action
 
 In the recorded pasta example, Whisper transcribed “Combine them” at **68.43 s**.
 The **AWS Strands Agents SDK** sent one frame to a local vision model, which
