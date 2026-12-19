@@ -1,27 +1,80 @@
-/* Family corrections editor. Scoped to .feditor; uses the shared palette tokens. */
+/*
+ * Family corrections editor, styled as a personal cookbook entry.
+ * Scoped to .feditor. Shared tokens first, Sprint 7 winter palette as fallback.
+ * Printed (original) text is typeset; family corrections carry a saffron margin.
+ */
 .feditor {
+  --fe-ink: var(--pine, var(--forest, #183d32));
+  --fe-text: var(--charcoal, var(--ink, #302720));
+  --fe-paper: var(--winter-ivory, #faf6ed);
+  --fe-copper: var(--copper, #a66b42);
+  --fe-accent: var(--terracotta-dark, #8a3a17);
+  --fe-rule: #dccbb0;
+  --fe-line: #e8dcc8;
+  --fe-frost: var(--frost, #dce9ef);
+  --fe-family: var(--saffron, #e5a747);
+  --fe-serif: "Fraunces Variable", "Fraunces", Georgia, "Nirmala UI", "Noto Serif Devanagari",
+    "Noto Sans Devanagari", "Mangal", serif;
+  --fe-sans: "Source Sans 3 Variable", "Source Sans 3", "Nirmala UI", "Noto Sans Devanagari", "Mangal",
+    system-ui, sans-serif;
+  position: relative;
   margin: 1.5rem 0;
-  padding: 1.25rem 1rem 1.5rem;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  /* Local Devanagari fallbacks only; nothing is downloaded. */
-  font-family: var(--sans), "Nirmala UI", "Noto Sans Devanagari", "Mangal", sans-serif;
+  padding: 1.25rem 1rem 1.5rem 1.5rem;
+  background: var(--fe-paper);
+  border: 1px solid var(--fe-rule);
+  border-radius: 4px 4px 4px 16px;
+  box-shadow: 0 1px 0 #fff inset, 0 16px 32px -26px #302720;
+  color: var(--fe-text);
+  font-family: var(--fe-sans);
+  min-width: 0;
+}
+/* Notebook margin: a fine double copper rule down the left edge. */
+.feditor::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 .65rem;
+  width: 3px;
+  border-inline: 1px solid var(--fe-copper);
+  opacity: .5;
+  pointer-events: none;
 }
 .feditor :lang(hi),
 .feditor [dir="auto"] {
   line-height: 1.7;
 }
+
+/* ---------- Header ---------- */
 .feditor__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--fe-rule);
+}
+.feditor__art {
+  width: 3.4rem;
+  height: auto;
+  margin-bottom: .35rem;
+  color: var(--fe-copper);
+}
+.feditor__head .eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .6rem;
+  margin: 0 0 .25rem;
+  color: var(--fe-accent);
+}
+.feditor__head .eyebrow span {
+  font-family: var(--fe-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
 }
 .feditor__title {
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: 1.55rem;
-  line-height: 1.2;
-  margin: 0 0 0.5rem;
+  font: 600 clamp(1.45rem, 1.2rem + 1.2vw, 1.9rem)/1.25 var(--fe-serif);
+  color: var(--fe-ink);
+  margin: 0 0 .45rem;
+  overflow-wrap: anywhere;
 }
 .feditor__title:focus,
 .feditor__steptitle:focus {
@@ -29,37 +82,43 @@
 }
 .feditor__title:focus-visible,
 .feditor__steptitle:focus-visible {
-  outline: 3px solid var(--forest);
+  outline: 3px solid var(--fe-ink);
+  outline-offset: 3px;
 }
 .feditor__lede {
   margin: 0;
-  color: var(--ink-2);
+  max-width: 40rem;
+  color: var(--ink-2, #5b4b3d);
   font-size: 1rem;
+  line-height: 1.5;
 }
 .feditor__draft {
-  display: inline-block;
-  margin: 0.75rem 0 0;
-  padding: 0.3rem 0.6rem;
-  border-radius: 4px;
-  background: var(--saffron-soft);
-  color: #6b470c;
-  font-size: 0.9rem;
+  justify-self: start;
+  margin: .75rem 0 0;
+  padding: .3rem .65rem;
+  border-radius: 999px;
+  background: var(--fe-frost);
+  color: var(--fe-ink);
+  font-size: .9rem;
   font-weight: 600;
 }
+
+/* ---------- Errors ---------- */
 .feditor__summary {
   margin: 0 0 1.25rem;
-  padding: 0.85rem 1rem;
-  border: 1.5px solid var(--terracotta);
-  border-radius: var(--radius-sm);
-  background: var(--terracotta-soft);
-  color: var(--ink);
+  padding: .85rem 1rem;
+  border: 1.5px solid var(--terracotta, #a8481f);
+  border-radius: 6px;
+  background: var(--terracotta-soft, #f3dccd);
+  color: var(--fe-text);
 }
+.feditor__summary:focus-visible { outline: 3px solid var(--fe-ink); outline-offset: 2px; }
 .feditor__summary p {
   margin: 0;
   font-weight: 600;
 }
 .feditor__summary ul {
-  margin: 0.4rem 0 0;
+  margin: .4rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -67,8 +126,11 @@
   min-height: 44px;
   padding-left: 0;
   text-align: left;
-  color: var(--terracotta-dark);
+  white-space: normal;
+  color: var(--fe-accent);
 }
+
+/* ---------- Sections ---------- */
 .feditor__group {
   margin: 0 0 1.25rem;
   padding: 0;
@@ -77,176 +139,237 @@
 }
 .feditor__legend {
   padding: 0;
-  margin-bottom: 0.75rem;
-  font-family: var(--serif);
-  font-size: 1.2rem;
+  margin-bottom: .75rem;
+  font: 600 1.2rem/1.3 var(--fe-serif);
+  color: var(--fe-ink);
 }
 .feditor__step {
   padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px dashed var(--fe-rule);
 }
 .feditor__stephead,
 .feditor__labelrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.75rem;
+  gap: .4rem .75rem;
 }
 .feditor__steptitle {
-  font-family: var(--serif);
-  font-size: 1.3rem;
-  margin: 0 0 0.75rem;
+  font: 600 1.35rem/1.3 var(--fe-serif);
+  color: var(--fe-ink);
+  margin: 0 0 .75rem;
 }
 .feditor__of {
-  color: var(--ink-2);
-  font-family: var(--sans);
-  font-size: 1rem;
-  font-weight: 400;
+  color: var(--ink-2, #5b4b3d);
+  font: 400 1rem var(--fe-sans);
 }
+
+/* ---------- Fields ---------- */
 .feditor__field {
-  margin: 0 0 1rem;
+  position: relative;
+  margin: 0 0 1.1rem;
+  min-width: 0;
 }
 .feditor__label {
-  font-weight: 650;
+  font-weight: 700;
   font-size: 1rem;
+  color: var(--fe-text);
+  overflow-wrap: anywhere;
 }
 .feditor__hint {
-  margin: 0.15rem 0 0.35rem;
-  font-size: 0.92rem;
-  color: var(--ink-2);
+  margin: .15rem 0 .35rem;
+  font-size: .94rem;
+  color: var(--ink-2, #5b4b3d);
 }
 .feditor__input {
   display: block;
   width: 100%;
-  min-height: var(--tap);
-  margin-top: 0.35rem;
-  padding: 0.7rem 0.8rem;
-  border: 1.5px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.05rem;
-  line-height: 1.6;
+  min-height: var(--tap, 48px);
+  margin-top: .35rem;
+  padding: .65rem .8rem;
+  border: 1.5px solid var(--fe-rule);
+  border-radius: 6px;
+  background: #fffefa;
+  color: var(--fe-text);
+  font: 1.06rem/1.6 var(--fe-sans);
+  overflow-wrap: anywhere;
 }
 textarea.feditor__input {
-  min-height: 88px;
+  min-height: 6rem;
   resize: vertical;
 }
 .feditor__input:focus-visible {
-  border-color: var(--forest);
+  outline: 3px solid var(--fe-ink);
+  outline-offset: 2px;
+  border-color: var(--fe-ink);
 }
 .feditor__input[aria-invalid="true"] {
-  border-color: var(--terracotta);
+  border-color: var(--terracotta, #a8481f);
+  border-width: 2px;
 }
-.feditor__field--edited .feditor__input {
-  border-left: 4px solid var(--saffron);
+/* Family answers: ruled paper, like Dadi's note in the reader. */
+.feditor__field--answer textarea.feditor__input {
+  padding-top: .4rem;
+  line-height: 2rem;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--fe-line) calc(2rem - 1px) 2rem);
+  background-attachment: local;
+  background-position: 0 .4rem;
+}
+.feditor__field--answer .feditor__label {
+  font: 600 1.15rem/1.5 var(--fe-serif);
+  color: var(--fe-ink);
+}
+/* A family correction sits in a saffron margin, apart from the printed original. */
+.feditor__field--edited {
+  padding-left: .8rem;
+  border-left: 3px solid var(--fe-family);
 }
 .feditor__mark {
   display: inline-block;
-  padding: 0.15rem 0.5rem;
-  border-radius: 4px;
-  background: var(--saffron-soft);
-  color: #6b470c;
-  font-size: 0.74rem;
+  padding: .12rem .55rem;
+  border: 1px solid #c99434;
+  border-radius: 999px;
+  background: #fbefd5;
+  color: #5a3f0c;
+  font-size: .76rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: .06em;
   text-transform: uppercase;
 }
 .feditor__error {
-  margin: 0.35rem 0 0;
-  color: var(--terracotta-dark);
-  font-weight: 600;
-  font-size: 0.95rem;
+  margin: .35rem 0 0;
+  color: var(--fe-accent);
+  font-weight: 700;
+  font-size: .95rem;
 }
 .feditor__original {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.75rem;
-  margin-top: 0.4rem;
-  font-size: 0.95rem;
-  color: var(--ink-2);
+  gap: .25rem .75rem;
+  margin-top: .45rem;
+  padding: .45rem .7rem;
+  border: 1px solid var(--fe-line);
+  border-radius: 4px;
+  background: #fff;
+  font-size: .95rem;
+  color: var(--ink-2, #5b4b3d);
 }
 .feditor__original-text {
   margin: 0;
   flex: 1 1 14rem;
   min-width: 0;
   overflow-wrap: anywhere;
+  font-family: var(--fe-serif);
 }
 .feditor__original-label {
-  font-weight: 650;
+  font-family: var(--fe-sans);
+  font-weight: 700;
+  color: var(--fe-ink);
 }
 .feditor__restore {
   min-height: 44px;
+  color: var(--fe-accent);
 }
+
+/* ---------- Original evidence: a printed slip clipped to the page ---------- */
 .feditor__evidence {
-  margin: 0.5rem 0 1rem;
-  padding: 0.85rem 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--ivory);
-  border: 1px dashed var(--line-strong);
+  margin: .5rem 0 1.1rem;
+  padding: .85rem 1rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fe-frost) 55%, #fff);
+  border: 1px solid #c3d6df;
 }
 .feditor__evidence-title {
-  margin: 0 0 0.5rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
+  margin: 0 0 .5rem;
+  font-size: .8rem;
+  letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--forest);
+  color: var(--fe-ink);
 }
 .feditor__evidence-list {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.6rem;
+  gap: .6rem;
 }
 .feditor__evidence-item {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.35rem 0.6rem;
+  gap: .3rem .6rem;
   overflow-wrap: anywhere;
 }
-.feditor__evidence-item q {
+.feditor__evidence-item q,
+.feditor__evidence-item > span[dir="auto"] {
   flex: 1 1 12rem;
   min-width: 0;
 }
 .feditor__time {
   font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
-  font-size: 0.9rem;
+  color: var(--ink-2, #5b4b3d);
+  font-size: .9rem;
 }
+
+/* ---------- Step switching ---------- */
 .feditor__nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: .6rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--fe-line);
 }
 .feditor__progress {
   order: -1;
   flex-basis: 100%;
   margin: 0;
-  font-size: 0.92rem;
-  color: var(--ink-2);
+  font-size: .94rem;
+  color: var(--ink-2, #5b4b3d);
 }
 .feditor__nav .btn {
   flex: 1 1 9rem;
 }
+
+/* ---------- Save ---------- */
 .feditor__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
+  align-items: center;
+  gap: .75rem;
+  margin: 0 -1rem -1.5rem -1.5rem;
+  padding: 1rem 1rem 1.25rem 1.5rem;
+  border-top: 1px solid var(--fe-rule);
+  background: #f4eddf;
+  border-radius: 0 0 4px 16px;
 }
 .feditor__actions .btn {
   flex: 1 1 10rem;
+  white-space: normal;
 }
+.feditor__store {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: .92rem;
+  color: var(--ink-2, #5b4b3d);
+}
+
 @media (min-width: 720px) {
   .feditor {
-    padding: 1.75rem 2rem 2rem;
+    padding: 1.75rem 2rem 2rem 2.6rem;
+  }
+  .feditor::before { left: 1.1rem; }
+  .feditor__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+  }
+  .feditor__art {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    width: 4.5rem;
+    margin: .25rem 0 0;
   }
   .feditor__progress {
     order: 0;
@@ -256,5 +379,12 @@ textarea.feditor__input {
   .feditor__nav .btn,
   .feditor__actions .btn {
     flex: 0 0 auto;
+  }
+  .feditor__actions {
+    margin: 0 -2rem -2rem -2.6rem;
+    padding: 1.1rem 2rem 1.4rem 2.6rem;
+  }
+  .feditor__store {
+    flex: 1 1 16rem;
   }
 }

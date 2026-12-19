@@ -13,6 +13,7 @@
 
 .upload5__intro .h1 {
   font-size: clamp(1.9rem, 7vw, 2.8rem);
+  color: var(--forest);
 }
 .upload5__lede {
   margin: 0.5rem 0 0;
@@ -31,6 +32,7 @@
   padding: 1rem;
   background: var(--paper);
   border: 1px solid var(--line);
+  border-top: 4px solid var(--copper);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
@@ -48,7 +50,7 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--forest);
   color: var(--paper);
   font-size: 0.9rem;
 }
@@ -58,7 +60,8 @@
   gap: 0.85rem;
   justify-items: start;
   padding: 1rem;
-  border: 2px dashed var(--line-strong);
+  background: var(--frost);
+  border: 2px dashed #657f80;
   border-radius: var(--radius);
   transition:
     border-color 160ms var(--ease),

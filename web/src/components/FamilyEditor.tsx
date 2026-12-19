@@ -12,6 +12,7 @@ interface Props {
   winter?: boolean;
   original: Recipe;
   initial: FamilyEdits;
+  initialStep?: number;
   onSave: (edits: FamilyEdits) => void;
   onCancel: () => void;
 }
@@ -92,13 +93,13 @@ function validate(original: Recipe, title: string, cook: string, memory: string,
  * Inline editor for family corrections. The original recipe, its evidence
  * and draft status are shown but never changed; only differences are saved.
  */
-export function FamilyEditor({ original, initial, onSave, onCancel, winter }: Props) {
+export function FamilyEditor({ original, initial, initialStep = 0, onSave, onCancel, winter }: Props) {
   const uid = useId();
   const [title, setTitle] = useState(initial.title || original.title);
   const [cook, setCook] = useState(initial.cook);
   const [memory, setMemory] = useState(initial.memory);
   const [drafts, setDrafts] = useState(() => startingDrafts(original, initial));
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(initialStep);
   const [errors, setErrors] = useState<FieldError[]>([]);
   const [saveError, setSaveError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -173,7 +174,7 @@ export function FamilyEditor({ original, initial, onSave, onCancel, winter }: Pr
 
   const textField = (key: string, label: string, value: string, onChange: (v: string) => void,
     opts: { limit: number; multiline?: boolean; hint?: string; originalText?: string;
-      onRestore?: () => void; required?: boolean }) => {
+      onRestore?: () => void; required?: boolean; variant?: "answer" }) => {
     const id = `${uid}-${key}`;
     const err = errorFor(key);
     const isEdited = opts.originalText !== undefined && changed(value, opts.originalText);
@@ -186,7 +187,8 @@ export function FamilyEditor({ original, initial, onSave, onCancel, winter }: Pr
       onChange: (e: { target: { value: string } }) => onChange(e.target.value),
     };
     return (
-      <div className={`feditor__field ${isEdited ? "feditor__field--edited" : ""}`}>
+      <div className={["feditor__field", isEdited && "feditor__field--edited",
+        opts.variant && `feditor__field--${opts.variant}`].filter(Boolean).join(" ")}>
         <div className="feditor__labelrow">
           <label htmlFor={id} className="feditor__label">{label}</label>
           {isEdited && <span className="feditor__mark">Family edit</span>}
@@ -218,13 +220,14 @@ export function FamilyEditor({ original, initial, onSave, onCancel, winter }: Pr
   return (
     <form className="feditor" onSubmit={submit} noValidate aria-labelledby={`${uid}-h`}>
       <header className="feditor__head">
-        <p className="eyebrow">Family corrections</p>
+        <RecipeCardMark />
+        <p className="eyebrow">Family corrections <span lang="hi">परिवार के सुधार</span></p>
         <h2 id={`${uid}-h`} className="feditor__title" tabIndex={-1} ref={heading}>
           Correct this recipe for your family
         </h2>
         <p className="feditor__lede">
-          Your changes are kept beside the original. The cook’s words, frames and timestamps stay as
-          they were.
+          Write your family’s way in the margin. Each correction is kept beside the original, which
+          stays as it was.
         </p>
         {original.draft && <p className="feditor__draft">{DRAFT_LABEL[original.draft]}.</p>}
       </header>
@@ -280,7 +283,7 @@ export function FamilyEditor({ original, initial, onSave, onCancel, winter }: Pr
         {answerShown && textField(`${step.id}:answer`,
           step.question ? `Your answer: ${step.question}` : "Family note", draft.answer,
           (v) => setStep("answer", v),
-          { limit: LIMITS.step, multiline: true,
+          { limit: LIMITS.step, multiline: true, variant: "answer",
             hint: step.question ? "The video didn’t say. Leave blank if you don’t know." : undefined })}
 
         <OriginalEvidence step={step} sample={original.sample} winter={winter} />
@@ -302,14 +305,31 @@ export function FamilyEditor({ original, initial, onSave, onCancel, winter }: Pr
       </fieldset>
 
       <div className="feditor__actions">
-        <button type="submit" className="btn btn--primary" disabled={saved}>
+        <button type="submit" className="btn btn--primary btn--lg" disabled={saved}>
           {saved ? "Saved" : "Save corrections"}
         </button>
         <button type="button" className="btn btn--secondary" onClick={onCancel}>
           Cancel
         </button>
+        <p className="feditor__store">
+          Saves a family copy in this browser only. The original words, frames and timestamps are not changed.
+        </p>
       </div>
     </form>
+  );
+}
+
+/** Decorative recipe card with a stitched margin. Hidden from assistive technology. */
+function RecipeCardMark() {
+  return (
+    <svg className="feditor__art" viewBox="0 0 64 44" aria-hidden="true" focusable="false">
+      <rect x="4" y="5" width="50" height="34" rx="2" fill="#fffaf0" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M4 12h50" stroke="currentColor" strokeWidth="1" opacity=".5" />
+      <path d="M13 20h28M13 26h30M13 32h18" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity=".45" />
+      <path d="M44 30l12-12 3 3-12 12-4 1z" fill="#e5a747" stroke="currentColor" strokeWidth="1.2"
+        strokeLinejoin="round" />
+      <path d="M9 6v32" stroke="#c65d32" strokeWidth="1" strokeDasharray="2 2.5" />
+    </svg>
   );
 }
 

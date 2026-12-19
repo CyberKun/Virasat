@@ -168,22 +168,17 @@
 .reader5 .stepper--long ol { width: 100%; gap: .35rem; }
 .reader5 .stepper--long .stepper__label { white-space: nowrap; }
 .reader5 .stepper--long + .step { animation: none; }
-.reader5 .stepper--long ol:has(> li:nth-child(14):last-child) { max-width: 22rem; }
 .reader5 .step__instruction { scroll-margin-top: 1rem; }
 html:has(.step-nav) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 @media(max-width: 760px) {
   .reader5 .stepper--long { margin-block: .75rem; }
   .reader5 .stepper--long ol { gap: .23rem; }
-  .reader5 .stepper--long .stepper__label { position: absolute; clip-path: inset(50%); }
   .reader5 .label-readings li { grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .4rem; }
   .reader5 .label-readings .winter-watch { grid-column: 1/-1; justify-self: start; }
   .winter-pan svg { width: min(74vw, 17rem); }
   .winter-hero .hero__more .cta-row { margin-top: .5rem; }
 }
 @media(max-width: 365px) {
-  .site-header .site-header__inner { gap: .35rem; }
-  .site-header .site-nav a { padding-inline: .35rem; white-space: nowrap; }
-  .site-header .brand { gap: .3rem; }
   .reader5:has(.stepper--long) { padding-top: .65rem; }
   .reader5:has(.stepper--long) .recipe__head { gap: .4rem; }
   .reader5:has(.stepper--long) .family-actions > a[href*="vault"] { display: none; }
@@ -196,6 +191,7 @@ html:has(.step-nav) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bot
 .question .btn { margin: .5rem 0; max-width: 100%; white-space: normal; }
 
 .label-readings details { padding: .85rem 0; border-block: 1px solid var(--line); }
+.reader7 .label-readings { margin-top: .65rem; }
 .label-readings summary { cursor: pointer; font: 600 1.2rem var(--serif); color: var(--forest); }
 .label-readings ul { margin: .6rem 0 0; padding: 0; }
 .label-readings li {
@@ -208,3 +204,269 @@ html:has(.step-nav) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bot
   padding: .3rem 0;
 }
 .label-readings time { font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   Sprint 7 · Winter notebook reader. Everything below is scoped to
+   .reader7 (the RecipeView root). Colour roles:
+   pine = instruction and cue · carrot = narration / Hindi summary ·
+   frost = visual observation · copper = on-screen OCR · saffron = family.
+   Shared variables are used first; the hex values are the winter palette
+   fallbacks if Codex has not defined them globally.
+   ===================================================================== */
+.reader7 {
+  --r7-pine: var(--pine, #183d32);
+  --r7-paper: var(--winter-ivory, #faf6ed);
+  --r7-carrot: var(--carrot, #c65d32);
+  --r7-copper: var(--copper, #a66b42);
+  --r7-copper-text: #7d4e2e;          /* copper dark enough for AA body text */
+  --r7-frost: var(--frost, #dce9ef);
+  --r7-ink: var(--charcoal, #302720);
+  --r7-saffron: var(--saffron, #e5a747);
+  --r7-stitch: repeating-linear-gradient(90deg, var(--r7-copper) 0 7px, transparent 7px 12px);
+  --r7-hindi: "Nirmala UI", "Noto Sans Devanagari", "Mangal", var(--sans), sans-serif;
+}
+
+/* ---- The notebook page: one sheet for steps and the current step ---- */
+.reader7 .recipe__main {
+  position: relative;
+  padding: 1rem 1rem 1.25rem 1.4rem;
+  background-color: var(--r7-paper);
+  /* A restrained copper margin rule, like a ruled recipe notebook. */
+  background-image: linear-gradient(90deg, transparent .55rem, rgba(166, 107, 66, .45) .55rem,
+    rgba(166, 107, 66, .45) calc(.55rem + 1.5px), transparent calc(.55rem + 1.5px));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 0 rgba(48, 39, 32, .04), 0 18px 36px -26px rgba(48, 39, 32, .45);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 720px) {
+  .reader7 .recipe__main {
+    padding: 1.5rem 2rem 1.75rem 2.75rem;
+    background-image: linear-gradient(90deg, transparent 1.6rem, rgba(166, 107, 66, .45) 1.6rem,
+      rgba(166, 107, 66, .45) calc(1.6rem + 1.5px), transparent calc(1.6rem + 1.5px));
+  }
+}
+
+/* ---- Step strip: done, current and upcoming read differently ---- */
+.reader7 .stepper { flex-wrap: wrap; row-gap: .5rem; }
+.reader7 .stepper__dot {
+  border: 1.5px dashed var(--r7-copper);
+  background: var(--r7-paper);
+  color: var(--ink-2);
+}
+.reader7 .stepper__dot.is-done {
+  border: 1.5px solid var(--r7-pine);
+  background: var(--forest-soft);
+  color: var(--r7-pine);
+}
+.reader7 .stepper__dot[aria-current="step"] {
+  border: 1.5px solid var(--terracotta);
+  background: var(--terracotta);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--r7-paper), 0 0 0 5px var(--terracotta);
+}
+.reader7 .stepper__label { color: var(--r7-pine); }
+.reader7 .stepper--long .stepper__label { position: static; clip-path: none; }
+.reader7-progress {
+  display: block;
+  flex-basis: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.reader7-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--r7-carrot);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reader7-progress > span { transition: width 240ms var(--ease); }
+}
+/* Long recipes: one compact sideways strip on phones, two rows from 600px. */
+.reader7 .stepper--long ol {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  touch-action: auto;
+  scrollbar-width: thin;
+  padding: 6px 6px 8px;
+  gap: .35rem;
+}
+.reader7 .stepper--long li { flex: none; scroll-snap-align: center; }
+/* The long stepper is a column, where flex-basis would set height. */
+.reader7 .stepper--long .reader7-progress { flex-basis: auto; width: 100%; }
+@media (min-width: 600px) {
+  .reader7 .stepper--long ol {
+    flex-wrap: wrap;
+    overflow: visible;
+    max-width: 24rem;
+  }
+}
+
+/* ---- Current step: where you are, what to do, what to watch for ---- */
+.reader7 .step__instruction { color: var(--r7-pine); }
+.reader7 .reader5__cue:not(.reader5__cue--family) {
+  background: var(--forest-soft);
+  border-left-color: var(--r7-pine);
+}
+.reader7 .reader5__cue .kicker { color: var(--r7-pine); }
+.reader7-summary.winter-summary {
+  margin: .85rem 0 0;
+  padding: .1rem 0 .1rem .9rem;
+  border-left: 3px solid var(--r7-carrot);
+  color: var(--r7-ink);
+}
+.reader7-summary .kicker { color: var(--terracotta-dark); }
+.reader7-summary p[lang="hi"] {
+  margin: 0;
+  font-family: var(--r7-hindi);
+  font-size: clamp(1.1rem, 3.4vw, 1.25rem);
+  line-height: 1.75;
+}
+
+/* ---- On-screen captions (OCR) ---- */
+.reader7 .cooking-captions {
+  border-left: 3px dashed var(--r7-copper);
+}
+.reader7 .cooking-captions .kicker { color: var(--r7-copper-text); }
+
+/* ---- Where this comes from: time-ordered, labelled by source ---- */
+.reader7-sources { margin: 1.25rem 0 0; }
+.reader7-sources::before,
+.reader7-upnext::before {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-bottom: .8rem;
+  background: var(--r7-stitch);
+  opacity: .7;
+}
+.reader7-sources .kicker { color: var(--r7-copper-text); }
+.reader7-sources ol {
+  list-style: none;
+  margin: .25rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: .4rem;
+}
+.reader7-sources__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .1rem .9rem;
+  padding: .35rem .7rem;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--r7-carrot);
+  background: #fbf0e8;
+}
+.reader7-sources__item--visual {
+  border-left: 3px dashed var(--r7-pine);
+  background: var(--r7-frost);
+}
+.reader7-sources__text { color: var(--r7-ink); font-size: .98rem; }
+.reader7 .winter-watch--kind {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .5rem;
+  min-height: 44px;
+  align-content: center;
+  text-underline-offset: 3px;
+}
+.reader7 .winter-watch__kind {
+  color: var(--r7-ink);
+  font-weight: 700;
+}
+.reader7 .winter-watch__go {
+  color: var(--terracotta-dark);
+  font-variant-numeric: tabular-nums;
+}
+.reader7-order {
+  margin: .6rem 0 0;
+  padding: .5rem .75rem;
+  border-radius: var(--radius-sm);
+  background: var(--r7-frost);
+  color: var(--r7-ink);
+  font-size: .95rem;
+}
+
+/* ---- Ingredient list: amount first, as in a family cookbook ---- */
+.reader7 .reader7-ingredients li {
+  grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr) auto;
+  gap: .25rem .9rem;
+  min-height: 48px;
+  border-top: 1px dotted var(--line-strong);
+}
+.reader7 .reader7-ingredients__qty {
+  order: -1;
+  color: var(--r7-pine);
+  font: 650 1.12rem/1.3 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.reader7 .reader7-ingredients__name { font-weight: 600; color: var(--r7-ink); }
+.reader7 .label-readings summary { min-height: 44px; display: list-item; color: var(--r7-pine); }
+@media (max-width: 520px) {
+  .reader7 .reader7-ingredients li { grid-template-columns: minmax(4.75rem, auto) minmax(0, 1fr); }
+  .reader7 .reader7-ingredients .winter-watch,
+  .reader7 .reader7-ingredients .ev__time--btn { grid-column: 2; justify-self: start; }
+}
+
+/* ---- Disclosure: concise, unobtrusive ---- */
+.reader7-disclosure {
+  margin: 0;
+  font-size: .9rem;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+
+/* ---- Bottom step bar stays compact and never hides the last line ---- */
+@media (max-width: 1023.98px) {
+  #root:has(.family-reader:not([hidden]) .step-nav, .reader7 > .step-nav) .site-footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+  .reader7 { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+  .reader7 .step-nav {
+    padding: .45rem 0 calc(.45rem + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 24px -20px rgba(48, 39, 32, .6);
+  }
+  .reader7 .step-nav__inner .btn { min-height: 46px; padding-block: .5rem; }
+}
+
+/* ---- Cook along: big type, strong contrast, few distractions ---- */
+.reader7.recipe--cook .recipe__main { background-color: #fffdf8; }
+.reader7.recipe--cook .reader5__cue:not(.reader5__cue--family) {
+  background: var(--r7-pine);
+  border-left-color: var(--r7-saffron);
+  color: #fff;
+}
+.reader7.recipe--cook .reader5__cue:not(.reader5__cue--family) .kicker { color: var(--r7-saffron); }
+.reader7.recipe--cook .reader5__source,
+.reader7.recipe--cook .reader7-order { display: none; }
+.reader7.recipe--cook .recipe__main { touch-action: auto; }
+.reader7.recipe--cook .step { touch-action: pan-y pinch-zoom; }
+@media (max-width: 599px) {
+  .reader7 .recipe__head { gap: .7rem; }
+  .reader7 .stepper--long { margin-block: 0 .65rem; }
+  .reader7 .recipe__main { padding-top: .45rem; }
+  .reader7 .label-readings details { padding-block: .35rem; }
+  .reader7 .label-readings summary { line-height: 1.4; padding-block: .55rem; font-size: 1.05rem; }
+}
+.reader7-upnext {
+  margin: 1.25rem 0 0;
+  color: var(--ink-2);
+  font-size: 1.05rem;
+}
+.reader7-upnext__label {
+  font-weight: 700;
+  color: var(--r7-pine);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: .82rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader7 .step { animation: none; }
+}

@@ -19,13 +19,16 @@ function entryId() {
 export function FamilyBook({ source, family, ...view }: Props) {
   const { navigate } = useRouter();
   const [current, setCurrent] = useState(family);
-  const [editing, setEditing] = useState<FamilyEdits | null>(null);
+  const [editing, setEditing] = useState<{ edits: FamilyEdits; stepIndex: number } | null>(null);
   const notes = useRef(new Map<string, string>());
   const trigger = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const reader = useRef<HTMLDivElement>(null);
   const original = current?.original ?? view.recipe;
 
-  function openEditor() {
+  function openEditor(stepIndex = 0) {
+    returnFocus.current = document.activeElement instanceof HTMLElement &&
+      reader.current?.contains(document.activeElement) ? document.activeElement : trigger.current;
     const player = reader.current?.querySelector("video");
     if (player && !player.paused) player.pause();
     const initial = current?.edits ?? initialEdits(original);
@@ -41,12 +44,12 @@ export function FamilyBook({ source, family, ...view }: Props) {
         if (answer?.trim()) initial.steps.push({ stepId: step.id, answer: answer.trim() });
       }
     }
-    setEditing(initial);
+    setEditing({ edits: initial, stepIndex });
   }
 
   function closeEditor() {
     setEditing(null);
-    requestAnimationFrame(() => trigger.current?.focus());
+    requestAnimationFrame(() => returnFocus.current?.focus());
   }
 
   function save(edits: FamilyEdits) {
@@ -72,7 +75,8 @@ export function FamilyBook({ source, family, ...view }: Props) {
         <div className="wrap family-form">
           <p className="fineprint">Saving keeps the recipe text and family notes in this browser.
             Videos and photos stay out of the vault. Clearing site data removes saved recipes.</p>
-          <FamilyEditor winter={source === "winter"} original={original} initial={editing} onSave={save} onCancel={closeEditor} />
+          <FamilyEditor winter={source === "winter"} original={original} initial={editing.edits}
+            initialStep={editing.stepIndex} onSave={save} onCancel={closeEditor} />
         </div>
       )}
       <div ref={reader} hidden={!!editing} className="family-reader">
@@ -81,7 +85,7 @@ export function FamilyBook({ source, family, ...view }: Props) {
           onNote={(id, value) => notes.current.set(id, value)}
           familyActions={<>
             <Link to="/vault" className="btn btn--quiet">Family vault</Link>
-            <button type="button" ref={trigger} className="btn btn--secondary" onClick={openEditor}>
+            <button type="button" ref={trigger} className="btn btn--secondary" onClick={() => openEditor()}>
               {current ? "Edit family recipe" : "Save a family copy"}
             </button>
           </>} />
