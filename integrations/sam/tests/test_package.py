@@ -24,6 +24,16 @@ for name in json.loads(sys.argv[4]):
     with open(f"{events}/{name}.json", encoding="utf-8") as f:
         out = app.handler(json.load(f), None)
     results[name] = [out["statusCode"], json.loads(out["body"])]
+import time
+from virasat_sam import planner
+now = int(time.time())
+plan_req = {"version": 1, "jobId": "P" * 22, "operation": "check", "mode": None, "language": None,
+            "size": 512, "seconds": None, "nonce": "q" * 43, "issuedAt": now, "expiresAt": now + 60}
+plan_event = {"version": "2.0", "rawPath": "/api/local-jobs/plan", "requestContext": {"http": {"method": "POST"}},
+              "headers": {"content-type": "application/json", "x-virasat": "1"},
+              "body": json.dumps(plan_req), "isBase64Encoded": False}
+out = app.handler(plan_event, None)
+results["_plan"] = [out["statusCode"], json.loads(out["body"])]
 import core
 results["_core"] = core.__file__
 results["_modules"] = sorted(m for m in sys.modules if m.split(".")[0] in
@@ -57,7 +67,8 @@ class CleanPackage(unittest.TestCase):
     def test_manifest_is_exact_allowlist(self):
         files = prepare.verify(self.out)
         self.assertEqual(files, sorted(["app.py", "core.py", "virasat_sam/__init__.py",
-                                        "virasat_sam/adapter.py", "virasat_sam/operations.py"]))
+                                        "virasat_sam/adapter.py", "virasat_sam/operations.py",
+                                        "virasat_sam/planner.py"]))
 
     def test_events_against_clean_package(self):
         outcomes = expected()
@@ -71,6 +82,9 @@ class CleanPackage(unittest.TestCase):
         self.assertEqual(results["validate-consistent"][1]["status"], "consistent")
         self.assertEqual(Path(results["_core"]).resolve(), (self.out / "core.py").resolve())
         self.assertEqual(results["_modules"], [])
+        # The staged planner works with the repository and site-packages excluded.
+        self.assertEqual(results["_plan"][0], 200)
+        self.assertEqual(results["_plan"][1]["plan"]["steps"][1], "core.check")
         self.assertEqual(prepare.verify(self.out)[0], "app.py")  # no stray bytecode written
 
     def test_verify_detects_extra_and_tampered_files(self):

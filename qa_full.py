@@ -11,7 +11,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 
-def validate(browser, video, photo, at, hindi):
+def validate(browser, video, photo, at, hindi, jobs=False):
     page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -20,6 +20,32 @@ def validate(browser, video, photo, at, hindi):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.url
 
     page.set_default_timeout(60000)
+    prefix = "/api/local-jobs/" if jobs else "/api/"
+
+    def completed(submission, timeout):
+        assert submission.status == 202
+        if submission.url.endswith("/analyze"):
+            page.wait_for_function("window.analysisId !== undefined")
+            job_id = page.evaluate("window.analysisId")
+        else:
+            job_id = submission.json()["id"]
+        page.wait_for_function("id => window.jobResult?.id === id", arg=job_id, timeout=timeout)
+        view = page.evaluate("window.jobResult")
+        assert view.get("status") == "done", view.get("error")
+        assert view["plan"]["function"] == "VirasatLocalFunction"
+        return view["result"]
+    if jobs:
+        page.add_init_script("""
+            const fetchOriginal = window.fetch;
+            window.fetch = async (...args) => {
+              const response = await fetchOriginal(...args);
+              if (response.status === 200 && new URL(response.url).pathname.startsWith('/api/local-jobs/')) {
+                const body = await response.clone().json();
+                if (body.id && !body.active) window.jobResult = body;
+              }
+              return response;
+            };
+        """)
     # Chrome may evict the body of a large upload from DevTools. Observe the
     # real XHR load event without replacing the request or changing the result.
     page.add_init_script("""
@@ -28,6 +54,8 @@ def validate(browser, video, photo, at, hindi):
           this.addEventListener('load', () => {
             if (new URL(this.responseURL).pathname === '/api/analyze')
               window.analysis = JSON.parse(this.responseText);
+            if (new URL(this.responseURL).pathname === '/api/local-jobs/analyze')
+              window.analysisId = JSON.parse(this.responseText).id;
           });
           return send.apply(this, args);
         };
@@ -39,15 +67,18 @@ def validate(browser, video, photo, at, hindi):
     page.locator("summary").first.click()
     page.get_by_role("radio", name=re.compile("Full recipe")).check()
     start = time.monotonic()
-    with page.expect_response("**/api/analyze", timeout=600000) as response:
+    with page.expect_response("**" + prefix + "analyze", timeout=600000) as response:
         page.get_by_role("button", name="Create recipe", exact=True).click()
     result = response.value
-    assert result.status == 200, result.status
+    assert result.status == (202 if jobs else 200), result.status
     assert result.request.headers["x-virasat-mode"] == "full"
     if hindi:
         assert result.request.headers["x-virasat-language"] == "hi"
-    page.wait_for_function("window.analysis !== undefined")
-    data = page.evaluate("window.analysis")
+    if jobs:
+        data = completed(result, 600000)
+    else:
+        page.wait_for_function("window.analysis !== undefined")
+        data = page.evaluate("window.analysis")
     assert not data["sample"] and not data.get("draft"), data.get("draft")
     steps = data["steps"]
     assert steps and all(s["instruction"] and s["cue"] and s["evidence"] for s in steps)
@@ -58,12 +89,12 @@ def validate(browser, video, photo, at, hindi):
     index = min(range(len(steps)), key=lambda i: min(abs(e["at"] - at) for e in steps[i]["evidence"]))
     page.locator(".stepper button").nth(index).click()
     start = time.monotonic()
-    with page.expect_response("**/api/check", timeout=180000) as response:
+    with page.expect_response("**" + prefix + "check", timeout=180000) as response:
         page.get_by_test_id("gallery-input").set_input_files(photo)
     result = response.value
-    assert result.status == 200, result.status
+    assert result.status == (202 if jobs else 200), result.status
     assert result.request.post_data_json["step"]["id"] == steps[index]["id"]
-    check = result.json()
+    check = completed(result, 180000) if jobs else result.json()
     assert check["decision"] in ("uncertain", "correct", "proceed", "continue")
     assert check["reason"] and check["action"]
     card = page.locator(".result")
@@ -120,6 +151,7 @@ if __name__ == "__main__":
     parser.add_argument("photo", type=Path)
     parser.add_argument("--at", type=float, required=True, help="timestamp in seconds for the nearest step")
     parser.add_argument("--hindi", action="store_true")
+    parser.add_argument("--jobs", action="store_true", help="verify both SAM-gated job plans and results")
     args = parser.parse_args()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)

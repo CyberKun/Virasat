@@ -28,6 +28,7 @@ ALLOWLIST = (
     (HERE / "src" / "virasat_sam" / "__init__.py", "virasat_sam/__init__.py"),
     (HERE / "src" / "virasat_sam" / "adapter.py", "virasat_sam/adapter.py"),
     (HERE / "src" / "virasat_sam" / "operations.py", "virasat_sam/operations.py"),
+    (HERE / "src" / "virasat_sam" / "planner.py", "virasat_sam/planner.py"),
 )
 FORBIDDEN_PARTS = {"private", ".git", ".venv", "models", ".aws", "node_modules", "web", "media", "agents"}
 FORBIDDEN_SUFFIXES = {".mp4", ".webm", ".mov", ".wav", ".jpg", ".jpeg", ".png", ".pem", ".env", ".gguf",

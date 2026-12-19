@@ -4,9 +4,10 @@
 #   .\integrations\sam\sam-local.ps1 build
 #   .\integrations\sam\sam-local.ps1 invoke health
 #   .\integrations\sam\sam-local.ps1 start
+#   .\integrations\sam\sam-local.ps1 probe      (Sprint 12: ask the running local API for a synthetic plan)
 # Local only. SAM skips image refreshes but may build its emulation image.
 param(
-    [Parameter(Position = 0)][ValidateSet('check', 'prepare', 'build', 'invoke', 'start')][string]$Action = 'check',
+    [Parameter(Position = 0)][ValidateSet('check', 'prepare', 'build', 'invoke', 'start', 'probe')][string]$Action = 'check',
     [Parameter(Position = 1)][ValidatePattern('^[a-z0-9-]+$')][string]$EventName = 'health',
     [ValidateRange(1024, 65535)][int]$Port = 3001
 )
@@ -62,6 +63,12 @@ try {
     $env:OLLAMA_NO_CLOUD = '1'
 
     if ($Action -eq 'check') { Report-Prerequisites | Where-Object { $_ -isnot [bool] }; return }
+    if ($Action -eq 'probe') {
+        # Synthetic metadata only, to the fixed loopback planner. Starts nothing.
+        & $python -B (Join-Path $sam 's12_jobs.py') --probe --port $Port
+        if ($LASTEXITCODE -ne 0) { throw "Planner probe failed" }
+        return
+    }
     if ($Action -eq 'prepare' -or $Action -eq 'build') {
         & $python -B (Join-Path $sam 'prepare.py')
         if ($LASTEXITCODE -ne 0) { throw "prepare.py failed" }

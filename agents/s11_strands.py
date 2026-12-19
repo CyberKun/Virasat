@@ -10,6 +10,10 @@
   runner, MotionModel and the rule-based brief shortcuts are bypassed.
 * ``strands-compact``: one tool-free Strands Agent turn per role with the
   verified local Windows runner, single-frame motion and constrained JSON.
+  Fails closed when the SDK or runner is unavailable.
+* ``prefer-strands`` (Sprint 12): the ``strands-compact`` route when its
+  prerequisites are met before generation, otherwise the ``auto`` route with
+  a logged reason. See agents.s12_engine.
 
 Any other value is rejected. No value can select Bedrock or another paid
 provider, and there is no fallback from ``strands`` to the default engine.
@@ -36,7 +40,7 @@ from .strands_provider import MAX_STRUCTURED_ATTEMPTS, MAX_TURNS, StrandsProvide
 log = logging.getLogger(__name__)
 
 ENV = "VIRASAT_LOCAL_ENGINE"
-ENGINES = ("auto", "strands", "strands-compact")
+ENGINES = ("auto", "strands", "strands-compact", "prefer-strands")
 FULL_ROLES = ("observe", "compose", "verify")
 RESCUE_ROLES = ("rescue",)
 
@@ -55,14 +59,16 @@ def engine_choice(value: str | None = None) -> str:
     raw = os.environ.get(ENV) if value is None else value
     choice = (raw or "").strip().casefold() or "auto"
     if choice not in ENGINES:
-        raise ValueError(f"{ENV} must be unset, auto, strands or strands-compact")
+        raise ValueError(f"{ENV} must be unset, auto, strands, strands-compact or prefer-strands")
     return choice
 
 
-def _emit(engine: str, role: str, path: str, status: str, elapsed: float):
-    record = {"engine": engine, "role": role, "path": path, "status": status, "elapsed": round(elapsed, 3)}
-    log.info("Local inference engine=%s role=%s path=%s status=%s elapsed=%.1fs",
-             engine, role, path, status, elapsed, extra={"s11": record})
+def _emit(engine: str, role: str, path: str, status: str, elapsed: float, **counts: int):
+    record = {"engine": engine, "role": role, "path": path, "status": status, "elapsed": round(elapsed, 3),
+              **counts}
+    log.info("Local inference engine=%s role=%s path=%s status=%s elapsed=%.1fs%s",
+             engine, role, path, status, elapsed, "".join(f" {k}={v}" for k, v in counts.items()),
+             extra={"s11": record})
 
 
 def _status(exc: BaseException) -> str:

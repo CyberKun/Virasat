@@ -4,14 +4,31 @@ import logging
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Event, Thread
 from urllib.parse import urlsplit
 import core
 from agents.draft import NoDirections
+from integrations.sam.s12_jobs import HostOperations, LocalJobs
+from integrations.opensearch import s12_api
 
 slot = BoundedSemaphore(1)
+jobs = LocalJobs.from_env(slot, HostOperations.from_core(core, NoDirections))
+
+
+def maintain_local_services(stop):
+    service = s12_api.service()
+    while not stop.wait(s12_api.SWEEP_EVERY_S):
+        if jobs.enabled:
+            jobs.sweep()
+        if service.available:
+            service.sweep()
 
 class Handler(BaseHTTPRequestHandler):
+    def log_request(self, code="-", size="-"):
+        if getattr(self, "path", "").startswith(("/api/local-jobs/", "/api/local-search/")):
+            return
+        super().log_request(code, size)
+
     def reply(self, status, payload):
         data = json.dumps(payload, allow_nan=False).encode()
         self.send_response(status)
@@ -22,6 +39,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if jobs.handle(self):
+            return
         route = urlsplit(self.path).path
         if route == "/api/demo":
             return self.reply(200, core.fixture("demo"))
@@ -33,9 +52,29 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, result)
         self.reply(404, {"error":"Unknown route"})
 
+    def do_DELETE(self):
+        if not jobs.handle(self):
+            self.reply(404, {"error": "Unknown route"})
+
     def do_POST(self):
+        if jobs.handle(self):
+            return
         if self.headers.get("X-Virasat") != "1":
             return self.reply(403, {"error":"Missing local client header"})
+        if self.path.startswith(s12_api.ROUTE_PREFIX):
+            size = self.headers.get("Content-Length", "")
+            if (len(self.headers.get_all("Content-Length", [])) != 1 or "Transfer-Encoding" in self.headers
+                    or not size.isascii() or not size.isdecimal() or len(size) > 10
+                    or not 0 < int(size) <= s12_api.MAX_BODY_BYTES):
+                return self.reply(413, {"error": "Invalid request size", "code": "too_large"})
+            self.connection.settimeout(10)
+            try:
+                data = self.rfile.read(int(size))
+            except TimeoutError:
+                return self.reply(408, {"error": "Request timed out"})
+            if len(data) != int(size):
+                return self.reply(400, {"error": "Incomplete request"})
+            return self.reply(*s12_api.dispatch("POST", self.path, self.headers, data))
         if self.path not in ("/api/analyze", "/api/check"):
             return self.reply(404, {"error":"Unknown route"})
         video = self.path == "/api/analyze"
@@ -87,4 +126,11 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print("Virasat API at http://127.0.0.1:8765/api/demo", flush=True)
-    ThreadingHTTPServer(("127.0.0.1",8765), Handler).serve_forever()
+    with ThreadingHTTPServer(("127.0.0.1",8765), Handler) as httpd:
+        stop = Event()
+        Thread(target=maintain_local_services, args=(stop,), daemon=True).start()
+        try:
+            httpd.serve_forever()
+        finally:
+            stop.set()
+            jobs.shutdown(5)

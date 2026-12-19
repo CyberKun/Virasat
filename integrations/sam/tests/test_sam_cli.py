@@ -43,6 +43,28 @@ class SamLocalInvoke(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
                 last = [line for line in proc.stdout.splitlines() if line.strip().startswith("{")][-1]
                 self.assertEqual(json.loads(last)["statusCode"], status)
+        # Sprint 12 planner: the event must be fresh because plans expire.
+        import tempfile
+        import time
+        now = int(time.time())
+        req = {"version": 1, "jobId": "L" * 22, "operation": "check", "mode": None, "language": None,
+               "size": 512, "seconds": None, "nonce": "m" * 43, "issuedAt": now, "expiresAt": now + 300}
+        event = {"version": "2.0", "rawPath": "/api/local-jobs/plan", "rawQueryString": "",
+                 "requestContext": {"http": {"method": "POST"}},
+                 "headers": {"content-type": "application/json", "x-virasat": "1"},
+                 "body": json.dumps(req), "isBase64Encoded": False}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "plan.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(event, f)
+            proc = subprocess.run([SAM_CLI, "local", "invoke", "VirasatLocalFunction",
+                                   "--template", str(build / "template.yaml"), "--event", path,
+                                   "--skip-pull-image"],
+                                  cwd=REPO, env=env, capture_output=True, text=True, timeout=300)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
+        last = json.loads([line for line in proc.stdout.splitlines() if line.strip().startswith("{")][-1])
+        self.assertEqual(last["statusCode"], 200)
+        self.assertEqual(json.loads(last["body"])["issuer"]["function"], "VirasatLocalFunction")
 
 
 if __name__ == "__main__":

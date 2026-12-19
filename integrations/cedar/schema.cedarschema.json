@@ -1,0 +1,107 @@
+{
+  "Virasat": {
+    "entityTypes": {
+      "Session": {
+        "shape": {
+          "type": "Record",
+          "attributes": {
+            "expiresAt": { "type": "Long" }
+          }
+        }
+      },
+      "Service": {
+        "shape": { "type": "Record", "attributes": {} }
+      },
+      "Collection": {
+        "shape": {
+          "type": "Record",
+          "attributes": {
+            "owner": { "type": "Entity", "name": "Session" },
+            "expiresAt": { "type": "Long" },
+            "revoked": { "type": "Boolean" },
+            "fields": { "type": "Set", "element": { "type": "String" } }
+          }
+        }
+      }
+    },
+    "actions": {
+      "create": {
+        "appliesTo": {
+          "principalTypes": ["Session"],
+          "resourceTypes": ["Collection"],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "now": { "type": "Long" },
+              "fields": { "type": "Set", "element": { "type": "String" } }
+            }
+          }
+        }
+      },
+      "sync": {
+        "appliesTo": {
+          "principalTypes": ["Session"],
+          "resourceTypes": ["Collection"],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "now": { "type": "Long" },
+              "fields": { "type": "Set", "element": { "type": "String" } }
+            }
+          }
+        }
+      },
+      "query": {
+        "appliesTo": {
+          "principalTypes": ["Session"],
+          "resourceTypes": ["Collection"],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "now": { "type": "Long" },
+              "fields": { "type": "Set", "element": { "type": "String" } }
+            }
+          }
+        }
+      },
+      "remove": {
+        "appliesTo": {
+          "principalTypes": ["Session"],
+          "resourceTypes": ["Collection"],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "now": { "type": "Long" },
+              "fields": { "type": "Set", "element": { "type": "String" } }
+            }
+          }
+        }
+      },
+      "revoke": {
+        "appliesTo": {
+          "principalTypes": ["Session"],
+          "resourceTypes": ["Collection"],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "now": { "type": "Long" },
+              "fields": { "type": "Set", "element": { "type": "String" } }
+            }
+          }
+        }
+      },
+      "expire": {
+        "appliesTo": {
+          "principalTypes": ["Service"],
+          "resourceTypes": ["Collection"],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "now": { "type": "Long" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
