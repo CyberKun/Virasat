@@ -1,0 +1,48 @@
+{
+  "title": "Gajar ka halwa",
+  "sample": true,
+  "steps": [
+    {
+      "id": "s1",
+      "instruction": "Soften the grated carrots in ghee.",
+      "cue": "The shreds bend easily and look glossy.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 3,
+          "text": "Gajar ko thoda naram hone do."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "instruction": "Add milk and stir. Wait before adding sugar.",
+      "cue": "A spatula drawn through the carrots leaves a trail without milk rushing back.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 18,
+          "text": "Jab aisa ho jaaye tab cheeni daalna."
+        },
+        {
+          "source": "visual",
+          "at": 22,
+          "text": "The spatula exposes a strip of pan. No puddle forms."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "instruction": "Stir in sugar to taste.",
+      "cue": "The cook points to the spoon without naming a quantity.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 30,
+          "text": "Bas itni si cheeni."
+        }
+      ],
+      "question": "How much sugar did you use for this batch?"
+    }
+  ]
+}

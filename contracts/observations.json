@@ -1,0 +1,26 @@
+{
+  "duration": 35,
+  "segments": [
+    {
+      "start": 3,
+      "end": 6,
+      "text": "Gajar ko thoda naram hone do."
+    },
+    {
+      "start": 18,
+      "end": 21,
+      "text": "Jab aisa ho jaaye tab cheeni daalna."
+    },
+    {
+      "start": 30,
+      "end": 33,
+      "text": "Bas itni si cheeni."
+    }
+  ],
+  "frames": [
+    {
+      "at": 22,
+      "path": "frame-22.jpg"
+    }
+  ]
+}
