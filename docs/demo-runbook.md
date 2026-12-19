@@ -10,6 +10,23 @@ Use an original or explicitly licensed narrated video. Confirm permission for an
 
 ## Show AWS Strands running locally
 
+For a live Full recipe and photo check on Windows with the verified Qwen3-VL
+bundle, use the following from a fresh shell with the local dependencies and
+Whisper Tiny installed. The diagnostic selects the engine for that process only.
+
+```powershell
+node web/prepare-clip.mjs
+.\local.ps1 -m agents.s11_strands_check --compact
+```
+
+Look for four successful `LIVE` roles on `strands-compact-agent` and a zero
+exit code. Use `--photo <path-to-jpeg>` to supply a specific comparison photo.
+An uncertain decision means the cook still needs to check the cue.
+The `--offline` option exercises mocked replies. Keep it out of the live demo.
+See the [validation report](sprint11-validation.md) for scope and timings.
+
+### Earlier SDK stream demonstration
+
 Use a fresh PowerShell window at the repository root. Install the [local dependencies](../README.md#running-the-real-pipeline-locally) in `.venv`, have Ollama serving `qwen3-vl:2b` locally and check that the Whisper Tiny weights are installed. Run this separately from the web app.
 
 The default fast motion adapter can call Ollama directly. Setting `VIRASAT_OLLAMA_THINK` to `omit` selects the SDK path for this model. Brief mode checks a selected cooking moment. The trace below prints the first actual SDK stream call during [show_strands.py](../show_strands.py). It leaves the inference code and saved walkthrough unchanged.

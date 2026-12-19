@@ -39,7 +39,7 @@ class CompactVision:
     def __init__(self):
         self.process = self.client = None
 
-    def start(self, runner, model, timeout, *, context=2048):
+    def start(self, runner, model, timeout, *, context=2048, startup_limit=24):
         import httpx
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -58,7 +58,7 @@ class CompactVision:
         self.client = httpx.Client(base_url=f"http://127.0.0.1:{port}", trust_env=False,
                                    follow_redirects=False, timeout=timeout,
                                    headers={"Authorization": "Bearer " + key})
-        until = time.monotonic() + min(24, timeout / 2)
+        until = time.monotonic() + min(startup_limit, timeout / 2)
         while self.process.poll() is None and time.monotonic() < until:
             try:
                 if self.client.get("/health", timeout=1).is_success:

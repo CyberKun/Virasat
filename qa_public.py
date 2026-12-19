@@ -129,6 +129,13 @@ def exercise(browser, width, height):
     page.get_by_role("button", name=re.compile("^Step 3:")).click()
     page.get_by_text("Two cups of each flour", exact=True).first.wait_for()
     check("saved")
+    page.goto(base + "?view=vault", wait_until="networkidle")
+    search = page.get_by_role("searchbox")
+    search.fill("nonexistentword")
+    page.locator(".vault-card").wait_for(state="detached")
+    search.fill("cups")
+    page.locator(".vault-card").filter(has_text="family answers").wait_for()
+    check("search")
     assert base + "laura-pasta.mp4" in clips
     assert all(url in (base + "laura-pasta.mp4", base + "laura-en.vtt") for url in clips), clips
     assert not errors, errors

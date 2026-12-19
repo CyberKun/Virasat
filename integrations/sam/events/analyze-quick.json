@@ -1,0 +1,29 @@
+{
+  "version": "2.0",
+  "routeKey": "POST /api/analyze",
+  "rawPath": "/api/analyze",
+  "rawQueryString": "",
+  "headers": {
+    "Content-Type": "video/mp4",
+    "X-Virasat": "1",
+    "X-Virasat-Mode": "quick",
+    "X-Virasat-Language": "hi"
+  },
+  "requestContext": {
+    "accountId": "000000000000",
+    "apiId": "local",
+    "domainName": "127.0.0.1",
+    "http": {
+      "method": "POST",
+      "path": "/api/analyze",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "127.0.0.1",
+      "userAgent": "virasat-synthetic"
+    },
+    "requestId": "synthetic",
+    "routeKey": "POST /api/analyze",
+    "stage": "$default"
+  },
+  "body": "c3ludGhldGljIGJ5dGVzLCBub3QgYSBkZWNvZGFibGUgdmlkZW8=",
+  "isBase64Encoded": true
+}

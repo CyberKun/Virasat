@@ -1,0 +1,27 @@
+{
+  "version": "2.0",
+  "routeKey": "POST /api/check",
+  "rawPath": "/api/check",
+  "rawQueryString": "",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Virasat": "1"
+  },
+  "requestContext": {
+    "accountId": "000000000000",
+    "apiId": "local",
+    "domainName": "127.0.0.1",
+    "http": {
+      "method": "POST",
+      "path": "/api/check",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "127.0.0.1",
+      "userAgent": "virasat-synthetic"
+    },
+    "requestId": "synthetic",
+    "routeKey": "POST /api/check",
+    "stage": "$default"
+  },
+  "body": "e25vdCBqc29u",
+  "isBase64Encoded": true
+}

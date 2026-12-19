@@ -1,0 +1,54 @@
+{
+  "analyze-invalid-language": {
+    "fakes": 422,
+    "package": 422
+  },
+  "analyze-invalid-mode": {
+    "fakes": 422,
+    "package": 422
+  },
+  "analyze-malformed-base64": {
+    "fakes": 400,
+    "package": 400
+  },
+  "analyze-missing-header": {
+    "fakes": 403,
+    "package": 403
+  },
+  "analyze-quick": {
+    "fakes": 200,
+    "package": 503
+  },
+  "analyze-unsupported-media": {
+    "fakes": 415,
+    "package": 415
+  },
+  "check-inner-jpeg-invalid": {
+    "fakes": 422,
+    "package": 422
+  },
+  "check-malformed-json": {
+    "fakes": 422,
+    "package": 422
+  },
+  "check-photo": {
+    "fakes": 200,
+    "package": 503
+  },
+  "health": {
+    "fakes": 200,
+    "package": 200
+  },
+  "unknown-route": {
+    "fakes": 404,
+    "package": 404
+  },
+  "validate-consistent": {
+    "fakes": 200,
+    "package": 200
+  },
+  "validate-inconsistent": {
+    "fakes": 422,
+    "package": 422
+  }
+}

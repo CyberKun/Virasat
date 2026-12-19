@@ -8,6 +8,10 @@ raises RuntimeError.
 
 The compact Windows runner is request-scoped. Other installations use the
 existing Strands adapter. Both photo paths use Cooking Rescue's decision rules.
+
+Set ``VIRASAT_LOCAL_ENGINE=strands-compact`` for one Strands Agent turn per
+role using the verified Windows runner, or ``strands`` for the separate
+OllamaModel path. Unset or ``auto`` keeps the behaviour above.
 """
 from __future__ import annotations
 
@@ -38,22 +42,40 @@ def _shared_budget(model, seconds):
 def _setup(provider, *, rescue: bool = False, stack=None):
     """Return (provider, max_frames). Settings errors surface as RuntimeError."""
     try:
-        from . import ollama_local
+        from . import ollama_local, s11_strands
 
         cfg = ollama_local.settings()
+        chosen_engine = s11_strands.engine_choice()
     except ValueError as exc:
         raise RuntimeError(f"Local model configuration error: {exc}") from exc
     if provider is not None:
         return provider, cfg["max_frames"]
+    if chosen_engine == "strands-compact":
+        s11_strands.require_sdk()
+        from .local_compact import open_model
+        from .strands_compact import AgentCompact
+        local = open_model(cfg, stack, startup_limit=60) if stack is not None else None
+        if local is None:
+            raise RuntimeError("strands-compact requires the verified local Windows model bundle")
+        deadline = cfg["rescue_deadline"] if rescue else ollama_local.settings(detailed=True)["deadline"]
+        call = _shared_budget(AgentCompact(local.runner, cfg), deadline)
+        return s11_strands.traced(call, s11_strands.COMPACT_AGENT, chosen_engine), min(cfg["max_frames"], 1)
+    if chosen_engine == "strands":
+        # Explicit opt-in: no compact runner, MotionModel or brief shortcut, and no fallback to them.
+        deadline = cfg["rescue_deadline"] if rescue else ollama_local.settings(detailed=True)["deadline"]
+        model = s11_strands.open_provider(cfg, rescue=rescue, deadline=deadline, stack=stack)
+        return _shared_budget(model, deadline), cfg["max_frames"]
     try:
         deadline = cfg["rescue_deadline"] if rescue else cfg["deadline"]
         from .local_compact import open_model
         model = open_model(cfg, stack) if stack is not None else None
+        path = s11_strands.COMPACT
         if model is None:
             model = ollama_local.provider(cfg, deadline=deadline)
+            path = s11_strands.DEFAULT_STRANDS
         elif not rescue:
             deadline = ollama_local.settings(detailed=True)["deadline"]
-        return _shared_budget(model, deadline), cfg["max_frames"]
+        return s11_strands.traced(_shared_budget(model, deadline), path), cfg["max_frames"]
     except ImportError as exc:
         raise RuntimeError("Local inference dependencies are missing; see docs/dev-log/agents/HANDOFF.md") from exc
 
