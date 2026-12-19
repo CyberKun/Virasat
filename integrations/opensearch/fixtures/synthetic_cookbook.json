@@ -1,0 +1,250 @@
+{
+  "description": "Synthetic family cookbook for Sprint 11 search parity. Invented text only: no real family data, media, URLs or transcripts.",
+  "aliases": [
+    ["paneer", "पनीर"],
+    ["chai", "chay", "चाय"],
+    ["ghee", "घी"],
+    ["dal", "daal", "दाल"],
+    ["aloo", "alu", "आलू"],
+    ["gajar", "carrot", "गाजर"],
+    ["chini", "cheeni", "sugar", "चीनी"],
+    ["doodh", "dudh", "milk", "दूध"],
+    ["elaichi", "ilaichi", "cardamom", "इलायची"],
+    ["jeera", "zeera", "cumin", "जीरा"],
+    ["haldi", "turmeric", "हल्दी"],
+    ["adrak", "ginger", "अदरक"],
+    ["halwa", "halva", "हलवा"],
+    ["kheer", "खीर"]
+  ],
+  "entries": [
+    {
+      "version": 1,
+      "id": "fx-halwa",
+      "updatedAt": 1766100000000,
+      "source": "upload",
+      "original": {
+        "title": "Gajar ka halwa",
+        "sample": false,
+        "measurements": [
+          { "at": 4, "confirmedAt": 5, "ingredient": "गाजर", "amount": "1", "unit": "kg" },
+          { "at": 10, "confirmedAt": 11, "ingredient": "ghee", "amount": "२", "unit": "tbsp" }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "instruction": "Grate the carrots and cook them.",
+            "cue": "The shreds turn soft and glossy.",
+            "evidence": [{ "source": "speech", "at": 3, "text": "Synthetic transcript: a pinch of cardamom later." }]
+          },
+          {
+            "id": "s2",
+            "instruction": "Add doodh and stir until thick.",
+            "cue": "A spoon drawn through leaves a trail.",
+            "evidence": [{ "source": "visual", "at": 20, "text": "Synthetic frame: pot on a low flame." }]
+          }
+        ]
+      },
+      "edits": {
+        "title": "Nani's gajar halwa",
+        "cook": "नानी",
+        "memory": "Winter mornings in Lucknow",
+        "steps": [
+          { "stepId": "s1", "instruction": "Cook the carrots in desi ghee on low heat." },
+          { "stepId": "s2", "answer": "Nani added चीनी only after the milk reduced, about half a cup." }
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "id": "fx-paneer",
+      "updatedAt": 1766000000000,
+      "source": "upload",
+      "original": {
+        "title": "Paneer bhurji",
+        "sample": false,
+        "measurements": [
+          { "at": 2, "confirmedAt": 3, "ingredient": "paneer", "amount": "200", "unit": "g" },
+          { "at": 6, "confirmedAt": 7, "ingredient": "unsalted butter", "amount": "1", "unit": "tbsp" }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "instruction": "Crumble the paneer into hot butter.",
+            "cue": "It smells nutty and turns golden.",
+            "evidence": [{ "source": "speech", "at": 5, "text": "Synthetic transcript: keep stirring." }]
+          }
+        ]
+      },
+      "edits": {
+        "title": "Paneer bhurji",
+        "cook": "Papa",
+        "memory": "",
+        "steps": [{ "stepId": "s1", "answer": "Papa adds the masala off the heat." }]
+      }
+    },
+    {
+      "version": 1,
+      "id": "fx-chai",
+      "updatedAt": 1765900000000,
+      "source": "recording",
+      "original": {
+        "title": "Cooking notes",
+        "sample": false,
+        "measurements": [{ "at": 8, "confirmedAt": 9, "ingredient": "चाय पत्ती", "amount": "2", "unit": "tsp" }],
+        "steps": [
+          {
+            "id": "s1",
+            "instruction": "Boil water with crushed adrak.",
+            "cue": "The water turns pale gold and smells sharp.",
+            "evidence": [{ "source": "speech", "at": 1, "text": "Synthetic transcript: water first." }]
+          },
+          {
+            "id": "s2",
+            "instruction": "Add the चाय पत्ती and milk, then simmer.",
+            "cue": "The colour turns deep brown.",
+            "evidence": [{ "source": "visual", "at": 30, "text": "Synthetic frame: brown liquid in a pan." }]
+          }
+        ]
+      },
+      "edits": {
+        "title": "Dadi’s adrak chai",
+        "cook": "Dadi",
+        "memory": "Every winter evening after school",
+        "steps": [{ "stepId": "s1", "answer": "Dadi crushes elaichi with the adrak." }]
+      }
+    },
+    {
+      "version": 1,
+      "id": "fx-dal",
+      "updatedAt": 1765800000000,
+      "source": "upload",
+      "original": {
+        "title": "Moong dal tadka",
+        "sample": false,
+        "steps": [
+          {
+            "id": "s1",
+            "instruction": "Rinse the moong until the water runs clear.",
+            "cue": "The water is clear.",
+            "evidence": [{ "source": "visual", "at": 2, "text": "Synthetic frame: a bowl of lentils." }]
+          },
+          {
+            "id": "s2",
+            "instruction": "Temper with ज़ीरा.",
+            "cue": "The seeds crackle.",
+            "evidence": [{ "source": "speech", "at": 40, "text": "Synthetic transcript: now the tadka." }]
+          }
+        ]
+      },
+      "edits": { "title": "Moong daal", "cook": "", "memory": "", "steps": [] }
+    }
+  ],
+  "projections": [
+    {
+      "id": "fx-halwa",
+      "title": "Nani's gajar halwa",
+      "originalTitle": "Gajar ka halwa",
+      "cook": "नानी",
+      "memory": "Winter mornings in Lucknow",
+      "ingredients": ["1 kg गाजर", "२ tbsp ghee"],
+      "instructions": ["Cook the carrots in desi ghee on low heat.", "Add doodh and stir until thick."],
+      "cues": ["The shreds turn soft and glossy.", "A spoon drawn through leaves a trail."],
+      "answers": ["Nani added चीनी only after the milk reduced, about half a cup."]
+    },
+    {
+      "id": "fx-paneer",
+      "title": "Paneer bhurji",
+      "originalTitle": "Paneer bhurji",
+      "cook": "Papa",
+      "memory": "",
+      "ingredients": ["200 g paneer", "1 tbsp unsalted butter"],
+      "instructions": ["Crumble the paneer into hot butter."],
+      "cues": ["It smells nutty and turns golden."],
+      "answers": ["Papa adds the masala off the heat."]
+    },
+    {
+      "id": "fx-chai",
+      "title": "Dadi’s adrak chai",
+      "originalTitle": "Cooking notes",
+      "cook": "Dadi",
+      "memory": "Every winter evening after school",
+      "ingredients": ["2 tsp चाय पत्ती"],
+      "instructions": ["Boil water with crushed adrak.", "Add the चाय पत्ती and milk, then simmer."],
+      "cues": ["The water turns pale gold and smells sharp.", "The colour turns deep brown."],
+      "answers": ["Dadi crushes elaichi with the adrak."]
+    },
+    {
+      "id": "fx-dal",
+      "title": "Moong daal",
+      "originalTitle": "Moong dal tadka",
+      "cook": "",
+      "memory": "",
+      "ingredients": [],
+      "instructions": ["Rinse the moong until the water runs clear.", "Temper with ज़ीरा."],
+      "cues": ["The water is clear.", "The seeds crackle."],
+      "answers": []
+    }
+  ],
+  "tokens": {
+    "fx-halwa": ["1", "2", "a", "about", "add", "added", "after", "and", "carrots", "cook", "cup", "desi", "doodh", "drawn", "gajar", "ghee", "glossy", "half", "halwa", "heat", "in", "ka", "kg", "leaves", "low", "lucknow", "milk", "mornings", "nani", "nanis", "on", "only", "reduced", "shreds", "soft", "spoon", "stir", "tbsp", "the", "thick", "through", "trail", "turn", "until", "winter", "गाजर", "चीनी", "नानी"],
+    "fx-paneer": ["1", "200", "adds", "and", "bhurji", "butter", "crumble", "g", "golden", "heat", "hot", "into", "it", "masala", "nutty", "off", "paneer", "papa", "smells", "tbsp", "the", "turns", "unsalted"],
+    "fx-chai": ["2", "add", "adrak", "after", "and", "boil", "brown", "chai", "colour", "cooking", "crushed", "crushes", "dadi", "dadis", "deep", "elaichi", "evening", "every", "gold", "milk", "notes", "pale", "school", "sharp", "simmer", "smells", "the", "then", "tsp", "turns", "water", "winter", "with", "चाय", "पत्ती"],
+    "fx-dal": ["clear", "crackle", "daal", "dal", "is", "moong", "rinse", "runs", "seeds", "tadka", "temper", "the", "until", "water", "with", "जीरा"]
+  },
+  "cases": [
+    { "query": "", "expected": ["fx-halwa", "fx-paneer", "fx-chai", "fx-dal"] },
+    { "query": "paneer", "expected": ["fx-paneer"] },
+    { "query": "पनीर", "expected": ["fx-paneer"] },
+    { "query": "chai", "expected": ["fx-chai"] },
+    { "query": "चाय", "expected": ["fx-chai"] },
+    { "query": "ghee", "expected": ["fx-halwa"] },
+    { "query": "घी", "expected": ["fx-halwa"] },
+    { "query": "daal", "expected": ["fx-dal"] },
+    { "query": "दाल", "expected": ["fx-dal"] },
+    { "query": "cardamom", "expected": ["fx-chai"] },
+    { "query": "salt", "expected": [] },
+    { "query": "grate", "expected": [] },
+    { "query": "golden", "expected": ["fx-paneer"] },
+    { "query": "gold", "expected": ["fx-chai"] },
+    { "query": "trail", "expected": ["fx-halwa"] },
+    { "query": "milk", "expected": ["fx-halwa", "fx-chai"] },
+    { "query": "SUGAR", "expected": ["fx-halwa"] },
+    { "query": "Nani’s", "expected": ["fx-halwa"] },
+    { "query": "  carrot,   ghee!! ", "expected": ["fx-halwa"] },
+    { "query": "carrots", "expected": ["fx-halwa"] },
+    { "query": "2 tbsp ghee", "expected": ["fx-halwa"] },
+    { "query": "२ tbsp", "expected": ["fx-halwa"] },
+    { "query": "biryani", "expected": [] },
+    { "query": "नानी", "expected": ["fx-halwa"] },
+    { "query": "winter", "expected": ["fx-halwa", "fx-chai"] },
+    { "query": "चिनी", "expected": [] },
+    { "query": "जीरा", "expected": ["fx-dal"] },
+    { "query": "jeera", "expected": ["fx-dal"] },
+    { "query": "cumin", "expected": ["fx-dal"] },
+    { "query": "not paneer", "expected": [] },
+    { "query": "nut-free", "expected": [] },
+    { "query": "papa masala", "expected": ["fx-paneer"] },
+    { "query": "papa sugar", "expected": [] },
+    { "query": "!!", "expected": [] },
+    { "query": "ginger", "expected": ["fx-chai"] },
+    { "query": "dadi", "expected": ["fx-chai"] },
+    { "query": "gajar", "expected": ["fx-halwa"] }
+  ],
+  "lifecycle": {
+    "update": {
+      "id": "fx-paneer",
+      "title": "Paneer bhurji",
+      "originalTitle": "Paneer bhurji",
+      "cook": "Papa",
+      "memory": "",
+      "ingredients": ["200 g paneer", "1 tbsp unsalted butter"],
+      "instructions": ["Crumble the paneer into hot butter."],
+      "cues": ["It smells nutty and turns golden."],
+      "answers": ["Papa adds jeera off the heat."]
+    },
+    "afterUpdate": { "query": "cumin", "expected": ["fx-paneer", "fx-dal"] },
+    "delete": "fx-dal",
+    "afterDelete": { "query": "cumin", "expected": ["fx-paneer"] },
+    "staleIds": ["fx-dal"]
+  }
+}

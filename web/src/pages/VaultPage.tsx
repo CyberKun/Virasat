@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FamilyEntry } from "../lib/family";
 import { Link } from "../lib/router";
+import { indexEntry, matchRecord, parseSearchQuery, type SearchField } from "../lib/s11Search";
 import { VaultError, readVault, removeEntry, type VaultReport } from "../lib/vault";
 import "./vault.css";
 
@@ -25,12 +26,18 @@ function sourceLabel(entry: FamilyEntry): { text: string; tone: "draft" | "legac
   return { text: "Made from your video", tone: "recipe" };
 }
 
-const fold = (text: string) => text.normalize("NFKC").toLocaleLowerCase();
+/** Where a match was found, for fields the card does not already show. */
+const FOUND_IN: Partial<Record<SearchField, string>> = {
+  originalTitle: "original title",
+  ingredients: "ingredients",
+  instructions: "steps",
+  cues: "cues",
+  answers: "family answers",
+};
 
-function matches(entry: FamilyEntry, query: string) {
-  if (!query) return true;
-  const { title, cook, memory } = entry.edits;
-  return fold([title, cook, memory, entry.original.title].join(" ")).includes(query);
+function foundIn(fields: SearchField[]) {
+  const names = fields.flatMap((f) => FOUND_IN[f] ?? []);
+  return names.length ? `Found in ${names.join(", ")}` : "";
 }
 
 function answered(entry: FamilyEntry) {
@@ -106,13 +113,20 @@ export function VaultPage() {
   }, [confirming]);
 
   const all = state.kind === "ready" ? state.report.entries : [];
-  const shown = useMemo(() => {
-    const q = fold(query.trim());
-    const list = all.filter((e) => matches(e, q));
-    if (sort === "oldest") return [...list].sort((a, b) => a.updatedAt - b.updatedAt);
-    if (sort === "title") return [...list].sort((a, b) => collator.compare(a.edits.title, b.edits.title));
-    return list; // readVault already lists newest first
-  }, [all, query, sort]);
+  // Project and tokenize each saved recipe once per load; keystrokes only look words up.
+  const records = useMemo(() => all.map(indexEntry), [all]);
+  const { shown, found } = useMemo(() => {
+    const q = parseSearchQuery(query);
+    const found = new Map<string, string>();
+    const list = all.filter((e, i) => {
+      const hit = matchRecord(records[i], q);
+      if (hit.matched) found.set(e.id, foundIn(hit.fields));
+      return hit.matched;
+    });
+    if (sort === "oldest") return { found, shown: [...list].sort((a, b) => a.updatedAt - b.updatedAt) };
+    if (sort === "title") return { found, shown: [...list].sort((a, b) => collator.compare(a.edits.title, b.edits.title)) };
+    return { found, shown: list }; // readVault already lists newest first
+  }, [all, records, query, sort]);
 
   const cancel = (id: string) => {
     setConfirming(null);
@@ -197,7 +211,7 @@ export function VaultPage() {
             <div className="vault__field vault__field--search">
               <label htmlFor={`${uid}-q`}>Search your recipes</label>
               <input id={`${uid}-q`} ref={searchRef} type="search" value={query} dir="auto"
-                placeholder="Title, cook or memory" autoComplete="off" maxLength={120}
+                placeholder="Title, ingredient, step or family answer" autoComplete="off" maxLength={120}
                 onChange={(e) => setQuery(e.target.value)} />
             </div>
             <div className="vault__field">
@@ -231,6 +245,7 @@ export function VaultPage() {
                 const saved = new Date(entry.updatedAt);
                 const asking = confirming === entry.id;
                 const titleId = `vault-title-${entry.id}`;
+                const where = found.get(entry.id);
                 return (
                   <li key={entry.id} className="vault-card">
                     <div className="vault-card__body">
@@ -256,6 +271,7 @@ export function VaultPage() {
                           {steps} {steps === 1 ? "step" : "steps"}
                         </span>
                         {notes > 0 && <span>{notes} family {notes === 1 ? "answer" : "answers"}</span>}
+                        {where && <span className="vault-card__found">{where}</span>}
                       </p>
                     </div>
 

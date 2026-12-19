@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  Virasat local API portability harness for SAM CLI local emulation only.
+  There is no deployment command, samconfig or output URL. Stage the code with
+  integrations/sam/prepare.py before sam build.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures:
+      - x86_64
+    MemorySize: 512
+    # Lambda behind an HTTP API has a 30 second integration limit.
+    Timeout: 29
+    Environment:
+      Variables:
+        VIRASAT_ALLOW_CLOUD: "0"
+        AWS_EC2_METADATA_DISABLED: "true"
+        HF_HUB_OFFLINE: "1"
+        OLLAMA_NO_CLOUD: "1"
+        VIRASAT_SAM_DEADLINE: "25"
+
+Resources:
+  VirasatLocalFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Local emulation of the Virasat API adapter. Do not deploy.
+      CodeUri: build/package/
+      Handler: app.handler
+      Events:
+        Health:
+          Type: HttpApi
+          Properties:
+            Path: /api/health
+            Method: GET
+            PayloadFormatVersion: "2.0"
+        Analyze:
+          Type: HttpApi
+          Properties:
+            Path: /api/analyze
+            Method: POST
+            PayloadFormatVersion: "2.0"
+        Check:
+          Type: HttpApi
+          Properties:
+            Path: /api/check
+            Method: POST
+            PayloadFormatVersion: "2.0"
+        ValidateEvidence:
+          Type: HttpApi
+          Properties:
+            Path: /api/validate-evidence
+            Method: POST
+            PayloadFormatVersion: "2.0"

@@ -228,13 +228,16 @@ class CompactLocal:
                                answer[self.refs[r["instruction"]]] == "yes" else "unsupported")
                           for r in rows]}
 
+    def _motion_runner(self):
+        return self.runner
+
     def __call__(self, role, system, content):
         if role == "rescue":
             return self._photo(system, content)
         if role == "observe":
             import httpx
             self.runner.client.timeout = min(self.deadline, self.cfg["timeout"])
-            model = ollama_local.MotionModel(self.cfg, self.runner)
+            model = ollama_local.MotionModel(self.cfg, self._motion_runner())
             try:
                 return brief.generate(model, role, system, content)
             except httpx.HTTPError as exc:
@@ -258,7 +261,7 @@ CHECKS = {
 }
 
 
-def open_model(cfg, stack):
+def open_model(cfg, stack, *, startup_limit=None):
     """Only the verified Windows bundle can use the short-lived local runner."""
     import os
     if (os.name != "nt" or os.getenv("VIRASAT_COMPACT_VISION", "1") != "1"
@@ -271,7 +274,8 @@ def open_model(cfg, stack):
     if paths:
         runner = CompactVision()
         try:
-            if runner.start(*paths, cfg["timeout"], context=min(4096, cfg["num_ctx"])):
+            options = {} if startup_limit is None else {"startup_limit": startup_limit}
+            if runner.start(*paths, cfg["timeout"], context=min(4096, cfg["num_ctx"]), **options):
                 stack.callback(runner.close)
                 return CompactLocal(runner, cfg)
         except (OSError, KeyError, IndexError, TypeError, ValueError, httpx.HTTPError):

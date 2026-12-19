@@ -1,0 +1,27 @@
+{
+  "version": "2.0",
+  "routeKey": "POST /api/validate-evidence",
+  "rawPath": "/api/validate-evidence",
+  "rawQueryString": "",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Virasat": "1"
+  },
+  "requestContext": {
+    "accountId": "000000000000",
+    "apiId": "local",
+    "domainName": "127.0.0.1",
+    "http": {
+      "method": "POST",
+      "path": "/api/validate-evidence",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "127.0.0.1",
+      "userAgent": "virasat-synthetic"
+    },
+    "requestId": "synthetic",
+    "routeKey": "POST /api/validate-evidence",
+    "stage": "$default"
+  },
+  "body": "{\"recipe\": {\"title\": \"Synthetic simmer test\", \"sample\": false, \"steps\": [{\"id\": \"s1\", \"instruction\": \"Pour water into the pan.\", \"cue\": \"Water covers the base.\", \"evidence\": [{\"source\": \"speech\", \"at\": 2, \"text\": \"Pour the water into the synthetic pan.\"}]}, {\"id\": \"s2\", \"instruction\": \"Wait for a simmer.\", \"cue\": \"Small bubbles rise at the edge.\", \"evidence\": [{\"source\": \"speech\", \"at\": 10, \"text\": \"Add two cups of sugar.\"}, {\"source\": \"visual\", \"at\": 11, \"text\": \"Small bubbles at the edge of the pan.\"}]}]}, \"observations\": {\"duration\": 20, \"segments\": [{\"start\": 1, \"end\": 4, \"text\": \"Pour the water into the synthetic pan.\"}, {\"start\": 9, \"end\": 12, \"text\": \"Wait until it starts to simmer.\"}], \"frames\": [{\"at\": 10, \"path\": \"frame-10.jpg\"}]}}",
+  "isBase64Encoded": false
+}
