@@ -1,6 +1,6 @@
 # Winter demo QA
 
-[Open the published reader](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=winter). Version 2 uses a reviewed snapshot of the Hindi recording. The seven measurements and fourteen steps are bundled with the site. Timestamp links open the creator's video on YouTube. New video analysis and live photo checks require the local backend.
+[Open the published reader](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=winter). Version 4 uses a reviewed snapshot of the Hindi recording. The seven measurements and fourteen steps are bundled with the site. Timestamp links open the creator's video on YouTube. New video analysis and live photo checks require the local backend.
 
 ## Results
 
@@ -16,7 +16,13 @@ The script checks seven screens per viewport for horizontal overflow, uncaught p
 
 The updated mobile layout keeps the counter on one line and makes room for the instruction. On short screens, scroll for the full step. The Vault explains browser storage. Opening a saved winter recipe no longer downloads the pasta clip. Clearing site data removes saved copies. Copies remain on the browser and site where they were saved.
 
-These checks cover Chromium on Windows. Physical phones, Safari, Firefox and playback on the external YouTube page remain untested. Each run uses disposable browser contexts. The app's separate regression suites reported 90 frontend passes and 307 Python passes with 4 skipped.
+These checks cover Chromium on Windows. Physical phones, Safari, Firefox and playback on the external YouTube page remain untested. Each run uses disposable browser contexts.
+
+## Version 4 checks
+
+The browser script also opens the credits file and checks that the vault warns about shared browser profiles. These checks passed locally and over HTTPS at all three sizes. All 15 deployed assets matched the local export byte for byte. Cloudflare added a challenge script to the HTML response. The static site displays reviewed results. New extraction and evidence checks run in the local Python service.
+
+The local suite passed 95 frontend tests. Python discovery ran 318 tests with 317 passes and one environment-specific skip. The skipped case passed separately with `python -S -m unittest agents.tests.test_rescue.WithoutPillow`. Real Whisper Tiny checks included the licensed pasta clip, synthetic speech and a tone. The Hindi check replayed saved observations and retained 14 steps, seven measurements and ten questions. These checks do not measure model accuracy.
 
 ## Repeat the checks
 

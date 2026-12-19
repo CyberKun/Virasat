@@ -1,9 +1,10 @@
 """Attach repeated cooking captions and ask about uncertain sensory endpoints."""
 import re
 
+from media.directions import classify, named_measurement
 from .engine import has_banned_claim
 from .cues import spoken_cue
-from .hindi_notes import _summary
+from .hindi_notes import _summary, _topic
 
 
 def _ask(step, quote, kind, question):
@@ -104,11 +105,91 @@ def _review(step):
         _ask(step, quotes[-1], "amount", "दादी, सजाने के लिए कितने काजू या बादाम लेती हैं?")
 
 
+# These are the only draft placeholders that may be replaced. Preserve
+# recipe-specific questions, user text and verbatim stopping cues.
+_DRAFT_QUESTIONS = {
+    "How much did the cook mean here?": "amount",
+    "Which ingredients and amounts did the cook mean?": "unpaired",
+    "What should I look for before moving on?": "texture",
+}
+_PROMPTS = {
+    "amount": ("Dadi, how much do you add here?", "दादी, आप यहाँ कितनी मात्रा डालती हैं?",
+               "Dadi, aap yahan kitna daalti hain?"),
+    "unpaired": ("Dadi, which amount goes with each ingredient?", "दादी, कौन सी मात्रा किस सामग्री की है?",
+                 "Dadi, kis cheez ki kitni matra hai?"),
+    "texture": ("Dadi, what tells you to move on to the next step?", "दादी, आप कैसे पहचानती हैं कि अब आगे बढ़ना है?",
+                "Dadi, aap kaise pehchaanti hain ki ab aage badhna hai?"),
+    "heat": ("Dadi, what heat do you use here?", "दादी, यहाँ आँच कैसी रखती हैं?",
+             "Dadi, yahan aanch kaisi rakhti hain?"),
+    "timing": ("Dadi, how long do you cook it at this stage?", "दादी, इस चरण में कितनी देर पकाती हैं?",
+               "Dadi, yahan kitni der pakaati hain?"),
+}
+
+
+def _fallback(step, hindi, measured_starts):
+    previous = step.get("question")
+    if previous and previous not in _DRAFT_QUESTIONS:
+        return
+    quotes = [e for e in step["evidence"] if e["source"] == "speech"]
+    if not quotes:
+        return
+    text = " ".join(q["text"] for q in quotes)
+    info = classify(text)
+    if info["negated"] or "?" in text or has_banned_claim(text):
+        if previous:
+            step.pop("question")
+        return
+    kind = _DRAFT_QUESTIONS.get(previous)
+    if not kind:
+        if (spoken_cue(text) or step.get("captions")
+                or any(q["at"] in measured_starts for q in quotes)
+                or step["instruction"] == _topic(text)):
+            # A label or a neutral replay note is not proof of a missing amount.
+            return
+        if len(quotes) > 1 and not info["vague"] and not info["measurement"]:
+            return
+        if info["vague"]:
+            kind = "amount"
+        elif info["measurement"] and not named_measurement(text):
+            kind = "unpaired"
+        elif info["action"] in ("add", "pour") and not info["measurement"]:
+            kind = "amount"
+        elif info["action"] == "reduce":
+            kind = "texture"
+        elif info["action"] == "heat":
+            if re.search(r"थोड़ी देर|\b(?:thodi der|a while|briefly)\b", text, re.I):
+                kind = "timing"
+            elif not re.search(r"आँच|आंच|°|\b(?:aanch|low|medium|high|flame|degrees?)\b", text, re.I):
+                kind = "heat"
+    if not kind:
+        return
+    language = 0
+    if re.search("[अ-ह]", text):
+        language = 1
+    elif re.search(r"\b(?:thod[ai]|itn[ai]|daal\w*|garam|karo|paani|namak|pakao|aanch|doodh|chammach)\b", text, re.I):
+        language = 2
+    elif hindi:
+        language = 1
+    # Prefer the quote containing the ambiguity over an earlier grouped action.
+    details = [(q, classify(q["text"])) for q in quotes]
+    anchor = next((q for q, detail in details if detail["vague"]), None)
+    if not anchor:
+        anchor = next((q for q, detail in details if detail["measurement"]
+                       and not named_measurement(q["text"])), None)
+    if not anchor:
+        anchor = next((q for q, detail in details if detail["action"]), quotes[0])
+    _ask(step, anchor, "amount" if kind == "unpaired" else kind, _PROMPTS[kind][language])
+
+
 def enrich(recipe, observations, *, hindi):
     steps = recipe["steps"]
     if hindi:
         _recover(steps, observations["segments"])
     _attach(steps, observations)
-    if hindi:
-        for step in steps:
+    measured_starts = {segment["start"] for segment in observations["segments"]
+                       if any(segment["start"] <= label["at"] < segment["end"]
+                              for label in observations.get("measurements", []))}
+    for step in steps:
+        if hindi:
             _review(step)
+        _fallback(step, hindi, measured_starts)

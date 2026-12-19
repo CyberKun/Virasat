@@ -112,6 +112,26 @@ class RecipeTests(unittest.TestCase):
         self.assertEqual(engine.quantity_units("Add a spoonful of ghee"), {"spoon"})
         self.assertEqual(engine.ungrounded_units("Add 2 cups milk", ["do cup doodh"]), set())
 
+    def test_amounts_must_match_their_own_ingredients_and_durations(self):
+        spoken = ["दो कप दूध", "one cup water", "Heat for five minutes."]
+        for line in ("2 cups milk", "1 cup of water", "Heat for 5 minutes."):
+            self.assertFalse(engine.ungrounded_units(line, spoken), line)
+        for line in ("1 cup milk", "2 cups water", "2 cups sugar", "Heat for 6 minutes.",
+                     "1/2 cup water", "3 cups milk"):
+            self.assertTrue(engine.ungrounded_units(line, spoken), line)
+        self.assertFalse(engine.ungrounded_units("0.5 cup milk", ["half a cup of milk"]))
+        self.assertTrue(engine.ungrounded_units("2 cups milk", ["1-2 cups milk"]))
+        self.assertTrue(engine.ungrounded_units("180°F", ["180°C"]))
+
+    def test_wrong_amount_with_supported_unit_is_dropped(self):
+        obs = copy.deepcopy(self.obs)
+        obs["segments"][2]["text"] = "Do chammach cheeni daalo."
+        compose = copy.deepcopy(COMPOSE)
+        compose["steps"][2].update(instruction="Add three spoons of sugar.",
+                                   speech=[{"segment_id": "S3", "quote": obs["segments"][2]["text"]}])
+        recipe = self.build(FakeProvider(compose=compose), obs)
+        self.assertEqual(len(recipe["steps"]), 2)
+
     def test_malformed_model_responses(self):
         for bad in ("not an object", ["list"], {"steps": "nope"}, {"steps": [None, 3]}, {}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):

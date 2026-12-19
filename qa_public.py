@@ -32,6 +32,11 @@ def exercise(browser, width, height):
 
     page.goto(base, wait_until="networkidle")
     check("home")
+    credits = page.get_by_role("link", name="Credits and licenses")
+    notice = page.request.get(credits.evaluate("link => link.href"))
+    assert notice.ok
+    for attribution in ("Virasat contributors", "Northampton Community Television", "CC BY 3.0"):
+        assert attribution in notice.text(), attribution
     brand = page.get_by_role("link", name="Virasat, home")
     nav = page.get_by_role("navigation", name="Main")
     assert brand.locator("img").evaluate("image => image.naturalWidth > 0")
@@ -65,6 +70,7 @@ def exercise(browser, width, height):
     page.wait_for_url("**?view=vault/*")
     page.reload(wait_until="networkidle")
     click("link", "Vault")
+    page.get_by_text("Anyone using this browser profile", exact=False).wait_for()
     click("link", "QA halwa")
     click("button", re.compile("^Step 8:"))
     page.get_by_text("Family test note", exact=True).wait_for()

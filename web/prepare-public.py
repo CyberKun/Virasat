@@ -34,6 +34,13 @@ print(target.stat().st_size)
 (output / "favicon.svg").write_bytes((root / "public/favicon.svg").read_bytes())
 packages = ["@fontsource-variable/fraunces", "@fontsource-variable/source-sans-3",
             "react", "react-dom", "scheduler"]
-(output / "licenses.txt").write_text("\n\n".join(
-    name + "\n" + (root / "node_modules" / name / "LICENSE").read_text(encoding="utf8")
-    for name in packages), encoding="utf8")
+credits = [
+    (root.parent / "LICENSE").read_text(encoding="utf8"),
+    "Cooking with Laura Homemade Pasta — Northampton Community Television\n"
+    "https://commons.wikimedia.org/wiki/File:Cooking_with_Laura_Homemade_Pasta.webm\n"
+    "CC BY 3.0 https://creativecommons.org/licenses/by/3.0/\n"
+    "Trimmed to 75 seconds, transcribed and transcoded to MP4.",
+]
+credits.extend(name + "\n" + (root / "node_modules" / name / "LICENSE").read_text(encoding="utf8")
+               for name in packages)
+(output / "licenses.txt").write_text("\n\n".join(credits), encoding="utf8")

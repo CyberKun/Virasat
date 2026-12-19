@@ -101,9 +101,8 @@ def analyze(path, workdir, *, mode="full", hindi=False):
         if hindi:
             from agents.hindi_notes import clarify
             clarify(result, observations)
-        if observations.get("captions") or hindi:
-            from agents.completeness import enrich
-            enrich(result, observations, hindi=hindi)
+        from agents.completeness import enrich
+        enrich(result, observations, hindi=hindi)
         return validate(result, observations)
     from agents.frame_budget import select_frames
     # Keep extraction broad, but pass only one speech-linked frame to local vision.

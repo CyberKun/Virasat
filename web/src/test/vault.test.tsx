@@ -120,7 +120,8 @@ describe("vault page", () => {
     expect(screen.getByRole("link", { name: "Upload your video" })).toHaveAttribute("href", "/upload");
     expect(screen.getByRole("link", { name: "See the real recording" })).toHaveAttribute("href", "/recording");
     expect(screen.getByText(/in this browser only/)).toBeInTheDocument();
-    expect(screen.getByText(/Videos are never kept here/)).toBeInTheDocument();
+    expect(screen.getByText(/Anyone using this browser profile/)).toBeInTheDocument();
+    expect(screen.getByText(/without encryption and excludes videos and photos/)).toBeInTheDocument();
     expect(screen.getByText(/Clearing this site’s data/)).toBeInTheDocument();
   });
 

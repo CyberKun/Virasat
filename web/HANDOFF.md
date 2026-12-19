@@ -24,7 +24,7 @@ The recipe view, shared by `/demo` and `/recipe`:
 - **Checkpoint and Cooking Rescue.** The four decisions map to: `proceed` → "Ready for the next step" with **Go to next step**; `continue` → "Not yet. Keep going."; `correct` → "Cooking rescue / Something needs fixing" with "Do this now"; `uncertain` → "Can't tell from this photo" with **Retake the photo**. Every result except proceed also offers **Watch how the cook did it** when a video exists. Every result shows the server's own `reason` and `action`. The app never invents result text. A note says the check can't confirm food is cooked through or safe.
 - Responses are shape-checked on the client (`parseRecipe`, `parseCheck`). A malformed reply shows an error instead of a broken page.
 
-## API use (exactly as WORK.md)
+## API use (exactly as [the original brief](../docs/dev-log/WORK.md))
 - `GET /api/demo` and `GET /api/demo/{wet|ready|blur}`.
 - `POST /api/analyze`: the raw `File` body, with `Content-Type` set to the file's type, `X-Virasat: 1`, and `xhr.timeout = 0`.
 - `POST /api/check`: `application/json` `{step, jpeg}` with `X-Virasat: 1`. The 8 MiB limit is checked before sending.
@@ -92,7 +92,7 @@ The backend runs separately from the repo root: `.\.venv\Scripts\python.exe serv
 - The landing page's "Said · 0:18 / Seen · 0:22" text is fixed copy that mirrors `demo.json`. It is labelled as coming from the illustrative sample.
 
 ## Integration requirements
-- `server.py` must listen on `127.0.0.1:8765` and keep the contracts in WORK.md. Error bodies should stay `{error: string}`, because the UI shows that text directly.
+- `server.py` must listen on `127.0.0.1:8765` and keep the contracts in the original brief. Error bodies should stay `{error: string}`, because the UI shows that text directly.
 - For a production or static build, serve `web/dist` with an SPA fallback to `index.html` for `/demo`, `/upload` and `/recipe`. Proxy `/api` to the API with no short timeout. `server.py` itself does not serve static files.
 - If `analyze` ever returns `sample: true`, the UI labels the result as a sample.
 

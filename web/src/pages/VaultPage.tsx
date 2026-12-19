@@ -85,8 +85,8 @@ export function VaultPage() {
           Recipes you have corrected together, with the amounts, cues and memories only your family knows.
         </p>
         <p className="vault__privacy">
-          Saved recipes stay <strong>in this browser only</strong>. Videos are never kept here, and neither are pan
-          photos.
+          Saved recipes stay <strong>in this browser only</strong>. Anyone using this browser profile can read them.
+          The vault saves text without encryption and excludes videos and photos.
           {publicDemo ? " Winter notes link to YouTube. The pasta clip is included in the demo." :
             " Reopen your original file to watch an upload again."} Clearing this site’s data removes saved copies.
           {" "}Saving a family copy never changes the original evidence.

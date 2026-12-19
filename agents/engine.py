@@ -21,6 +21,7 @@ import logging
 import math
 import re
 import unicodedata
+from fractions import Fraction
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 log = logging.getLogger(__name__)
@@ -143,7 +144,8 @@ _UNIT_OF = {word: unit for unit, ws in _UNITS.items() for word in ws}
 # Units that only count as a quantity when a number precedes them.
 _NEEDS_NUMBER = {"gram", "kilogram", "millilitre", "litre", "cup", "tablespoon", "teaspoon",
                  "spoon", "bowl", "glass"}
-_NUMBER_WORDS = (r"\d+(?:[.,/]\d+)?|½|¼|¾|one|two|three|four|five|six|seven|eight|nine|ten|half|"
+# Capture ranges and mixed amounts together so "1-2 cups" cannot justify "2 cups".
+_NUMBER_WORDS = (r"\d+\s*[-–]\s*\d+|\d+ \d+/\d+|\d+(?:[.,/]\d+)?|½|¼|¾|एक|दो|तीन|चार|पांच|छह|सात|आठ|नौ|दस|आधा|आधी|डेढ़|ढाई|one|two|three|four|five|six|seven|eight|nine|ten|half a|half|"
                  r"quarter|a couple of|a few|few|several|ek|do|teen|char|chaar|paanch|aadha|aadhi|dedh|dhai")
 _ALL_UNITS = "|".join(sorted((re.escape(w) for w in _UNIT_OF), key=len, reverse=True))
 # A unit may follow a digit directly ("200g", "180°") but not a letter ("ghee" is not "g").
@@ -179,13 +181,56 @@ def quantity_units(text: str) -> set[str]:
     return found
 
 
+# Compare each value with the unit and ingredient in the same quote.
+# No unit conversions, and no pooling values across different ingredients.
+_VALUES = {word: str(i) for i, group in enumerate((
+    "one ek एक", "two do दो", "three teen तीन", "four char chaar चार", "five paanch पांच",
+    "six छह", "seven सात", "eight आठ", "nine नौ", "ten दस"), 1) for word in group.split()}
+_VALUES.update({word: value for value, group in (
+    ("1/2", "½ half aadha aadhi आधा आधी"), ("1/4", "¼ quarter"), ("3/4", "¾"),
+    ("3/2", "dedh डेढ़"), ("5/2", "dhai ढाई")) for word in group.split()})
+_FOOD_NAMES = {word: group.split()[0] for group in (
+    "sugar cheeni chini चीनी", "salt namak नमक", "milk doodh दूध", "water paani pani पानी",
+    "flour atta आटा", "rice chawal चावल", "oil tel तेल", "ghee घी", "lentils dal daal दाल",
+    "carrots carrot gajar गाजर", "butter मक्खन", "curd yogurt dahi दही", "jaggery gud गुड़")
+    for word in group.split()}
+
+
+def _amounts(text):
+    for match in _QUANTITY.finditer(text.casefold()):
+        number, word = match.groups()
+        if not number:
+            continue
+        number = _VALUES.get(number.removesuffix(" a"), number)
+        try:
+            value = sum(Fraction(part) for part in number.replace(",", ".").split())
+        except (ValueError, ZeroDivisionError):
+            value = number
+        unit = _UNIT_OF[word]
+        if unit == "degree":
+            unit = {"°c": "celsius", "°f": "fahrenheit"}.get(word, word)
+        food = None
+        if _UNIT_OF[word] not in ("minute", "second", "hour", "degree"):
+            after = re.match(r"\s*(?:of\s+)?([a-z\u0900-\u0963]+)", match.string[match.end():])
+            if after:
+                food = _FOOD_NAMES.get(after[1], after[1])
+                if food in ("and", "then", "or", "और", "या", "aur", "of"):
+                    food = None
+        yield value, unit, food
+
+
 def ungrounded_units(generated: str, spoken: list[str]) -> set[str]:
-    """Units in generated text that no cited speech mentions."""
+    """Reject unsupported units and explicit amount associations."""
     heard = set()
     for text in spoken:
         for word in re.findall(_UNIT_WORD, text or "", re.I):
             heard.add(_UNIT_OF[word.casefold()])
-    return quantity_units(generated) - heard
+    missing = quantity_units(generated) - heard
+    cited = {claim for text in spoken for claim in _amounts(text)}
+    for value, unit, food in _amounts(generated):
+        if not any((value, unit) == (n, u) and (not food or food == f) for n, u, f in cited):
+            missing.add(unit)
+    return missing
 
 
 def has_banned_claim(text: str) -> bool:
@@ -463,7 +508,7 @@ def _ground_steps(draft, segments, frames, notes, relations):
             frame_ids.append(fid)
         spoken = [e["text"] for e in evidence if e["source"] == "speech"]
         if (not instruction or not cue or not evidence or _fold(instruction) in instructions
-                or ungrounded_units(f"{instruction} {cue}", spoken)
+                or any(ungrounded_units(field, spoken) for field in (instruction, cue, question))
                 or has_banned_claim(f"{instruction} {cue} {question}")):
             dropped += 1
             continue
@@ -495,7 +540,7 @@ def _apply_verdicts(steps, verdicts) -> tuple[list, int]:
         if conflict:
             step["_conflicts"].append(conflict)
         q = clean(v.get("question"), 300)
-        if q and not has_banned_claim(q):
+        if q and not has_banned_claim(q) and not ungrounded_units(q, step["_spoken"]):
             step["question"] = q
         kept.append(step)
     return kept, dropped

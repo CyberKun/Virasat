@@ -57,6 +57,7 @@ export function SiteFooter() {
         </div>
         <div className="site-footer__links">
           <Link to="/vault">Open my family vault</Link>
+          {publicDemo && <a href={import.meta.env.BASE_URL + "licenses.txt"}>Credits and licenses</a>}
           {publicDemo ? <a href={project + "#running-the-real-pipeline-locally"}>Analyse videos locally</a>
             : <Link to="/winter">Explore the winter recipe</Link>}
         </div>

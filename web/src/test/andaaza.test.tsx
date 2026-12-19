@@ -25,12 +25,24 @@ it("replays a timer and its sensory question separately and saves the family ans
   expect(container.querySelector("video")?.currentTime).toBe(32);
   await user.click(screen.getByRole("button", {name:/Replay at 0:38/}));
   expect(container.querySelector("video")?.currentTime).toBe(38);
+  expect(screen.getByLabelText(step.question)).toHaveAttribute("placeholder", expect.stringContaining("नमी"));
   await user.type(screen.getByLabelText(step.question), "दूध अलग न दिखे");
   await user.click(screen.getByRole("button", {name:/Review & save/}));
   await user.click(screen.getByRole("button", {name:"Save corrections"}));
   const [entry] = listEntries();
   expect(entry.original.steps[2]).toEqual(step);
   expect(entry.edits.steps).toContainEqual({stepId:"s3", answer:"दूध अलग न दिखे"});
+});
+
+it("offers English guidance without suggesting a quantity for an unmeasured ingredient", () => {
+  const recipe = parseRecipe(realRecipe());
+  const step = recipe.steps[2];
+  step.question = "Dadi, how much do you add here?";
+  step.questionKind = "amount";
+  step.questionAt = step.evidence.find(ev => ev.source === "speech")!.at;
+  render(<RecipeView recipe={parseRecipe(recipe)} initialStepId="s3" notesKey="english" />);
+  expect(screen.getByLabelText(step.question)).toHaveAttribute("placeholder", "Name each ingredient, amount and unit");
+  expect(screen.queryByRole("group", {name:"Example amounts"})).toBeNull();
 });
 
 it("rejects unsupported question timestamps and captions from a single frame", () => {

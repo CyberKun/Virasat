@@ -697,6 +697,7 @@ def _measurement(toks):
 
 
 _INGREDIENTS = COUNTABLE | S(
+    "dal", "daal", "lentils", "curd", "yogurt", "dahi", "दही", "दाल", "पनीर", "paneer",
     "ghee", "milk", "doodh", "sugar", "cheeni", "salt", "namak", "gud", "gur", "jaggery",
     "oil", "tel", "water", "paani", "rice", "chawal", "flour", "atta", "maida", "butter",
     "besan", "sooji", "suji", "khoya", "mawa", "til", "haldi", "masala", "badam", "kaju",
@@ -715,18 +716,20 @@ def amount_fragment(text):
 
 
 def named_measurement(text):
-    """Only suppress clarification when the quantity is tied to an ingredient."""
+    """A clear first amount must not hide a later unnamed measurement."""
     words = tokens(text)
+    found = False
     for i, word in enumerate(words):
         if not (_is_number(words, i) or word in ARTICLE):
             continue
         if _nxt(words, i) in COUNTABLE:
-            return True
-        if _nxt(words, i) in UNITS:
+            found = True
+        elif _nxt(words, i) in UNITS:
             offset = 3 if _nxt(words, i, 2) == "of" else 2
-            if _nxt(words, i, offset) in _INGREDIENTS:
-                return True
-    return False
+            if _nxt(words, i, offset) not in _INGREDIENTS:
+                return False
+            found = True
+    return found
 
 
 def _vague(toks):
