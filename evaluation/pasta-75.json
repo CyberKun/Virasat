@@ -1,0 +1,86 @@
+{
+  "duration": 75.01,
+  "segments": [
+    {
+      "start": 9.94,
+      "end": 15.06,
+      "text": "Hi, I'm Laura and today I'm going to be making homemade pasta and today we're going to make"
+    },
+    {
+      "start": 15.06,
+      "end": 20.12,
+      "text": "homemade pasta without any eggs at all. So to start the most important part of making pasta,"
+    },
+    {
+      "start": 20.58,
+      "end": 24.5,
+      "text": "it's pasta flour. So we're going to start with something called semolina flour. This is called"
+    },
+    {
+      "start": 24.5,
+      "end": 30.16,
+      "text": "pasta flour. It can be a mix of semolina or durian flour. You can get this at the grocery store."
+    },
+    {
+      "start": 30.88,
+      "end": 38.02,
+      "text": "We're going to give equal parts of all purpose flour and pasta flour. This is a very, very fine meal."
+    },
+    {
+      "start": 38.02,
+      "end": 45.56,
+      "text": "you can see it's very light so it's very great for pasta. We're going to do two cups of"
+    },
+    {
+      "start": 45.56,
+      "end": 52.9,
+      "text": "each. You'll always want an equal parts here. Just kind of scant. Doesn't have to be really"
+    },
+    {
+      "start": 52.9,
+      "end": 61.13,
+      "text": "exact to those."
+    },
+    {
+      "start": 65.59,
+      "end": 68.03,
+      "text": "We're going to make this together with the fork a little bit."
+    },
+    {
+      "start": 68.43,
+      "end": 69.55,
+      "text": "Combine them."
+    },
+    {
+      "start": 71.78,
+      "end": 74.98,
+      "text": "Okay, so once you've got them all mixed together, you're going to make..."
+    }
+  ],
+  "frames": [
+    {
+      "at": 0.5,
+      "path": "frame-000500.jpg"
+    },
+    {
+      "at": 22.53,
+      "path": "frame-022530.jpg"
+    },
+    {
+      "at": 25.53,
+      "path": "frame-025530.jpg"
+    },
+    {
+      "at": 28.03,
+      "path": "frame-028030.jpg"
+    },
+    {
+      "at": 56.03,
+      "path": "frame-056030.jpg"
+    },
+    {
+      "at": 68.5,
+      "path": "frame-068500.jpg"
+    }
+  ]
+}
