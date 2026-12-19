@@ -1,0 +1,9 @@
+# Section C (agents/) runtime. All packages are free from PyPI; none of them
+# downloads a model or calls a cloud service on install or import.
+# Tested with Python 3.12.13 on Windows.
+strands-agents[ollama]==1.70.0   # Agent, OllamaModel, BedrockModel; pulls boto3, pydantic
+ollama==0.6.5                    # loopback client used by OllamaModel and the preflight check
+pydantic==2.14.4                 # structured output schemas
+pillow==13.0.0                   # photo checks: shrink, strip EXIF, darkness pre-check (same pin as media/)
+boto3==1.45.3                    # only used by the disconnected Bedrock adapter
+botocore==1.45.3
