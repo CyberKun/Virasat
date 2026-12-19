@@ -2,19 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { familyRecipe, initialEdits, parseFamilyEntry } from "../lib/family";
 import type { FamilyEdits, FamilyEntry } from "../lib/family";
-import { getEntry, saveEntry } from "../lib/vault";
+import { entryId, getEntry, saveEntry } from "../lib/vault";
 import { Link, useRouter } from "../lib/router";
-import { useRecordingUrl, RecordingCredit } from "../lib/recording";
+import { RecordingCredit } from "../lib/recording";
 import { RecipeView } from "./RecipeView";
 import { FamilyEditor } from "./FamilyEditor";
 import "./family-book.css";
 
 type Props = ComponentProps<typeof RecipeView> & { source: FamilyEntry["source"] };
-
-function entryId() {
-  if (crypto.randomUUID) return crypto.randomUUID();
-  return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
-}
 
 /** Tab-scoped hand-off so a freshly saved copy can confirm the save after navigation. */
 const SAVED_NOTICE = "virasat:saved-notice";
@@ -128,10 +123,8 @@ export function SavedRecipe({ id }: { id: string }) {
 
 function SavedReader({ entry }: { entry: FamilyEntry }) {
   const recorded = entry.source === "recording";
-  const clipUrl = useRecordingUrl(recorded);
   return <FamilyBook family={entry} source={entry.source} recipe={entry.original}
     notesKey={`family:${entry.id}`} subtitle="Family copy · saved in this browser"
-    videoUrl={recorded ? clipUrl : undefined}
     recordingCredit={recorded ? <RecordingCredit /> : undefined} />;
 }
 

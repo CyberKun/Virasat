@@ -88,14 +88,14 @@ def load_model(config: WhisperConfig):
         except ImportError as exc:
             raise RuntimeError(
                 "faster-whisper is not installed. Install media/requirements.txt "
-                "(see media/HANDOFF.md).") from exc
+                "(see docs/dev-log/media/HANDOFF.md).") from exc
         ref = config.model
         if _looks_like_path(ref):
             folder = Path(ref)
             if not (folder / "model.bin").is_file():
                 raise RuntimeError(
                     f"Whisper model not found at {folder}. Run media/setup_model.py "
-                    "or set VIRASAT_WHISPER_MODEL (see media/HANDOFF.md).")
+                    "or set VIRASAT_WHISPER_MODEL (see docs/dev-log/media/HANDOFF.md).")
             ref = str(folder)
         try:
             model = WhisperModel(ref, device=config.device, compute_type=config.compute_type,

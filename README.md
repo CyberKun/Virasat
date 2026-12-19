@@ -57,11 +57,13 @@ run. [Build timeline](docs/timeline.md) · [Submission write-up](docs/submission
 
 ## Benchmark fixtures
 
-Run `node web/prepare-clip.mjs` from the repository root before Python checks that need the licensed excerpt. This verifies the checksum and assembles six parts for local tests. Vite serves assets from `web/static`. Neither local nor static builds package the recording. See [media validation and credits](docs/media-validation.md).
+Choose **See how it works** to explore three moments from the licensed 75-second recording, compare speech with a visual observation and save a personal answer. This walkthrough uses prepared notes. The homepage and cookbook never request the video. The local and static builds include a captioned MP4 playback copy in `web/static`.
+
+Run `node web/prepare-clip.mjs` from the repository root before Python checks that need the original WebM excerpt. This verifies the checksum and assembles six parts for local tests. See [media validation and credits](docs/media-validation.md).
 
 ## Verify the evidence
 
-For Hindi, Hinglish and English text, run `python -m unittest media.tests.test_directions test_draft`. The parser scored 24/25 on the final synthetic set before tuning. After fixing the order of actions in “gud daalne se pehle aanch band kar dena”, it passes all 153 sentence cases and 18 grouping cases. These tests start with text. The [four-video Hindi benchmark](docs/hindi-benchmark.md) measures word errors on selected audio windows. [Test history](media/SPRINT2.md)
+For Hindi, Hinglish and English text, run `python -m unittest media.tests.test_directions test_draft`. The parser scored 24/25 on the final synthetic set before tuning. After fixing the order of actions in “gud daalne se pehle aanch band kar dena”, it passes all 153 sentence cases and 18 grouping cases. These tests start with text. The [four-video Hindi benchmark](docs/hindi-benchmark.md) measures word errors on selected audio windows. [Test history](docs/dev-log/media/SPRINT2.md)
 
 Run `python evaluate.py` with Python 3.12. This replays four saved transcripts in seconds without installing models, contacting a service or using credentials. [Benchmark method and results](evaluation/README.md) · [Machine-readable extraction run](evaluation/decode.json) · [Recorded pasta notes](contracts/pasta.json) · [Hindi recording benchmark](docs/performance.md)
 
@@ -105,4 +107,4 @@ python -m unittest test_integration -v
 
 The integration test uses synthetic video, a fixed transcript and scripted model answers. To exercise actual speech recognition separately, set `VIRASAT_REAL_MODEL_TEST=1` and `VIRASAT_REAL_VIDEO` to your own local clip and run `python -m unittest media.tests.test_real_model -v`. Keep personal recordings out of Git.
 
-Recipe generation and photo checks also require a running local Ollama server with a locally installed vision model (default `qwen3-vl:2b`). The media selector uses the smaller of its own frame budget and the local vision budget so short actions are considered before the final selection. See `agents/HANDOFF.md` and `media/HANDOFF.md` for configuration.
+Recipe generation and photo checks also require a running local Ollama server with a locally installed vision model (default `qwen3-vl:2b`). The media selector uses the smaller of its own frame budget and the local vision budget so short actions are considered before the final selection. See `docs/dev-log/agents/HANDOFF.md` and `docs/dev-log/media/HANDOFF.md` for configuration.

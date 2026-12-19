@@ -55,6 +55,19 @@ const YT = "https://www.youtube.com/watch?v=Itmgm80jDJA&t=";
 const winterRecipe = () => parseRecipe(structuredClone(winter));
 
 describe("winter reader", () => {
+  it("keeps the source file chronological and family questions tied to speech", () => {
+    for (const step of winter.steps) {
+      const times = step.evidence.map(e => e.at);
+      expect(times, step.id).toEqual([...times].sort((a, b) => a - b));
+      if (step.questionAt !== undefined) {
+        expect(step.evidence).toContainEqual(expect.objectContaining({ source: "speech", at: step.questionAt }));
+      }
+    }
+    const sugar = winter.steps.find(step => step.id === "s7")!;
+    expect(sugar.evidence.map(e => [e.source, e.at])).toEqual([["visual", 121.45], ["speech", 128.8]]);
+    expect(sugar.questionAt).toBe(128.8);
+  });
+
   afterEach(() => {
     history.replaceState({}, "", "/");
     localStorage.clear();
@@ -84,7 +97,7 @@ describe("winter reader", () => {
     expect(within(step).getByText(/frame at 2:01.*later moment at 2:08/))
       .toBeInTheDocument();
     // The Hindi text is a labelled summary, never presented as a quotation.
-    const summary = within(step).getByText(winter.steps[7].evidence[0].text);
+    const summary = within(step).getByText(winter.steps[7].evidence.find(e => e.source === "speech")!.text);
     expect(summary).toHaveAttribute("lang", "hi");
     expect(summary.closest("q")).toBeNull();
     expect(within(step).getByText(/Reviewed Hindi summary/)).toBeInTheDocument();

@@ -55,7 +55,7 @@ def _setup(provider, *, rescue: bool = False, stack=None):
             deadline = ollama_local.settings(detailed=True)["deadline"]
         return _shared_budget(model, deadline), cfg["max_frames"]
     except ImportError as exc:
-        raise RuntimeError("Local inference dependencies are missing; see agents/HANDOFF.md") from exc
+        raise RuntimeError("Local inference dependencies are missing; see docs/dev-log/agents/HANDOFF.md") from exc
 
 
 def build_recipe(observations: dict, workdir: Path, *, provider=None) -> dict:

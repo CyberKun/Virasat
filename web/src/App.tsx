@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { SiteFooter, SiteHeader } from "./components/Chrome";
 import { Landing } from "./pages/Landing";
+import { Walkthrough } from "./pages/Walkthrough";
 import { RecipePage } from "./pages/RecipePage";
 import { UploadPage } from "./pages/UploadPage";
 import { Link, RouterProvider, useRouter } from "./lib/router";
@@ -35,6 +36,7 @@ function LocalAnalysisGuide() {
       </p>
       <div className="cta-row">
         <a className="btn btn--primary" href={project + "#running-the-real-pipeline-locally"}>View setup on GitHub</a>
+        <Link className="btn btn--secondary" to="/walkthrough">See how it works</Link>
         <Link className="btn btn--secondary" to="/vault">My cookbook</Link>
       </div>
       <p className="fineprint">Cookbooks stay in the browser where you save them. The local app and this site have separate cookbooks.</p>
@@ -61,6 +63,8 @@ function Routes() {
 
   if (saved) return <SavedRecipe id={saved[1]} />;
   switch (clean) {
+    case "/walkthrough":
+      return <Walkthrough />;
     case "/winter":
     case "/demo":
     case "/recording":

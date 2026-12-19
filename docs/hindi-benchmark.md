@@ -44,7 +44,9 @@ Paneer remains the hardest speech sample. Four of nine visually noted ingredient
 
 ## Additional winter check
 
-A final run of the original gajar ka halwa video took 62.65 seconds and returned 15 steps, seven readings, nine questions and two visual matches on three attempts. The earlier reviewed example had 14 steps, seven readings, ten questions and two matches. Both pours at 64.61 and 121.45 seconds were recovered. The model rated both frames as limited quality. The published winter snapshot remains unchanged.
+A final run of the original gajar ka halwa video took 62.65 seconds and returned 15 steps, seven readings, nine questions and two visual matches on three attempts. The earlier reviewed example had 14 steps, seven readings, ten questions and two matches. Both pours at 64.61 and 121.45 seconds were recovered. The model rated both frames as limited quality.
+
+In the [reviewed winter example](../contracts/winter.json), step 8 (`s7`) lists the pour at 121.45 seconds before the Hindi summary at 128.8 seconds. The question stays attached to that later speech reference. The sugar and cardamom quantities come from separate on-screen labels. The frame alone establishes neither the ingredient nor its amount.
 
 An intermediate run missed the second pour because the recognizer confused the Hindi verb for adding with the noun for lentils. The action classifier now disambiguates these words after a small set of explicit ingredient names. It preserves the original transcript and leaves lentil names alone. The pattern did not occur in the four benchmark transcripts.
 

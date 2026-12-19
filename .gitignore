@@ -8,6 +8,7 @@ dist/
 !.env.example
 .aws/
 *.mp4
+!web/static/laura-pasta.mp4
 *.mov
 *.webm
 *.wav

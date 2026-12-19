@@ -15,7 +15,7 @@ vi.mock("../lib/media", async (importOriginal) => {
 const at = (path: string) => window.history.replaceState(null, "", path);
 const player = (c: HTMLElement) => c.querySelector<HTMLVideoElement>(".recipe__media video")!;
 
-// Exercise playback with contract data without exposing a public clip route.
+// Exercise the full reader independently of the guided walkthrough.
 function renderClip() {
   return render(<main><RecipeView recipe={parseRecipe(pasta)} initialStepId="s4"
     videoUrl="blob:local-test" notesKey="upload:fixture" /></main>);

@@ -13,7 +13,7 @@ Segments are never compared by list index.
 
 The result contains counts, rates, timestamps and labels only. No transcript
 words are copied into it, so it can be logged or shared. See
-media/ASR_SCORE.md for definitions and limitations.
+docs/dev-log/media/ASR_SCORE.md for definitions and limitations.
 """
 from __future__ import annotations
 

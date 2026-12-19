@@ -24,7 +24,7 @@ The recipe view, shared by `/demo` and `/recipe`:
 - **Checkpoint and Cooking Rescue.** The four decisions map to: `proceed` → "Ready for the next step" with **Go to next step**; `continue` → "Not yet. Keep going."; `correct` → "Cooking rescue / Something needs fixing" with "Do this now"; `uncertain` → "Can't tell from this photo" with **Retake the photo**. Every result except proceed also offers **Watch how the cook did it** when a video exists. Every result shows the server's own `reason` and `action`. The app never invents result text. A note says the check can't confirm food is cooked through or safe.
 - Responses are shape-checked on the client (`parseRecipe`, `parseCheck`). A malformed reply shows an error instead of a broken page.
 
-## API use (exactly as [the original brief](../docs/dev-log/WORK.md))
+## API use (exactly as [the original brief](../WORK.md))
 - `GET /api/demo` and `GET /api/demo/{wet|ready|blur}`.
 - `POST /api/analyze`: the raw `File` body, with `Content-Type` set to the file's type, `X-Virasat: 1`, and `xhr.timeout = 0`.
 - `POST /api/check`: `application/json` `{step, jpeg}` with `X-Virasat: 1`. The 8 MiB limit is checked before sending.
