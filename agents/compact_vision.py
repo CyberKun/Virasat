@@ -39,7 +39,7 @@ class CompactVision:
     def __init__(self):
         self.process = self.client = None
 
-    def start(self, runner, model, timeout):
+    def start(self, runner, model, timeout, *, context=2048):
         import httpx
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -51,7 +51,7 @@ class CompactVision:
                 "--model", str(model), "--mmproj", str(model), "--offline", "--no-webui",
                 "--no-agent", "--no-jinja", "--chat-template", "chatml", "--no-warmup",
                 "--image-min-tokens", "96", "--image-max-tokens", "192", "-t", "4",
-                "-c", "2048", "-np", "1", "--load-mode", "none", "-b", "128", "-ub", "128"]
+                "-c", str(context), "-np", "1", "--load-mode", "none", "-b", "128", "-ub", "128"]
         self.process = subprocess.Popen(args, env=env, creationflags=subprocess.CREATE_NO_WINDOW,
                                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                         stderr=subprocess.DEVNULL)

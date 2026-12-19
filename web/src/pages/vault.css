@@ -1,253 +1,226 @@
-/*
- * Family recipe vault: a box of treasured recipe cards.
- * Scoped to .vault. Shared tokens first, Sprint 7 winter palette as fallback.
- */
+/* My cookbook (/vault). Scoped to .vault; shared design-system colours as local tokens. */
 .vault {
-  --va-ink: var(--pine, var(--forest, #183d32));
-  --va-text: var(--charcoal, var(--ink, #302720));
-  --va-paper: var(--winter-ivory, #faf6ed);
-  --va-copper: var(--copper, #a66b42);
-  --va-carrot: var(--carrot, #c65d32);
-  --va-accent: var(--terracotta-dark, #8a3a17);
-  --va-frost: var(--frost, #dce9ef);
-  --va-rule: #dccbb0;
-  --va-line: #e8dcc8;
-  --va-serif: "Fraunces Variable", "Fraunces", Georgia, "Nirmala UI", "Noto Serif Devanagari",
-    "Noto Sans Devanagari", "Mangal", serif;
-  --va-sans: "Source Sans 3 Variable", "Source Sans 3", "Nirmala UI", "Noto Sans Devanagari", "Mangal",
-    system-ui, sans-serif;
+  --vk-bg: #faf8f3;
+  --vk-primary: #183d32;
+  --vk-primary-hover: #102e25;
+  --vk-accent: #b95132;
+  --vk-sage: #e6ede5;
+  --vk-surface: #fff;
+  --vk-text: #202d26;
+  --vk-muted: #606b63;
+  --vk-border: #dedcd3;
+  --vk-serif: "Fraunces Variable", "Fraunces", Georgia, "Nirmala UI", "Noto Serif Devanagari", serif;
+  --vk-sans: "Source Sans 3 Variable", "Source Sans 3", "Nirmala UI", "Noto Sans Devanagari", system-ui, sans-serif;
   padding-top: 2rem;
-  padding-bottom: 3rem;
-  color: var(--va-text);
+  padding-bottom: 3.5rem;
+  color: var(--vk-text);
+  font-family: var(--vk-sans);
 }
 .vault :lang(hi),
 .vault [dir="auto"] { line-height: 1.6; }
 
 /* ---------- Header ---------- */
 .vault__head {
-  max-width: 46rem;
-}
-.vault__head .eyebrow {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 .6rem;
-  color: var(--va-accent);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
 }
-.vault__head .eyebrow span {
-  font-family: var(--va-sans);
-  letter-spacing: 0;
-  text-transform: none;
-}
+.vault__titles { max-width: 44rem; min-width: 0; }
 .vault__head .h1 {
-  color: var(--va-ink);
+  margin: 0;
+  font-family: var(--vk-serif);
+  color: var(--vk-primary);
   overflow-wrap: anywhere;
 }
-.vault__head .h1:focus {
-  outline: none;
-}
-.vault__head .h1:focus-visible {
-  outline: 3px solid var(--va-ink);
-  outline-offset: 4px;
-}
+.vault__head .h1:focus { outline: none; }
+.vault__head .h1:focus-visible { outline: 3px solid var(--vk-primary); outline-offset: 4px; }
 .vault__intro {
-  margin: .6rem 0 0;
-  font: 400 1.1rem/1.55 var(--va-serif);
-  color: var(--ink-2, #5b4b3d);
+  margin: .5rem 0 0;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: var(--vk-muted);
 }
+.vault__create { white-space: normal; }
 .vault__privacy {
-  margin: 1rem 0 0;
-  padding: .8rem 1rem;
-  border: 1px solid #c3d6df;
-  border-left: 3px solid var(--va-ink);
-  border-radius: 0 6px 6px 0;
-  background: color-mix(in srgb, var(--va-frost) 60%, #fff);
-  color: var(--va-text);
-  font-size: .98rem;
+  max-width: 52rem;
+  margin: 1.25rem 0 0;
+  padding: .85rem 1rem;
+  border-radius: 12px;
+  background: var(--vk-sage);
+  color: var(--vk-text);
+  font-size: .97rem;
   line-height: 1.55;
 }
 /* Kept in the layout so screen readers hear the message when it appears. */
-.vault__done:empty {
-  margin: 0;
-}
+.vault__done:empty { margin: 0; }
 .vault__done {
   margin: 1.25rem 0 0;
-  color: var(--va-ink);
+  color: var(--vk-primary);
   font-weight: 650;
 }
-.vault .alert {
-  margin-top: 1.5rem;
-  max-width: 40rem;
-}
+.vault .alert { margin-top: 1.5rem; max-width: 40rem; }
 
-/* ---------- Empty state: a blank recipe card waiting to be written ---------- */
+/* ---------- Shared button tones (scoped) ---------- */
+.vault .btn--primary,
+.vault .btn--forest { --bg: var(--vk-primary); --bd: var(--vk-primary); --fg: #fff; }
+.vault .btn--primary:hover:not(:disabled),
+.vault .btn--forest:hover:not(:disabled) { --bg: var(--vk-primary-hover); --bd: var(--vk-primary-hover); }
+.vault .btn--secondary { --bd: var(--vk-primary); --fg: var(--vk-primary); }
+.vault .btn--secondary:hover:not(:disabled) { --bg: var(--vk-primary); --fg: #fff; }
+.vault .btn--danger { --bg: #9c3a20; --bd: #9c3a20; --fg: #fff; }
+.vault .btn--danger:hover:not(:disabled) { --bg: #7d2d18; --bd: #7d2d18; }
+.vault .btn:focus-visible { outline: 3px solid var(--vk-primary); outline-offset: 3px; }
+
+/* ---------- Empty state ---------- */
 .vault__empty {
-  position: relative;
-  margin-top: 2rem;
-  max-width: 44rem;
-  padding: 2rem 1.25rem 1.75rem;
+  max-width: 42rem;
+  margin: 2rem auto 0;
+  --empty-inset: 1.25rem;
+  padding: 0 var(--empty-inset) 1.75rem;
   text-align: center;
-  background-color: var(--va-paper);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--va-line) calc(2rem - 1px) 2rem);
-  border: 1px solid var(--va-rule);
-  border-top: 6px double var(--va-copper);
-  border-radius: 4px 4px 4px 18px;
-  box-shadow: 0 18px 34px -28px #302720;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: 20px;
 }
-.vault__empty .h2 { color: var(--va-ink); }
-.vault__empty .lede {
-  margin-left: auto;
-  margin-right: auto;
-  max-width: 32rem;
-}
-.vault__art {
-  width: 140px;
-  margin: 0 auto .5rem;
-}
+.vault__empty .h2 { margin: .25rem 0 0; font-family: var(--vk-serif); color: var(--vk-primary); }
+.vault__empty .lede { margin: .6rem auto 0; max-width: 32rem; color: var(--vk-muted); }
+.vault__art { display: block; width: min(60%, 170px); height: auto; margin: 0 auto .5rem; }
 .vault__how {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: .4rem 1.25rem;
-  margin: 1rem auto 1.25rem;
+  gap: .5rem 1.25rem;
+  margin: 1.25rem auto;
   padding: 0;
   list-style: none;
   counter-reset: how;
   font-weight: 600;
-  color: var(--va-ink);
+  color: var(--vk-text);
 }
 .vault__how li {
   counter-increment: how;
   display: inline-flex;
   align-items: center;
   gap: .45rem;
-  background: var(--va-paper);
 }
 .vault__how li::before {
   content: counter(how);
   display: inline-grid;
   place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border: 1px solid var(--va-copper);
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 50%;
-  font: 600 .85rem/1 var(--va-serif);
-  color: var(--va-accent);
+  background: var(--vk-sage);
+  color: var(--vk-primary);
+  font: 700 .9rem/1 var(--vk-sans);
 }
 .vault__empty .cta-row .btn { white-space: normal; }
-.vault__empty-note {
-  max-width: 30rem;
-  margin: 1.1rem auto 0;
-  background: var(--va-paper);
-}
+.vault__empty-note { max-width: 30rem; margin: 1rem auto 0; color: var(--vk-muted); }
 
-/* ---------- Saved cards ---------- */
-.vault__count {
-  margin: 2rem 0 .85rem;
-  font-size: .85rem;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--ink-2, #5b4b3d);
+/* ---------- Search and sort ---------- */
+.vault__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .75rem 1rem;
+  margin-top: 2rem;
 }
+.vault__field { display: grid; gap: .3rem; min-width: 0; }
+.vault__field--search { flex: 1 1 18rem; }
+.vault__field label { font-weight: 650; font-size: .95rem; }
+.vault__field input,
+.vault__field select {
+  min-height: 48px;
+  width: 100%;
+  padding: .55rem .8rem;
+  border: 1.5px solid var(--vk-border);
+  border-radius: 12px;
+  background: var(--vk-surface);
+  color: var(--vk-text);
+  font: 1rem/1.4 var(--vk-sans);
+}
+.vault__field select { min-width: 11rem; }
+.vault__field input:focus-visible,
+.vault__field select:focus-visible {
+  outline: 3px solid var(--vk-primary);
+  outline-offset: 2px;
+  border-color: var(--vk-primary);
+}
+.vault__count {
+  margin: 1.5rem 0 .85rem;
+  font: 700 .85rem/1.4 var(--vk-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--vk-muted);
+}
+.vault__nomatch {
+  padding: 1.25rem;
+  border: 1px dashed var(--vk-border);
+  border-radius: 16px;
+  background: var(--vk-surface);
+}
+.vault__nomatch p { margin: 0 0 .75rem; overflow-wrap: anywhere; }
+
+/* ---------- Cards ---------- */
 .vault__list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: 1rem;
 }
-.vault__unreadable {
-  margin-top: 1rem;
-}
-
+.vault__unreadable { margin-top: 1rem; }
 .vault-card {
-  position: relative;
   display: grid;
-  align-content: start;
-  gap: .75rem;
+  grid-template-rows: 1fr auto;
+  gap: .9rem;
   min-width: 0;
-  padding: 1.1rem 1.1rem 1rem 1.6rem;
-  background: var(--va-paper);
-  border: 1px solid var(--va-rule);
-  border-top: 5px solid var(--va-carrot);
-  border-radius: 3px 3px 3px 14px;
-  box-shadow: 0 1px 0 #fff inset, 0 14px 26px -24px #302720;
+  padding: 1.15rem 1.2rem 1rem;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(32, 45, 38, .05);
 }
-/* A fine stitched margin, like a cloth-bound card. */
-.vault-card::before {
-  content: "";
-  position: absolute;
-  inset: .7rem auto .7rem .7rem;
-  border-left: 1.5px dashed var(--va-copper);
-  opacity: .6;
-  pointer-events: none;
-}
-.vault-card__body {
-  display: grid;
-  justify-items: start;
-  min-width: 0;
-}
+.vault-card:focus-within { border-color: var(--vk-primary); }
+.vault-card__body { display: grid; justify-items: start; align-content: start; min-width: 0; }
 .vault-card__label {
   display: inline-block;
-  margin-bottom: .45rem;
+  margin-bottom: .5rem;
   padding: .15rem .6rem;
   border-radius: 999px;
-  font-size: .76rem;
+  font-size: .78rem;
   font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  letter-spacing: .04em;
 }
-.vault-card__label--draft {
-  background: #fbefd5;
-  border: 1px solid #c99434;
-  color: #5a3f0c;
-}
-.vault-card__label--recording {
-  background: #fff;
-  border: 1px solid var(--va-ink);
-  color: var(--va-ink);
-}
-.vault-card__label--recipe {
-  background: var(--va-ink);
-  color: #fff;
-}
+.vault-card__label--recipe { background: var(--vk-sage); color: var(--vk-primary); }
+.vault-card__label--draft { background: #f6e9df; color: #8a3a1e; }
+.vault-card__label--legacy { background: #f1f0eb; color: var(--vk-muted); }
 .vault-card__title {
   margin: 0;
   max-width: 100%;
-  font: 600 clamp(1.3rem, 1.15rem + .6vw, 1.55rem)/1.4 var(--va-serif);
-  /* Room for Devanagari matras above and below the line. */
+  font: 600 clamp(1.25rem, 1.1rem + .5vw, 1.5rem)/1.35 var(--vk-serif);
   overflow-wrap: anywhere;
 }
 .vault-card__title a {
   display: inline-block;
-  min-height: var(--tap, 48px);
-  padding: .3rem 0;
-  color: var(--va-ink);
-  text-decoration-color: var(--va-rule);
-  text-underline-offset: 6px;
+  min-height: 44px;
+  padding: .2rem 0;
+  color: var(--vk-text);
+  text-decoration: none;
 }
-.vault-card__title a:hover {
-  color: var(--va-accent);
-  text-decoration-color: currentColor;
-}
-.vault-card__cook {
-  margin: 0;
-  font: italic 400 1.05rem/1.5 var(--va-serif);
-  color: var(--va-text);
-  overflow-wrap: anywhere;
-}
-.vault-card__cook strong {
-  font-style: normal;
-  font-weight: 600;
-  color: var(--va-accent);
-}
+.vault-card__title a:hover { color: var(--vk-primary); text-decoration: underline; text-underline-offset: 5px; }
+.vault-card__title a:focus-visible { outline: 3px solid var(--vk-primary); outline-offset: 2px; }
+.vault-card__cook { margin: 0; color: var(--vk-muted); overflow-wrap: anywhere; }
+.vault-card__cook strong { color: var(--vk-text); font-weight: 650; }
 .vault-card__memory {
-  margin: .6rem 0 0;
-  padding: .45rem .7rem;
-  border-left: 2px solid var(--saffron, #e5a747);
-  background: #fffdf8;
-  font: italic 400 1rem/1.6 var(--va-serif);
+  margin: .55rem 0 0;
+  padding-left: .75rem;
+  border-left: 3px solid var(--vk-sage);
+  font: italic 400 1rem/1.6 var(--vk-serif);
+  color: var(--vk-text);
   overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -259,52 +232,167 @@
   display: flex;
   flex-wrap: wrap;
   gap: .2rem 1rem;
-  margin: .7rem 0 0;
-  padding-top: .55rem;
-  border-top: 1px solid var(--va-line);
-  width: 100%;
-  color: var(--ink-2, #5b4b3d);
-  font-size: .95rem;
+  margin: .75rem 0 0;
+  color: var(--vk-muted);
+  font-size: .94rem;
 }
-.vault-card__open {
-  margin-top: .8rem;
-  white-space: normal;
-}
-.vault-card__remove {
-  justify-self: start;
-  min-height: 44px;
-  color: var(--va-accent);
-}
-.vault-card__confirm {
-  padding: .85rem 1rem;
-  border: 1px solid var(--terracotta, #a8481f);
-  background: var(--terracotta-soft, #f3dccd);
-  border-radius: 6px;
-}
-.vault-card__confirm p {
-  margin: 0 0 .6rem;
-  overflow-wrap: anywhere;
-}
-.vault-card__error {
-  color: var(--va-accent);
-  font-weight: 650;
-}
-.vault-card__actions {
+.vault-card__foot {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: .5rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--vk-border);
 }
+.vault-card__open { white-space: normal; }
+.vault-card__remove { min-height: 44px; --fg: #8a3a1e; }
+.vault-card__confirm {
+  padding: .85rem 1rem;
+  border-radius: 12px;
+  background: #fbf1ec;
+  border: 1px solid #e3c2b5;
+}
+.vault-card__confirm p { margin: 0 0 .6rem; overflow-wrap: anywhere; }
+.vault-card__error { color: #8a3a1e; font-weight: 650; }
+.vault-card__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .vault-card__actions .btn { white-space: normal; }
 
 @media (min-width: 720px) {
-  .vault {
-    padding-top: 3rem;
-  }
-  .vault__empty {
-    padding: 2.5rem 2.5rem 2rem;
-  }
+  .vault { padding-top: 3rem; }
+  .vault__empty { --empty-inset: 2.5rem; padding-bottom: 2rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .vault-card { transition: box-shadow 180ms ease; }
-  .vault-card:focus-within { box-shadow: 0 1px 0 #fff inset, 0 18px 30px -22px #302720; }
+  .vault-card { transition: border-color 160ms ease, box-shadow 160ms ease; }
+  .vault-card:hover { box-shadow: 0 8px 22px -16px rgba(32, 45, 38, .45); }
+}
+
+/* ---------------------------------------------------------------------
+   Winter layer: a shelf of heritage recipe cards.
+   Ivory paper, a woven band, saffron stitching, frost-blue for quiet
+   information. All static; nothing moves.
+   --------------------------------------------------------------------- */
+.vault {
+  --vw-paper: #fffdf8;
+  --vw-frost: var(--frost, #e7eff0);
+  --vw-winter: var(--winter-ink, #365862);
+  --vw-saffron: var(--saffron, #e5a747);
+  --vw-saffron-soft: var(--saffron-soft, #faeaca);
+  --vw-stitch: repeating-linear-gradient(90deg, var(--saffron, #e5a747) 0 7px, transparent 7px 12px);
+}
+.vault__head { position: relative; padding-bottom: 1.1rem; }
+.vault__head::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--running-stitch);
+  opacity: .75;
+}
+.vault__head .h1 { color: var(--forest, #183d32); }
+.vault__intro { font-family: var(--vk-serif); font-style: italic; color: var(--vw-winter); }
+.vault__privacy { background: var(--vw-frost); border: 1px solid #d3e0e2; }
+
+/* Search and sort: a frosted shelf label. */
+.vault__tools {
+  padding: .9rem 1rem 1rem;
+  border-radius: 16px;
+  background: var(--vw-paper);
+  border: 1px solid #e7dfcf;
+}
+.vault__field input,
+.vault__field select { border-color: #e3d6bd; background: #fff; }
+.vault__count { color: var(--vw-winter); }
+
+/* Each saved recipe: a cloth-bound card with a stitched ribbon bookmark. */
+.vault-card {
+  position: relative;
+  padding-top: 1.4rem;
+  background: var(--vw-paper);
+  border-color: #e7dfcf;
+  box-shadow: 0 1px 0 #fff inset, 0 2px 0 #f1e6d0, 0 16px 30px -26px rgba(16, 46, 37, .6);
+}
+.vault-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  border-radius: 16px 16px 0 0;
+  background: var(--woven-band);
+  opacity: .8;
+  pointer-events: none;
+}
+.vault-card::after {
+  content: "";
+  position: absolute;
+  top: -.2rem;
+  right: 1.1rem;
+  width: .95rem;
+  height: 2.6rem;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 5px, rgba(255, 253, 248, .8) 5px 8px) center / 1.5px 100% no-repeat,
+    var(--forest, #183d32);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  pointer-events: none;
+}
+.vault-card__body { padding-right: 1.5rem; }
+.vault-card__title a { color: var(--forest-dark, #102e25); }
+.vault-card__cook strong { color: var(--terracotta, #a4421e); }
+.vault-card__memory {
+  border-left: 0;
+  padding: .5rem .75rem;
+  border-radius: 4px 4px 4px 12px;
+  background: var(--vw-saffron-soft);
+}
+.vault-card__meta { border-top: 0; position: relative; padding-top: .7rem; }
+.vault-card__meta::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--vw-stitch);
+  opacity: .7;
+}
+.vault-card__foot { border-top: 1px dashed #e3d6bd; }
+.vault-card__label--recipe { background: var(--vw-frost); color: var(--vw-winter); }
+.vault-card__label--draft { background: var(--vw-saffron-soft); color: #6b470c; }
+.vault-card:focus-within { border-color: var(--forest, #183d32); }
+
+/* Empty state: a winter windowsill on ivory paper with a woven band. */
+.vault__empty {
+  position: relative;
+  overflow: hidden;
+  background: var(--vw-paper);
+  border-color: #d3e0e2;
+}
+.vault__empty::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: var(--woven-band);
+  opacity: .8;
+}
+.vault__scene {
+  margin-inline: calc(-1 * var(--empty-inset));
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem .75rem;
+  background: var(--vw-frost);
+}
+.vault__art { width: min(88%, 300px); margin-bottom: 0; }
+.vault__empty .h2 { color: var(--forest-dark, #102e25); }
+.vault__empty .lede { color: var(--vw-winter); }
+.vault__how li::before { background: var(--vw-saffron-soft); color: var(--forest, #183d32); border: 1px dashed var(--vw-saffron); }
+.vault__nomatch { background: var(--vw-paper); border-color: #e3d6bd; }
+
+@media (max-width: 420px) {
+  .vault-card::after { right: .8rem; height: 2.2rem; }
+  .vault__tools { padding: .75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vault-card:hover { box-shadow: 0 1px 0 #fff inset, 0 2px 0 #f1e6d0, 0 20px 34px -24px rgba(16, 46, 37, .6); }
+}
+@media (forced-colors: active) {
+  .vault-card::before, .vault-card::after, .vault__head::after, .vault__empty::after, .vault-card__meta::before { display: none; }
 }

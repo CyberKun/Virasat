@@ -25,20 +25,40 @@ _PATTERNS = [re.compile(pattern, re.I) for pattern in (
 
 
 def parse_label(line):
-    line = " ".join(line.strip(" .|").split())
+    line = " ".join(line.strip(" .|:–—_\\~;").split())
+    span = re.fullmatch(r"(?:grinding |add )?([1-9]\d?)\s*[-–]\s*([1-9]\d?) (kaju|cashews|almonds|raisins|walnuts|dates)", line, re.I)
+    if span and int(span[1]) < int(span[2]):
+        return dict(ingredient=span[3], amount=f"{span[1]}-{span[2]}", unit="count")
+    line = re.sub(r"^[-~ ]+(?=add )", "", line, flags=re.I)
+    if re.match(r"add ", line, re.I):
+        line = re.sub(r"\s+to (?:the )?pan$", "", line, flags=re.I)
+    counted = re.fullmatch(r"add ([1-9]\d?) (chopped|sliced|diced|whole) ([a-z]{3,24})", line, re.I)
+    if counted and counted[3].casefold() in {"tomatoes", "onions", "potatoes", "carrots", "chillies", "eggs"}:
+        return dict(ingredient=f"{counted[2]} {counted[3]}", amount=counted[1], unit="count")
     for pattern in _PATTERNS:
         match = pattern.fullmatch(line)
         if not match:
             continue
         food = match['food'].strip()
         amount = match['amount']
-        if (not amount.split("/")[0].strip("0. ") or len(food.split()) > 6
+        if (food.count("(") != food.count(")") or not amount.split("/")[0].strip("0. ") or len(food.split()) > 6
                 or re.search(r"\b(?:and|or|plus|each)\b", food, re.I)):
             continue
-        if re.search(r"\b(?:for|cook|heat|minutes?|stir|seconds?|wait|mix|serve)\b", food, re.I):
+        if re.search(r"\b(?:for|cook|heat|minutes?|stir|seconds?|wait|mix|serve|to|pan|the|of)\b", food, re.I):
             continue
         return dict(ingredient=food, amount=amount, unit=match['unit'].lower())
     return None
+
+
+def brief_pour(label, segment):
+    """A spoonful of liquid may be poured just before its caption appears."""
+    if (label.get("unit") not in {"teaspoon", "teaspoons", "tablespoon", "tablespoons", "tsp", "tbsp"}
+            or not segment["start"] <= label["at"] < label["confirmedAt"] <= segment["end"]):
+        return False
+    liquids = {"oil": "oil|तेल|ऑयल", "water": "water|पानी", "milk": "milk|दूध",
+               "ghee": "ghee|घी", "vinegar": "vinegar|सिरका"}
+    names = liquids.get(label["ingredient"].casefold())
+    return bool(names and re.search(rf"(?:^|\s)(?:{names})(?=\s|[.,।]|$)", segment["text"], re.I))
 
 
 def executable():
@@ -75,6 +95,50 @@ def text_strip(band):
     if (a[y-8:y+8, hi] > 196).sum() >= 13:
         hi -= 4
     return band.crop((lo, y-11, hi+1, y+10))
+
+
+def large_strip(band):
+    """Keep tall captions across the full width, including left-aligned amounts."""
+    import numpy as np
+    mask = np.asarray(band) > 205
+    edges = (mask[:, 1:] != mask[:, :-1]).sum(axis=1)
+    if np.count_nonzero(edges >= 18) < 20:
+        return None
+    crop = band.crop((0, round(band.height * .13), band.width, round(band.height * .84)))
+    def line(top, bottom, width):
+        return band.crop((0, round(top * band.height), band.width,
+                          round(bottom * band.height))).resize((width, 31))
+    # Two-line cards may put a count entirely below the main subtitle.
+    lower = line(.594, 1, 530) if (edges[round(.72 * band.height):] >= 12).sum() >= 6 else None
+    return (crop.resize((328, 31)), crop.point(lambda v: 255 if v > 215 else 0).resize((328, 31)),
+            line(.22, .78, 500), line(.235, .8125, 550), lower)
+
+
+def scan_large(binary, samples):
+    # Alternate crop is a separate pass. Two reads of one frame cannot
+    # establish a repeated label. Sample across the entire video.
+    rows = []
+    for start in range(0, len(samples), 24):
+        batch = samples[start:start+24]
+        lines = read_batch(binary, [pair[0] for _, pair in batch], scale=3, threshold=240)
+        retry = [i for i, line in enumerate(lines) if re.search(r"\d", line)]
+        if retry:
+            other = read_batch(binary, [batch[i][1][1] for i in retry], scale=3, threshold=195)
+            for i, second in zip(retry, other):
+                if not parse_label(lines[i]) and parse_label(second):
+                    lines[i] = second
+        # Prefer the wider crop for spelling. Keep just one reading per timestamp.
+        for column, threshold in ((2, 248), (3, 240), (4, 220)):
+            ids = [i for i, (_, pair) in enumerate(batch)
+                   if len(pair) > column and pair[column] is not None
+                   and (column == 4 or i in retry and (column == 2 or not parse_label(lines[i])))]
+            if ids:
+                extra = read_batch(binary, [batch[i][1][column] for i in ids], threshold=threshold)
+                for i, line in zip(ids, extra):
+                    if parse_label(line) and (column == 2 or not parse_label(lines[i])):
+                        lines[i] = line
+        rows.extend((at, line) for (at, _), line in zip(batch, lines))
+    return confirmed(rows)
 
 
 def read_batch(binary, strips, *, scale=2, threshold=220):

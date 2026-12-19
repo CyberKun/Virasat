@@ -13,6 +13,19 @@ from media.transcribe import SAMPLE_RATE, WhisperConfig, _hindi, _windows
 
 
 class LabelTests(unittest.TestCase):
+    def test_count_range_preserves_both_ends(self):
+        label, = confirmed([(1, "grinding 8 -10 kaju"), (1.6, "grinding 8–10 Kaju")])
+        self.assertEqual((label["amount"], label["unit"]), ("8-10", "count"))
+        for invalid in ("10-8 kaju", "8-8 almonds", "0-8 dates", "5-7 minutes", "8-10 kaju or dates"):
+            self.assertIsNone(parse_label(invalid))
+
+    def test_second_line_still_needs_two_frames(self):
+        from media.measurements import scan_large
+        samples = [(t, (None, None, None, None, object())) for t in (1, 2)]
+        for endings, count in [(["8-10 almonds", "8-12 almonds"], 0), (["8-10 almonds"] * 2, 1)]:
+            with patch("media.measurements.read_batch", side_effect=[["soaking", "grinding"], endings]):
+                self.assertEqual(len(scan_large("mock", samples)), count)
+
     def test_bad_ocr_does_not_lose_speech_or_frames(self):
         from media.tests.synth import texture, write_video
         from media.pipeline import extract, ExtractConfig
@@ -42,6 +55,22 @@ class LabelTests(unittest.TestCase):
                      "Oil - 3 thsp", "Sugar - 1 tsp?", "Add raisins", "2 cups", "0/2 cup oil", "1 tsp sugar or salt", "2 cups rice and lentils"):
             self.assertIsNone(parse_label(line))
 
+    def test_large_caption_alternates_must_agree_across_frames(self):
+        from media.measurements import scan_large
+        with patch("media.measurements.read_batch", side_effect=[
+                ["200 grams paneer"], ["200 grams paneer"]]):
+            self.assertEqual(scan_large("mock", [(1, (None, None))]), [])
+        with patch("media.measurements.read_batch", side_effect=[
+                ["200 grams paneer", "200 ???"], ["200 grams paneer", "200 grams paneer"]]):
+            label, = scan_large("mock", [(1, (None, None)), (2, (None, None))])
+            self.assertEqual((label["ingredient"], label["confirmedAt"]), ("paneer", 2))
+
+    def test_counted_food_and_pan_suffix(self):
+        self.assertEqual(parse_label("Add 3 chopped tomatoes")["unit"], "count")
+        self.assertEqual(parse_label("Add 1 teaspoon oil to the pan")["ingredient"], "oil")
+        for line in ["Add 2 chopped minutes", "3 chopped things", "2 tablespoon cream (optional"]:
+            self.assertIsNone(parse_label(line))
+
     def test_two_distinct_frames_and_separate_additions(self):
         readings = confirmed([(1, "Add 4 tbsp ghee"), (1, "Add 4 tbsp ghee"),
                               (2, "Add 2 tbsp ghee"), (6, "Add 4 tbsp ghee"),
@@ -66,6 +95,17 @@ class LabelTests(unittest.TestCase):
 
 
 class HindiTests(unittest.TestCase):
+    def test_caption_preserves_spoken_action_and_counts(self):
+        from agents.hindi_notes import clarify
+        text = "टमाटर गल गए हैं अब इन्हें थोड़ा ठंडा कर लेंगे और फिर इनका पेस्ट बनाएंगे"
+        speech = dict(source="speech", at=0, text=text)
+        step = dict(instruction=text, evidence=[speech], cue="Replay")
+        label = dict(at=1, ingredient="chopped tomatoes", amount="3", unit="count")
+        clarify(dict(steps=[step]), dict(segments=[dict(start=0, end=3)], measurements=[label]))
+        self.assertIn(text, step["instruction"])
+        self.assertIn("3 कटे हुए टमाटर", step["instruction"])
+        self.assertEqual(speech["text"], text)
+
     def test_windows_cover_all_samples_and_respect_pauses(self):
         a = np.ones(SAMPLE_RATE * 32, dtype=np.float32)
         a[9*SAMPLE_RATE:10*SAMPLE_RATE] = 0

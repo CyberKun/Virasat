@@ -1,43 +1,29 @@
 /*
- * Dadi's Andaaza: a family note tucked into the recipe.
- * Scoped to .question.qnote so these rules win over the shared .question and
- * reader5 .andaaza-* rules without editing either file. Colours come from the
- * shared tokens, with the Sprint 7 winter palette as fallbacks.
+ * Dadi's Andaaza: an invitation to ask the family, not a warning.
+ * Scoped to .question.qnote so it wins over the shared .question rules.
+ * Video-generated text (the gap and the question) is plain; the family answer sits on sage.
  */
 .question.qnote {
-  --qn-ink: var(--pine, var(--forest, #183d32));
-  --qn-text: var(--charcoal, var(--ink, #302720));
-  --qn-paper: var(--winter-ivory, #faf6ed);
-  --qn-copper: var(--copper, #a66b42);
-  --qn-accent: var(--terracotta-dark, #8a3a17); /* AA on ivory; carrot orange is too light for small text */
-  --qn-rule: #d9c7aa;
-  --qn-line: #e6d9c3;
-  --qn-hindi: "Nirmala UI", "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", sans-serif;
-  /* Devanagari fallbacks sit before the generic family so Hindi never drops to a random font. */
+  --qn-ink: var(--forest, #183d32);
+  --qn-text: var(--ink, #202d26);
+  --qn-muted: var(--ink-2, #606b63);
+  --qn-border: var(--line, #dedcd3);
+  --qn-sage: var(--sage, #e6ede5);
+  --qn-accent: #9c3a20; /* accent darkened for AA small text */
   --qn-serif: "Fraunces Variable", "Fraunces", Georgia, "Nirmala UI", "Noto Serif Devanagari", "Noto Sans Devanagari", "Mangal", serif;
   --qn-sans: "Source Sans 3 Variable", "Source Sans 3", "Nirmala UI", "Noto Sans Devanagari", "Mangal", system-ui, sans-serif;
-  position: relative;
+  --qn-hindi: "Nirmala UI", "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", sans-serif;
   margin-top: 1.5rem;
-  padding: 1.1rem 1rem 1rem 1.6rem;
-  border: 1px solid var(--qn-rule);
-  border-radius: 4px 4px 4px 14px;
-  background: var(--qn-paper);
+  padding: 1.1rem 1rem 1rem;
+  border: 1px solid var(--qn-border);
+  border-radius: 16px;
+  background: #fff;
   color: var(--qn-text);
-  box-shadow: 0 1px 0 #fff inset, 0 10px 24px -20px #302720;
   min-width: 0;
 }
-/* The notebook margin: a fine double copper rule. */
-.question.qnote::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 .7rem;
-  width: 3px;
-  border-inline: 1px solid var(--qn-copper);
-  opacity: .55;
-  pointer-events: none;
-}
-.question.qnote--answered { border-color: color-mix(in srgb, var(--qn-ink) 35%, var(--qn-rule)); }
-.question.qnote--answered::before { border-color: var(--qn-ink); opacity: .7; }
+.question.qnote--open { border-left: 4px solid #b95132; }
+.question.qnote--later { border-left: 4px solid #c9a36c; }
+.question.qnote--answered { border-left: 4px solid var(--qn-ink); }
 
 .question.qnote .qnote__head {
   display: grid;
@@ -45,12 +31,7 @@
   gap: .25rem .75rem;
   align-items: start;
 }
-.question.qnote .qnote__mark {
-  width: 2.6rem;
-  height: 2.6rem;
-  color: var(--qn-copper);
-  flex: none;
-}
+.question.qnote .qnote__mark { width: 2.5rem; height: 2.5rem; color: var(--qn-ink); }
 .question.qnote .qnote__heading { min-width: 0; }
 .question.qnote .andaaza-title {
   display: flex;
@@ -61,31 +42,44 @@
   font: 600 1.2rem/1.3 var(--qn-serif);
   color: var(--qn-ink);
 }
-.question.qnote .andaaza-title span {
-  font: 600 1.05rem/1.7 var(--qn-hindi);
-  color: var(--qn-accent);
-}
-.question.qnote .qnote__about {
-  margin: .15rem 0 0;
-  font-size: .95rem;
-  line-height: 1.45;
-  color: var(--ink-2, #5b4b3d);
-}
+.question.qnote .andaaza-title span { font: 600 1.05rem/1.7 var(--qn-hindi); color: var(--qn-accent); }
+.question.qnote .qnote__about { margin: .15rem 0 0; font-size: .95rem; line-height: 1.45; color: var(--qn-muted); }
 .question.qnote .qnote__status {
   grid-column: 1 / -1;
   justify-self: start;
   margin-top: .35rem;
-  padding: .15rem .55rem;
-  border: 1px solid currentColor;
+  padding: .15rem .6rem;
   border-radius: 999px;
   font-size: .8rem;
   font-weight: 700;
-  letter-spacing: .04em;
-  color: var(--qn-accent);
-  background: #fff8ec;
+  background: #f6e9df;
+  color: #8a3a1e;
 }
-.question.qnote--answered .qnote__status { color: #fff; background: var(--qn-ink); border-color: var(--qn-ink); }
-.question.qnote--later .qnote__status { color: #5a3f0c; background: #f8e7c2; border-color: #c99434; }
+.question.qnote--later .qnote__status { background: #f5ecdc; color: #6b4a12; }
+.question.qnote--answered .qnote__status { background: var(--qn-ink); color: #fff; }
+
+/* What the video left unclear: AI-generated, labelled as a question, never an answer. */
+.question.qnote .qnote__gap {
+  margin: .9rem 0 0;
+  padding: .65rem .8rem;
+  border-radius: 12px;
+  background: #f4f3ee;
+}
+.question.qnote .qnote__gap-label {
+  margin: 0;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--qn-muted);
+}
+.question.qnote .qnote__instruction {
+  margin: .25rem 0 0;
+  font: 500 1rem/1.5 var(--qn-serif);
+  color: var(--qn-text);
+  overflow-wrap: anywhere;
+}
+.question.qnote .qnote__gap-text { margin: .2rem 0 0; font-size: .95rem; color: var(--qn-muted); }
 
 /* The question is the most prominent text in the note. */
 .question.qnote .question__label {
@@ -105,24 +99,17 @@
   gap: .25rem 1rem;
   margin: 0 0 .5rem;
   padding: .45rem .7rem;
-  border-left: 2px solid var(--qn-copper);
-  background: #fffdf8;
+  border-left: 2px solid var(--qn-border);
 }
-.question.qnote .andaaza-quote {
-  flex: 1 1 14rem;
-  min-width: 0;
-  margin: 0;
-  font-style: italic;
-  overflow-wrap: anywhere;
-}
+.question.qnote .andaaza-quote { flex: 1 1 14rem; min-width: 0; margin: 0; font-style: italic; overflow-wrap: anywhere; }
 .question.qnote .qnote__heard-label {
   display: block;
   font-style: normal;
-  font-size: .78rem;
+  font-size: .76rem;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: .06em;
   text-transform: uppercase;
-  color: var(--ink-2, #5b4b3d);
+  color: var(--qn-muted);
 }
 .question.qnote .andaaza-replay {
   min-height: 44px;
@@ -131,7 +118,7 @@
   background: none;
   font: inherit;
   font-weight: 700;
-  color: var(--qn-accent);
+  color: var(--qn-ink);
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -147,76 +134,138 @@
 .question.qnote .andaaza-options button {
   min-height: 44px;
   padding: .45rem .7rem;
-  border: 1px dashed var(--qn-copper);
+  border: 1.5px solid var(--qn-border);
   border-radius: 999px;
-  background: #fffdf8;
+  background: #fff;
   color: var(--qn-ink);
-  font: 600 1rem/1.2 var(--sans);
+  font: 600 1rem/1.2 var(--qn-sans);
   cursor: pointer;
 }
-.question.qnote .andaaza-options button:hover { border-style: solid; }
-.question.qnote .andaaza-options button[aria-pressed="true"] {
-  border-style: solid;
-  border-color: var(--qn-ink);
-  background: var(--qn-ink);
-  color: #fff;
-}
+.question.qnote .andaaza-options button:hover { border-color: var(--qn-ink); }
+.question.qnote .andaaza-options button[aria-pressed="true"] { border-color: var(--qn-ink); background: var(--qn-ink); color: #fff; }
 
-/* Answer field: ruled like a notebook page, readable for long Hindi answers. */
-.question.qnote .qnote__answer { position: relative; }
-.question.qnote .qnote__answer-label {
-  display: block;
-  margin-bottom: .25rem;
-  font-size: .82rem;
-  font-weight: 700;
-  color: var(--qn-ink);
+/* The family's answer: user content, set apart on sage. */
+.question.qnote .qnote__answer {
+  padding: .65rem .7rem .7rem;
+  border-radius: 12px;
+  background: var(--qn-sage);
 }
+.question.qnote .qnote__answer-label { display: block; margin-bottom: .3rem; font-size: .85rem; font-weight: 700; color: var(--qn-ink); }
 .question.qnote .question__field {
   display: block;
   width: 100%;
   min-height: 6.5rem;
-  padding: .45rem .8rem .6rem;
-  border: 1.5px solid var(--qn-rule);
-  border-radius: 6px;
-  background-color: #fffefa;
-  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--qn-line) calc(2rem - 1px) 2rem);
-  background-attachment: local;
-  background-position: 0 .45rem;
+  padding: .6rem .8rem;
+  border: 1.5px solid #c9d5ca;
+  border-radius: 10px;
+  background: #fff;
   color: var(--qn-text);
-  font: 1.08rem/2rem var(--qn-sans);
+  font: 1.08rem/1.7 var(--qn-sans);
   resize: vertical;
   overflow-wrap: anywhere;
 }
-.question.qnote .question__field::placeholder { color: #6f5f50; opacity: 1; }
-.question.qnote .question__field:focus-visible {
-  outline: 3px solid var(--qn-ink);
-  outline-offset: 2px;
-  border-color: var(--qn-ink);
-}
-.question.qnote .qnote__count {
-  display: block;
-  margin-top: .2rem;
-  text-align: right;
-  font-size: .8rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2, #5b4b3d);
-}
-.question.qnote .qnote__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem .75rem;
-  margin-top: .6rem;
-}
+.question.qnote .question__field::placeholder { color: #6a756d; opacity: 1; }
+.question.qnote .question__field:focus-visible { outline: 3px solid var(--qn-ink); outline-offset: 2px; border-color: var(--qn-ink); }
+.question.qnote .qnote__count { display: block; margin-top: .25rem; text-align: right; font-size: .8rem; font-variant-numeric: tabular-nums; color: var(--qn-muted); }
+.question.qnote .qnote__actions { display: flex; flex-wrap: wrap; gap: .5rem .75rem; margin-top: .7rem; }
 .question.qnote .qnote__actions:empty { display: none; }
 .question.qnote .qnote__actions .btn { margin: 0; max-width: 100%; white-space: normal; }
 .question.qnote .qnote__hint { margin-top: .5rem; }
 
 @media (min-width: 560px) {
-  .question.qnote { padding: 1.25rem 1.4rem 1.2rem 2.2rem; }
-  .question.qnote::before { left: 1rem; }
+  .question.qnote { padding: 1.25rem 1.4rem 1.2rem; }
   .question.qnote .qnote__head { grid-template-columns: auto minmax(0, 1fr) auto; }
   .question.qnote .qnote__status { grid-column: auto; margin-top: .2rem; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .question.qnote .qnote__status { transition: background-color 160ms ease, color 160ms ease; }
+
+/* ---------------------------------------------------------------------
+   Winter layer: a family note tucked into the recipe book.
+   A slip of lined paper held by a strip of washi tape, with a fine
+   saffron margin. Nothing moves; the text stays upright and typeset.
+   --------------------------------------------------------------------- */
+.question.qnote {
+  --qn-paper: #fffaf0;
+  --qn-rule: #efe3cc;
+  --qn-saffron: var(--saffron, #e5a747);
+  --qn-frost: var(--frost, #e7eff0);
+  --qn-winter: var(--winter-ink, #365862);
+  position: relative;
+  margin-top: 2rem;
+  padding: 1.5rem 1rem 1.1rem 1.6rem;
+  border: 1px solid #eadfc8;
+  border-radius: 4px 4px 4px 18px;
+  background-color: var(--qn-paper);
+  background-image: linear-gradient(90deg, transparent .8rem, rgba(229, 167, 71, .5) .8rem,
+    rgba(229, 167, 71, .5) calc(.8rem + 1.5px), transparent calc(.8rem + 1.5px));
+  box-shadow: 0 1px 0 #fff inset, 0 2px 0 #f1e6d0, 0 18px 30px -26px rgba(16, 46, 37, .6);
+}
+/* Washi tape holding the note to the page. */
+.question.qnote::before {
+  content: "";
+  position: absolute;
+  top: -.7rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.3rem;
+  margin-left: -2.75rem;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .55) 0 4px, transparent 4px 9px),
+    var(--qn-frost);
+  border: 1px solid #d3e0e2;
+  transform: rotate(-2deg);
+  opacity: .95;
+  pointer-events: none;
+}
+/* Open, reminder and answered states read from the margin and the stamp. */
+.question.qnote--open { border-left: 1px solid #eadfc8; }
+.question.qnote--later { border-left: 1px solid #eadfc8; }
+.question.qnote--answered { border-left: 1px solid #eadfc8; }
+.question.qnote--answered {
+  background-image: linear-gradient(90deg, transparent .8rem, var(--qn-ink) .8rem,
+    var(--qn-ink) calc(.8rem + 2px), transparent calc(.8rem + 2px));
+}
+.question.qnote .qnote__mark { color: var(--terracotta, #a4421e); }
+.question.qnote .andaaza-title { color: var(--forest-dark, #102e25); }
+.question.qnote .andaaza-title span { color: var(--terracotta, #a4421e); font-size: 1.12rem; }
+.question.qnote .qnote__about { font-family: var(--qn-serif); font-style: italic; font-size: 1rem; color: var(--qn-winter); }
+.question.qnote .qnote__status { border: 1px dashed currentColor; }
+.question.qnote--open .qnote__status { background: #fff; color: #8a3a1e; }
+.question.qnote--later .qnote__status { background: var(--qn-frost); color: var(--qn-winter); }
+
+/* The question from the video: a plain printed slip, clearly not family writing. */
+.question.qnote .qnote__gap { background: #fff; border: 1px solid #ece4d4; }
+/* The question itself: biggest text on the note. */
+.question.qnote .question__label { color: var(--forest-dark, #102e25); }
+
+/* Quote and replay: a quiet frosted strip. */
+.question.qnote .qnote__heard { background: color-mix(in srgb, var(--qn-frost) 55%, #fff); border-left-color: var(--qn-winter); border-radius: 0 8px 8px 0; }
+.question.qnote .andaaza-replay { color: var(--qn-winter); }
+
+/* The family's answer: ruled lines, like writing on the back of the slip. */
+.question.qnote .qnote__answer { background: transparent; padding: 0; }
+.question.qnote .qnote__answer-label { color: var(--terracotta, #a4421e); letter-spacing: .02em; }
+.question.qnote .question__field {
+  padding: .35rem .8rem .5rem;
+  border: 1.5px solid #e3d6bd;
+  background-color: #fffefa;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--qn-rule) calc(2rem - 1px) 2rem);
+  background-attachment: local;
+  background-position: 0 .35rem;
+  line-height: 2rem;
+}
+.question.qnote--answered .question__field { border-color: var(--qn-ink); }
+.question.qnote .andaaza-options button { border-style: dashed; border-color: #d9c9a8; }
+.question.qnote .andaaza-options button[aria-pressed="true"] { border-style: solid; }
+
+@media (min-width: 560px) {
+  .question.qnote { padding: 1.6rem 1.5rem 1.25rem 2.4rem; background-image: linear-gradient(90deg, transparent 1.3rem,
+    rgba(229, 167, 71, .5) 1.3rem, rgba(229, 167, 71, .5) calc(1.3rem + 1.5px), transparent calc(1.3rem + 1.5px)); }
+  .question.qnote--answered { background-image: linear-gradient(90deg, transparent 1.3rem, var(--qn-ink) 1.3rem,
+    var(--qn-ink) calc(1.3rem + 2px), transparent calc(1.3rem + 2px)); }
+}
+/* Cook along: the note keeps working but drops its paper decoration. */
+.recipe--cook .question.qnote { background-image: none; box-shadow: none; }
+.recipe--cook .question.qnote::before { display: none; }
+@media (forced-colors: active) {
+  .question.qnote::before { display: none; }
 }

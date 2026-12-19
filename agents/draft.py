@@ -36,15 +36,46 @@ def _sentences(segments):
             yield refs
 
 
+def _instruction_groups(segments):
+    """Keep long Hindi directions at their recorded window boundaries.
+
+    Only divide oversized groups of independent windows. A prohibition,
+    question or unsafe statement must not become an affirmative excerpt.
+    """
+    for refs in _sentences(segments):
+        text = " ".join(q["text"] for q in refs)
+        if len(text) <= 320 or len(refs) < 2 or not re.search("[अ-ह]", text):
+            yield refs
+            continue
+        if has_banned_claim(text) or "?" in text:
+            continue
+        # A full independent ASR window is usually much longer than a
+        # fragment. Never separate a leading/trailing qualification.
+        if len({q["at"] for q in refs}) != len(refs):
+            continue
+        if any(_dependent_window(q["text"]) for q in refs):
+            continue
+        for quote in refs:
+            yield [quote]
+
+
+def _dependent_window(line):
+    return (len(line) < 80 or re.search(r"^(?:मत|नहीं|नही|बिना|ना|न|अगर|जबतक|वरना|जब तक|यदि)\s", line)
+            or re.search(r"(?:^|\s)(?:मत|नहीं|नही|बिना|ना|न|अगर|जब|जब तक|यदि|वरना)$", line)
+            or re.search(r"मत\s+\S+$", line)
+            or ("जब तक" in line and "तब" not in line))
+
+
 def extract_steps(obs):
     steps = []
-    for refs in _sentences(obs["segments"]):
+    for refs in _instruction_groups(obs["segments"]):
         text = " ".join(x["text"] for x in refs)
         if len(text) > 320 or text.endswith(("...", "…", "?")) or has_banned_claim(text):
             continue
         info = classify(text)
         measured = info["measurement"] or re.search(r"\bequal parts\b", text, re.I)
-        if not (info["action"] or measured or (info["vague"] and amount_fragment(text))
+        heating = re.search(r"(?:^|\s)(?:भूनेंगे|पकायेंगे|पकाएंगे|पकाएँ|पिघलने|मेल्ट हो|उबालेंगे)", text)
+        if not (info["action"] or heating or measured or (info["vague"] and amount_fragment(text))
                 or re.search(r"\b(start with|measure)\b", text, re.I)):
             continue
         if re.search(r"\bequal parts (?:here|there)\b", text, re.I) and any(
@@ -81,6 +112,7 @@ def _kind(text):
 
 def _moments(obs, steps, limit):
     """One image per step and speech segment, preferring different actions."""
+    from media.measurements import brief_pour
     links = {}
     for step in steps:
         verb = _kind(step["instruction"])
@@ -94,6 +126,9 @@ def _moments(obs, steps, limit):
     used_steps, used_segments, kinds = set(), set(), set()
     def timing(pair):
         segment, frame = pair
+        if any(label["at"] - .75 <= frame["at"] < label["at"] and brief_pour(label, segment)
+               for label in obs.get("measurements", [])):
+            return -1
         return min((abs(frame["at"] - label["at"] - 2)
                     for label in obs.get("measurements", [])
                     if segment["start"] <= label["at"] < segment["end"]
@@ -116,6 +151,17 @@ def _moments(obs, steps, limit):
         if len(selected) == limit:
             break
     return (selected + repeats)[:limit]
+
+
+def _aligned_pour(obs, at):
+    from media.measurements import brief_pour
+    for label in obs.get("measurements", []):
+        if label["confirmedAt"] <= at <= label["at"] + 3:
+            return True
+        if label["at"] - .75 <= at < label["at"] and any(
+                s["start"] <= at < s["end"] and brief_pour(label, s) for s in obs["segments"]):
+            return True
+    return False
 
 
 def _observe(observer, folder, frame):
@@ -175,7 +221,8 @@ def build(obs, folder, *, vision=True, detailed=False):
             return recipe
         allowance = min(210 if detailed else 90, cfg["deadline"])
         cfg.update(motion_only=True, num_ctx=min(4096, cfg["num_ctx"]), timeout=min(90, cfg["timeout"], allowance))
-        cfg["compact_pours"] = all(verb in ("add", "pour") for _, verb, _ in moments)
+        # The compact prompt targets the center of a pan and includes stirring.
+        cfg["compact_pours"] = all(verb in ("add", "pour", "mix") for _, verb, _ in moments)
         models = LocalModels(cfg)
         observer = StrandsProvider(models, mode="native", brief=True, deadline=90)
         until = monotonic() + allowance
@@ -202,9 +249,7 @@ def build(obs, folder, *, vision=True, detailed=False):
             visible = note["visible"].strip()
             # A visible pour supports a narrated addition when a repeated
             # ingredient label is aligned to that action. Never infer quantity.
-            pouring = (verb == "add" and visible == "Pouring" and any(
-                m["confirmedAt"] <= frame["at"] <= m["at"] + 3
-                for m in obs.get("measurements", [])))
+            pouring = verb == "add" and visible == "Pouring" and _aligned_pour(obs, frame["at"])
             if not pouring and not _matches(visible, verb):
                 continue
             step["evidence"].append(dict(source="visual", at=frame["at"], text=visible))

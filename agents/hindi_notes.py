@@ -2,17 +2,24 @@
 import re
 
 _FOODS = {
+    "kaju": "काजू", "cashews": "काजू", "red chilli powder": "लाल मिर्च पाउडर",
     "milk": "दूध", "sugar": "चीनी", "ghee": "घी", "oil": "तेल",
     "carrot (grated)": "कद्दूकस की हुई गाजर", "carrot": "गाजर",
     "cardamom powder": "इलायची पाउडर", "khoya/ mawa": "खोया या मावा",
+    "paneer": "पनीर", "butter": "मक्खन", "cream": "क्रीम", "malai (cream)": "मलाई",
+    "chopped tomatoes": "कटे हुए टमाटर", "honey": "शहद", "honey (optional)": "शहद (वैकल्पिक)",
     "water": "पानी", "salt": "नमक", "flour": "आटा", "rice": "चावल",
 }
-_UNITS = {"cup": "कप", "cups": "कप", "tbsp": "बड़े चम्मच", "tsp": "छोटे चम्मच",
+_UNITS = {"tablespoon": "बड़े चम्मच", "tablespoons": "बड़े चम्मच",
+          "teaspoon": "छोटे चम्मच", "teaspoons": "छोटे चम्मच",
+          "cup": "कप", "cups": "कप", "tbsp": "बड़े चम्मच", "tsp": "छोटे चम्मच",
           "grams": "ग्राम", "g": "ग्राम", "kg": "किलो", "ml": "मिलीलीटर"}
 
 
 def _amount(label):
     food = _FOODS.get(label["ingredient"].casefold(), label["ingredient"])
+    if label["unit"] == "count":
+        return f"{label['amount']} {food}"
     unit = _UNITS.get(label["unit"], label["unit"])
     if label["amount"] in ("1", "1/2", "1/4", "3/4"):
         unit = unit.replace("बड़े", "बड़ा").replace("छोटे", "छोटा")
@@ -92,7 +99,13 @@ def clarify(recipe, observations):
         summary = summary or _topic(text)
         if not summary and not labels:
             continue  # retain unsupported phrases rather than invent a direction
-        summary = summary or "इस चरण का तरीका दोबारा सुनें।"
+        # A label describes a screen reading. Do not erase the spoken
+        # direction or tell the cook to add that item at this moment.
+        if not summary:
+            if "\ufffd" in text:
+                summary = "इस चरण का तरीका दोबारा सुनें।"
+            else:
+                summary = text.rstrip("।. ") + "।"
         if labels:
             summary += " स्क्रीन पर " + " और ".join(map(_amount, labels)) + "।"
         step["instruction"] = summary

@@ -61,6 +61,7 @@ def benchmark(video, mode="detailed", hindi=True):
         for name in ("_decode", "_transcribe", "extract"):
             stack.enter_context(measure(pipeline, name))
         stack.enter_context(measure(measurements, "scan"))
+        stack.enter_context(measure(measurements, "scan_large"))
         stack.enter_context(measure(draft, "_observe"))
         start = perf_counter()
         recipe = core.analyze(Path(video), Path(tmp), mode=mode, hindi=hindi)

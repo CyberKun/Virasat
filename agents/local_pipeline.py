@@ -1,4 +1,4 @@
-"""Local recipe pipeline: Strands Agents + Ollama on loopback.
+"""Local recipe pipeline using installed Ollama models on loopback.
 
 This is the module the server imports. It has the same interface as
 agents.pipeline but only ever talks to a locally installed Ollama model. It
@@ -6,12 +6,12 @@ never contacts Bedrock or Ollama Cloud and never falls back to them: if the
 local model is missing, the server is down or a call misses its deadline, it
 raises RuntimeError.
 
-``assess`` uses the Cooking Rescue path (agents.rescue): one photo, one short
-plain-text answer, fixed decision rules. Structured multi-field JSON was too
-slow or empty on CPU with qwen3-vl:2b.
+The compact Windows runner is request-scoped. Other installations use the
+existing Strands adapter. Both photo paths use Cooking Rescue's decision rules.
 """
 from __future__ import annotations
 
+from contextlib import ExitStack
 from pathlib import Path
 import time
 
@@ -35,7 +35,7 @@ def _shared_budget(model, seconds):
     return call
 
 
-def _setup(provider, *, rescue: bool = False):
+def _setup(provider, *, rescue: bool = False, stack=None):
     """Return (provider, max_frames). Settings errors surface as RuntimeError."""
     try:
         from . import ollama_local
@@ -47,19 +47,30 @@ def _setup(provider, *, rescue: bool = False):
         return provider, cfg["max_frames"]
     try:
         deadline = cfg["rescue_deadline"] if rescue else cfg["deadline"]
-        model = ollama_local.provider(cfg, deadline=deadline)
+        from .local_compact import open_model
+        model = open_model(cfg, stack) if stack is not None else None
+        if model is None:
+            model = ollama_local.provider(cfg, deadline=deadline)
+        elif not rescue:
+            deadline = ollama_local.settings(detailed=True)["deadline"]
         return _shared_budget(model, deadline), cfg["max_frames"]
     except ImportError as exc:
         raise RuntimeError("Local inference dependencies are missing; see agents/HANDOFF.md") from exc
 
 
 def build_recipe(observations: dict, workdir: Path, *, provider=None) -> dict:
-    chosen, max_frames = _setup(provider)
-    return engine.build_recipe_with(observations, Path(workdir), chosen, max_frames=max_frames)
+    with ExitStack() as stack:
+        chosen, max_frames = _setup(provider, stack=stack)
+        return engine.build_recipe_with(observations, Path(workdir), chosen, max_frames=max_frames)
 
 
 def assess(step: dict, jpeg: bytes, *, provider=None) -> dict:
     from .rescue import rescue_with
 
-    chosen, _ = _setup(provider, rescue=True)
-    return rescue_with(step, jpeg, chosen)
+    with ExitStack() as stack:
+        # Validate and downsize the photo before launching a local process.
+        def check(role, system, content):
+            chosen, _ = _setup(provider, rescue=True, stack=stack)
+            return chosen(role, system, content)
+
+        return rescue_with(step, jpeg, check)

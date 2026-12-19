@@ -25,6 +25,41 @@ class DraftTests(unittest.TestCase):
             with self.assertRaises(draft.NoDirections):
                 draft.extract_steps(clip(line))
 
+    def test_long_hindi_group_keeps_each_recorded_action(self):
+        first = "सूखे आटे में " * 14 + "बेल लें"
+        second = "थोड़ा सा " * 18 + "नमक डालें"
+        refs = [dict(source="speech", at=at, text=line)
+                for at, line in [(0, first), (10, second)]]
+        with patch.object(draft, "_sentences", return_value=[refs]):
+            steps = draft.extract_steps(clip(first, second))
+            self.assertEqual([s["evidence"] for s in steps], [[refs[0]], [refs[1]]])
+            for tail in (" मत डालें", " नहीं", "?"):
+                refs[1]["text"] = second + tail
+                with self.assertRaises(draft.NoDirections):
+                    draft.extract_steps(clip(first, second + tail))
+
+    def test_devanagari_loanwords_require_an_action(self):
+        for text in ("मसाला रोस्ट करें", "दाल मैश करें", "तेल ऐड करें", "मसाला ग्राइंड करें"):
+            self.assertEqual(draft.extract_steps(clip(text))[0]["instruction"], text)
+        with self.assertRaises(draft.NoDirections):
+            draft.extract_steps(clip("रोस्ट"))
+
+    def test_conditional_inside_one_complete_window_keeps_its_warning(self):
+        first = "मसाला डालें " + "और अच्छी तरह मिलाएँ " * 9
+        second = "अगर आप प्याज़ नहीं खाते तो मत डालिए " + "धनिया डालें " * 12
+        refs = [dict(source="speech", at=at, text=line)
+                for at, line in [(0, first), (10, "नमक डालें " + second)]]
+        with patch.object(draft, "_sentences", return_value=[refs]):
+            result = draft.extract_steps(clip(first, second))
+            self.assertEqual(result[-1]["instruction"], refs[1]["text"])
+            self.assertIn("मत डालिए", result[-1]["instruction"])
+            refs[0]["text"] = "जब तक " + first
+            with self.assertRaises(draft.NoDirections):
+                draft.extract_steps(clip(first, second))
+
+    def test_sealing_context_does_not_mask_rolling(self):
+        self.assertEqual(draft._kind("आटे को सील करेंगे फिर इसे बेलेंगे"), "roll")
+
     def test_after_reduction(self):
         for line, cue in (
             ("Doodh sookhne ke baad hi cheeni daalna.", "Doodh sookhne ke baad hi"),

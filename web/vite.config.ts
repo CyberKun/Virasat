@@ -11,16 +11,17 @@ const api = {
   proxyTimeout: 0,
 };
 
-export default defineConfig(({mode, command}) => ({
-  // Serve the mark during development. The static export copies only the
-  // approved files via prepare-public.py, excluding the full recording.
-  publicDir: mode === "pages" && command === "build" ? false : "public",
+export default defineConfig({
+  // Keep the Python benchmark fixture in public/ outside Vite's served assets.
+  publicDir: "static",
   plugins: [react()],
   server: { host: "127.0.0.1", port: 5173, proxy: { "/api": api } },
   preview: { host: "127.0.0.1", port: 4173, proxy: { "/api": api } },
   test: {
+    // Bound jsdom concurrency on development machines running local models.
+    maxWorkers: 3,
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     css: false,
   },
-} as import("vite").UserConfig));
+} as import("vite").UserConfig);

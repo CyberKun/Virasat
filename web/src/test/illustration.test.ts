@@ -7,7 +7,7 @@ import {
   illustratedRecipe,
   parseIllustratedCheck,
   parseIllustratedRecipe,
-} from "../lib/illustration";
+} from "./illustration";
 import { checks, demo } from "./helpers";
 
 let fetchSpy: ReturnType<typeof vi.fn>;

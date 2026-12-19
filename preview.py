@@ -1,6 +1,5 @@
 """Start both development servers together on Windows loopback."""
 import hashlib
-import json
 import os
 from pathlib import Path
 import socket
@@ -17,7 +16,6 @@ URL = "http://127.0.0.1:5173"
 
 def main():
     os.chdir(ROOT)
-    subprocess.run(["node", "web/prepare-clip.mjs"], check=True)
     os.environ.update(VIRASAT_ALLOW_CLOUD="0", HF_HUB_OFFLINE="1", OLLAMA_NO_CLOUD="1")
     for port in (8765, 5173):
         with socket.socket() as sock:
@@ -39,16 +37,16 @@ def main():
             if api.poll() is not None or web.poll() is not None:
                 raise RuntimeError("A server exited during startup.")
             try:
-                with client.open(URL + "/api/demo", timeout=2) as res:
-                    print("Demo ready:", json.load(res)["title"], flush=True)
+                with client.open(URL + "/api/health", timeout=2) as res:
+                    print("Local API ready", res.status, flush=True)
                 break
             except (OSError, ValueError):
                 time.sleep(.4)
         else:
-            raise RuntimeError("The demo API did not start.")
+            raise RuntimeError("The local API did not start.")
         print(f"Open {URL} and keep this window open. Press Ctrl+C to stop.", flush=True)
         if "--check" in sys.argv:
-            for path in ("/", "/demo", "/recording", "/upload", "/api/health"):
+            for path in ("/", "/vault", "/recipe", "/upload", "/api/health"):
                 with client.open(URL + path, timeout=5) as res:
                     print(path, res.status)
             return

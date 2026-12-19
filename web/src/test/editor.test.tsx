@@ -154,12 +154,43 @@ describe("FamilyEditor", () => {
     expect(onSave.mock.calls[0][0].title).toBe("Pasta");
   });
 
-  it("cancels without saving", async () => {
+  it("cancels straight away when nothing changed", async () => {
     const { user, onSave, onCancel } = setup();
-    await user.type(field("Instruction"), " changed");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("asks before discarding unsaved corrections, then cancels without saving", async () => {
+    const { user, onSave, onCancel } = setup();
+    await user.type(field("Instruction"), " changed");
+    expect(screen.getByText(/You have unsaved corrections/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onCancel).not.toHaveBeenCalled();
+    const ask = screen.getByRole("group", { name: "Discard unsaved corrections?" });
+    expect(within(ask).getByRole("button", { name: "Keep editing" })).toHaveFocus();
+    await user.click(within(ask).getByRole("button", { name: "Keep editing" }));
+    expect(screen.queryByRole("group", { name: "Discard unsaved corrections?" })).toBeNull();
+    expect(field("Instruction")).toHaveValue(parseRecipe(pasta).steps[0].instruction + " changed");
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus());
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("warns before leaving the page only while corrections are unsaved", async () => {
+    const { user } = setup();
+    const before = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(before()).toBe(false);
+    await user.type(field(/cook’s name/i), "Nani");
+    expect(before()).toBe(true);
+    await user.clear(field(/cook’s name/i));
+    expect(before()).toBe(false);
   });
 
   it("shows a recoverable error when saving throws, then saves once", async () => {

@@ -6,6 +6,8 @@ import "./question-note.css";
 interface Props {
   onNote?: (value: string) => void;
   question: string;
+  /** The step instruction the question is about. Shown so the cook knows what is unclear. */
+  instruction?: string;
   kind?: Step["questionKind"];
   quote: string;
   replay?: { at: number; play: (at: number) => void };
@@ -28,14 +30,24 @@ function remember(key: string, text: string) {
 const amounts = ["1 teaspoon", "1 tablespoon", "2 tablespoons"];
 const LIMIT = 500;
 
-/** Small original drawing: a folded recipe slip with a wooden spoon. Decorative only. */
+/** What the video left unclear, by question kind. Describes the gap only, never an answer. */
+const GAP: Record<NonNullable<Step["questionKind"]> | "quantity" | "other", string> = {
+  amount: "The video didn’t make the amount clear.",
+  quantity: "The video didn’t make the amount clear.",
+  texture: "The video didn’t make clear how it should look or feel.",
+  timing: "The video didn’t make clear how long, or how to tell it’s done.",
+  heat: "The video didn’t make the heat level clear.",
+  other: "The video didn’t make this part clear.",
+};
+
+/** Small original drawing: a folded recipe slip with a spoon. Decorative only. */
 function NoteMark() {
   return (
     <svg className="qnote__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <path d="M9 8h22l8 8v24H9z" fill="#fffaf0" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M9 8h22l8 8v24H9z" fill="#fff" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
       <path d="M31 8v8h8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
       <path d="M14 21h15M14 26h18M14 31h11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity=".55" />
-      <ellipse cx="36.5" cy="33" rx="3.6" ry="5.2" transform="rotate(35 36.5 33)" fill="#e5a747" stroke="currentColor" strokeWidth="1.3" />
+      <ellipse cx="36.5" cy="33" rx="3.6" ry="5.2" transform="rotate(35 36.5 33)" fill="#e6ede5" stroke="currentColor" strokeWidth="1.3" />
       <path d="M33.6 37.4 26 46" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
@@ -43,7 +55,7 @@ function NoteMark() {
 
 // RecipeView keys this component by clip and step. Only explicit answers
 // enter the family editor. A reminder never becomes a cooking instruction.
-export function QuestionNote({ question, kind, storageKey, onNote, quote, replay, onReview }: Props) {
+export function QuestionNote({ question, instruction, kind, storageKey, onNote, quote, replay, onReview }: Props) {
   const id = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState(() => read(storageKey));
@@ -77,7 +89,8 @@ export function QuestionNote({ question, kind, storageKey, onNote, quote, replay
 
   const answered = value.trim().length > 0;
   const state = answered ? "answered" : later ? "later" : "open";
-  const status = { answered: "Family answer written", later: "To ask Dadi", open: "Open question" }[state];
+  const status = { answered: "Answered by family", later: "Ask Dadi later", open: "Needs an answer" }[state];
+  const gap = GAP[kind ?? (quantity ? "quantity" : "other")];
 
   return (
     <section className={`question qnote qnote--${state}`} aria-labelledby={id + "-title"}
@@ -92,6 +105,13 @@ export function QuestionNote({ question, kind, storageKey, onNote, quote, replay
         </div>
         <span className="qnote__status">{status}</span>
       </header>
+
+      <div className="qnote__gap">
+        <p className="qnote__gap-label">Question from the video · not an answer</p>
+        {instruction && <p className="qnote__instruction" dir="auto">
+          <span className="visually-hidden">In this step: </span>{instruction}</p>}
+        <p className="qnote__gap-text">{gap}</p>
+      </div>
 
       <label htmlFor={id} className="question__label" lang={devanagari ? "hi" : undefined} dir="auto">{question}</label>
 

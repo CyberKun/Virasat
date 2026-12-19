@@ -1,43 +1,44 @@
 /*
- * Family corrections editor, styled as a personal cookbook entry.
- * Scoped to .feditor. Shared tokens first, Sprint 7 winter palette as fallback.
- * Printed (original) text is typeset; family corrections carry a saffron margin.
+ * Family corrections editor. Scoped to .feditor, using the shared design-system colours.
+ * Original text is typeset plainly; family corrections carry a sage margin and a label.
  */
 .feditor {
-  --fe-ink: var(--pine, var(--forest, #183d32));
-  --fe-text: var(--charcoal, var(--ink, #302720));
-  --fe-paper: var(--winter-ivory, #faf6ed);
-  --fe-copper: var(--copper, #a66b42);
-  --fe-accent: var(--terracotta-dark, #8a3a17);
-  --fe-rule: #dccbb0;
-  --fe-line: #e8dcc8;
-  --fe-frost: var(--frost, #dce9ef);
-  --fe-family: var(--saffron, #e5a747);
+  --fe-ink: var(--forest, #183d32);
+  --fe-text: var(--ink, #202d26);
+  --fe-paper: var(--paper, #fff);
+  --fe-copper: var(--line, #dedcd3);
+  --fe-accent: #9c3a20;
+  --fe-rule: var(--line, #dedcd3);
+  --fe-line: #ecebe5;
+  --fe-frost: #f4f3ee;
+  --fe-family: #8fae96;
   --fe-serif: "Fraunces Variable", "Fraunces", Georgia, "Nirmala UI", "Noto Serif Devanagari",
     "Noto Sans Devanagari", "Mangal", serif;
   --fe-sans: "Source Sans 3 Variable", "Source Sans 3", "Nirmala UI", "Noto Sans Devanagari", "Mangal",
     system-ui, sans-serif;
   position: relative;
   margin: 1.5rem 0;
-  padding: 1.25rem 1rem 1.5rem 1.5rem;
+  padding: 1.25rem 1rem 1.5rem;
   background: var(--fe-paper);
   border: 1px solid var(--fe-rule);
-  border-radius: 4px 4px 4px 16px;
-  box-shadow: 0 1px 0 #fff inset, 0 16px 32px -26px #302720;
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(32, 45, 38, .05);
   color: var(--fe-text);
   font-family: var(--fe-sans);
   min-width: 0;
 }
-/* Notebook margin: a fine double copper rule down the left edge. */
-.feditor::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 .65rem;
-  width: 3px;
-  border-inline: 1px solid var(--fe-copper);
-  opacity: .5;
-  pointer-events: none;
+.feditor .btn--danger { --bg: #9c3a20; --bd: #9c3a20; --fg: #fff; }
+.feditor .btn--danger:hover:not(:disabled) { --bg: #7d2d18; --bd: #7d2d18; }
+.feditor__discard {
+  flex-basis: 100%;
+  padding: .85rem 1rem;
+  border-radius: 12px;
+  background: #fbf1ec;
+  border: 1px solid #e3c2b5;
 }
+.feditor__discard p { margin: 0 0 .6rem; font-weight: 600; }
+.feditor__discard-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.feditor__discard-actions .btn { flex: 0 1 auto; white-space: normal; }
 .feditor :lang(hi),
 .feditor [dir="auto"] {
   line-height: 1.7;
@@ -55,7 +56,7 @@
   width: 3.4rem;
   height: auto;
   margin-bottom: .35rem;
-  color: var(--fe-copper);
+  color: var(--fe-ink);
 }
 .feditor__head .eyebrow {
   display: flex;
@@ -219,7 +220,7 @@ textarea.feditor__input {
   font: 600 1.15rem/1.5 var(--fe-serif);
   color: var(--fe-ink);
 }
-/* A family correction sits in a saffron margin, apart from the printed original. */
+/* A family correction sits in a sage margin, apart from the printed original. */
 .feditor__field--edited {
   padding-left: .8rem;
   border-left: 3px solid var(--fe-family);
@@ -227,10 +228,10 @@ textarea.feditor__input {
 .feditor__mark {
   display: inline-block;
   padding: .12rem .55rem;
-  border: 1px solid #c99434;
+  border: 1px solid #b9cbbd;
   border-radius: 999px;
-  background: #fbefd5;
-  color: #5a3f0c;
+  background: var(--sage, #e6ede5);
+  color: var(--forest, #183d32);
   font-size: .76rem;
   font-weight: 700;
   letter-spacing: .06em;
@@ -339,11 +340,11 @@ textarea.feditor__input {
   flex-wrap: wrap;
   align-items: center;
   gap: .75rem;
-  margin: 0 -1rem -1.5rem -1.5rem;
-  padding: 1rem 1rem 1.25rem 1.5rem;
+  margin: 0 -1rem -1.5rem;
+  padding: 1rem 1rem 1.25rem;
   border-top: 1px solid var(--fe-rule);
-  background: #f4eddf;
-  border-radius: 0 0 4px 16px;
+  background: #f4f3ee;
+  border-radius: 0 0 20px 20px;
 }
 .feditor__actions .btn {
   flex: 1 1 10rem;
@@ -358,9 +359,8 @@ textarea.feditor__input {
 
 @media (min-width: 720px) {
   .feditor {
-    padding: 1.75rem 2rem 2rem 2.6rem;
+    padding: 1.75rem 2rem 2rem;
   }
-  .feditor::before { left: 1.1rem; }
   .feditor__head {
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 1.5rem;
@@ -381,10 +381,64 @@ textarea.feditor__input {
     flex: 0 0 auto;
   }
   .feditor__actions {
-    margin: 0 -2rem -2rem -2.6rem;
-    padding: 1.1rem 2rem 1.4rem 2.6rem;
+    margin: 0 -2rem -2rem;
+    padding: 1.1rem 2rem 1.4rem;
   }
   .feditor__store {
     flex: 1 1 16rem;
   }
+}
+/* ---------------------------------------------------------------------
+   Winter layer: the editor as a cookbook entry on ivory paper.
+   Woven band at the top, saffron stitching between sections,
+   frost blue for the untouchable original evidence.
+   --------------------------------------------------------------------- */
+.feditor {
+  --fw-weave: repeating-linear-gradient(90deg, var(--terracotta, #a4421e) 0 6px, transparent 6px 9px,
+    var(--forest, #183d32) 9px 15px, transparent 15px 18px, var(--saffron, #e5a747) 18px 22px, transparent 22px 25px);
+  --fw-stitch: repeating-linear-gradient(90deg, var(--saffron, #e5a747) 0 7px, transparent 7px 12px);
+  background: #fffdf8;
+  border-color: #e7dfcf;
+  overflow: hidden;
+  box-shadow: 0 1px 0 #fff inset, 0 20px 38px -30px rgba(16, 46, 37, .6);
+}
+.feditor::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--fw-weave);
+  opacity: .8;
+  pointer-events: none;
+}
+.feditor__head { border-bottom: 0; position: relative; }
+.feditor__head::after,
+.feditor__step::before {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-top: 1rem;
+  background: var(--fw-stitch);
+  opacity: .7;
+}
+.feditor__step { border-top: 0; padding-top: 0; }
+.feditor__step::before { margin: 0 0 1.25rem; }
+.feditor__head .eyebrow { color: var(--terracotta, #a4421e); }
+.feditor__title,
+.feditor__steptitle,
+.feditor__legend { color: var(--forest-dark, #102e25); }
+.feditor__draft { background: var(--frost, #e7eff0); color: var(--winter-ink, #365862); }
+.feditor__input { border-color: #e3d6bd; background: #fff; }
+.feditor__field--edited { border-left-color: var(--saffron, #e5a747); }
+.feditor__mark { background: var(--saffron-soft, #faeaca); border-color: var(--saffron, #e5a747); color: #6b470c; }
+.feditor__original { border-style: dashed; border-color: #e3d6bd; }
+.feditor__evidence { background: var(--frost, #e7eff0); border: 1px solid #d3e0e2; }
+.feditor__evidence-title { color: var(--winter-ink, #365862); }
+.feditor__field--answer textarea.feditor__input {
+  background-color: #fffefa;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), #efe3cc calc(2rem - 1px) 2rem);
+}
+.feditor__actions { background: #f7f1e4; border-top: 1px dashed #e3d6bd; }
+@media (forced-colors: active) {
+  .feditor::after, .feditor__head::after, .feditor__step::before { display: none; }
 }

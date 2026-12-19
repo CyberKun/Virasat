@@ -1,26 +1,25 @@
 """Public static build smoke test. Uses disposable Edge profiles and keeps no user data."""
 from pathlib import Path
+import json
 import re
 import sys
 from playwright.sync_api import sync_playwright
 
 base = sys.argv[1].rstrip("/") + "/"
-out = Path("private/qa") / sys.argv[2]
+out = Path(__file__).resolve().parent / "private/qa" / sys.argv[2]
 out.mkdir(parents=True, exist_ok=True)
 
 
 def exercise(browser, width, height):
     mobile = width < 600
-    page = browser.new_page(viewport=dict(width=width, height=height), is_mobile=mobile, has_touch=mobile)
+    page = browser.new_page(viewport=dict(width=width, height=height), is_mobile=mobile, has_touch=mobile,
+                            reduced_motion="reduce")
     errors, clips = [], []
     page.set_default_timeout(10000)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.status) if r.status >= 400 else None)
-    page.on("request", lambda r: clips.append(r.url) if r.url.endswith(".mp4") else None)
-
-    def click(role, name):
-        element = page.get_by_role(role, name=name, exact=isinstance(name, str))
-        element.tap() if mobile else element.click()
+    page.on("request", lambda r: clips.append(r.url)
+            if r.resource_type == "media" or "/api/" in r.url else None)
 
     def check(name):
         page.wait_for_load_state("networkidle")
@@ -32,71 +31,69 @@ def exercise(browser, width, height):
 
     page.goto(base, wait_until="networkidle")
     check("home")
+    for link in page.get_by_role("link").all():
+        assert not re.search(r"(?:view=|/)(?:winter|demo|recording)(?:$|[#?])", link.get_attribute("href"))
+    assert not page.locator("video,iframe").count()
     credits = page.get_by_role("link", name="Credits and licenses")
     notice = page.request.get(credits.evaluate("link => link.href"))
     assert notice.ok
-    for attribution in ("Virasat contributors", "Northampton Community Television", "CC BY 3.0"):
+    for attribution in ("Virasat contributors", "react-dom", "@fontsource-variable/fraunces"):
         assert attribution in notice.text(), attribution
-    brand = page.get_by_role("link", name="Virasat, home")
+    brand = page.get_by_role("banner").get_by_role("link", name="Virasat, home")
     nav = page.get_by_role("navigation", name="Main")
     assert brand.locator("img").evaluate("image => image.naturalWidth > 0")
-    assert brand.bounding_box()["x"] + brand.bounding_box()["width"] <= nav.bounding_box()["x"]
+    assert nav.get_by_role("link").all_text_contents() == ["Home", "My cookbook", "Create recipe"]
     for link in nav.get_by_role("link").all():
         bounds = link.bounding_box()
         assert bounds["height"] >= 44 and bounds["x"] + bounds["width"] <= width
-    click("button", "Reduced")
-    page.get_by_text("The spatula leaves a trail.").wait_for()
-    click("link", "Explore gajar ka halwa")
-    page.get_by_text("Step 6 of 14").wait_for()
-    check("winter")
-    assert page.get_by_role("link", name=re.compile("YouTube · 1:38")).get_attribute("href").endswith("&t=98s")
-    page.locator("summary").first.click()
-    assert page.locator(".label-readings li").count() == 7
-    check("amounts")
-    page.locator("summary").first.click()
-    click("button", "Cook along")
-    if mobile:
-        click("button", "Next →")
-    else:
-        page.keyboard.press("ArrowRight")
-    page.get_by_text("Step 7 of 14").wait_for()
-    click("button", "Leave cook along")
-    click("button", re.compile("^Step 8:"))
-    check("sugar")
-    page.get_by_role("textbox").fill("Family test note")
-    click("button", "Review & save family copy")
-    page.get_by_label("Recipe title", exact=True).fill("QA halwa")
-    click("button", "Save corrections")
-    page.wait_for_url("**?view=vault/*")
-    page.reload(wait_until="networkidle")
-    click("link", "Vault")
-    page.get_by_text("Anyone using this browser profile", exact=False).wait_for()
-    click("link", "QA halwa")
-    click("button", re.compile("^Step 8:"))
-    page.get_by_text("Family test note", exact=True).wait_for()
-    check("saved")
-    assert not clips, clips
-    click("link", "Try the pan check")
-    click("button", re.compile("Example: too wet"))
-    page.get_by_text("Not yet. Keep going.").wait_for()
-    click("button", re.compile("Example: ready"))
-    click("button", "Go to next step")
-    page.get_by_text("Step 3 of 3").wait_for()
-    check("demo")
-    click("link", "Real clip")
-    page.wait_for_function("document.querySelector('.recipe__media video')?.currentTime > 67")
-    click("button", "← Back")
-    page.wait_for_function("document.querySelector('.recipe__media video').currentTime < 67")
-    check("recording")
-    for route in ("upload", "recipe"):
+    if not mobile:
+        page.keyboard.press("Tab")
+        assert page.locator(".skip-link").evaluate("a => a === document.activeElement")
+        page.keyboard.press("Enter")
+        assert page.locator("main").evaluate("m => m === document.activeElement")
+    create = nav.get_by_role("link", name="Create recipe")
+    create.tap() if mobile else create.click()
+    page.wait_for_url(base + "?view=upload")
+    page.get_by_role("link", name="View setup on GitHub").wait_for()
+    check("setup")
+    nav.get_by_text("My cookbook").click()
+    page.get_by_text("Nothing saved yet").wait_for()
+    check("empty")
+    for route in ("winter", "demo", "recording"):
         page.goto(base + "?view=" + route, wait_until="networkidle")
-        page.get_by_role("link", name="View local setup on GitHub").wait_for()
-        assert not page.locator("video, input[type=file]").count()
-        assert not errors, errors
-    click("link", "Explore gajar ka halwa")
-    page.get_by_text("Step 6 of 14").wait_for()
+        page.get_by_role("heading", name=re.compile("retired")).wait_for()
+        assert not page.locator("video,iframe").count()
+    page.goto(base + "?view=recipe", wait_until="networkidle")
+    page.get_by_role("link", name="View setup on GitHub").wait_for()
+    assert not page.locator("video,input[type=file]").count()
+
+    # These fixtures are injected only into this disposable browser, never the export.
+    for source, filename in (("winter", "winter"), ("recording", "pasta")):
+        original = json.loads((Path(__file__).parent / "contracts" / (filename + ".json")).read_text(encoding="utf8"))
+        title = "परिवार की रसोई " + "Kitchen" * 20
+        entry = dict(version=1, source=source, id=source, updatedAt=100, original=original,
+                     edits=dict(title=title, memory="", cook="", steps=[]))
+        page.evaluate("e => localStorage.setItem('virasat:family:v1:'+e.id, JSON.stringify(e))", entry)
+        page.goto(base + "?view=vault/" + source, wait_until="networkidle")
+        page.get_by_role("heading", name=title, exact=True).wait_for()
+        # Keep the live region mounted for later save confirmations, without
+        # painting an empty notification above the recipe on first open.
+        assert page.locator(".family-notice:empty").evaluate("el => el.offsetHeight === 0")
+        assert not page.locator("video").count()
+        if source == "recording":
+            page.get_by_role("link", name="CC BY 3.0").wait_for()
+        assert not page.locator("input[type=file]").count()
+        check("legacy-" + source)
+        nav.get_by_text("My cookbook").click()
+        page.get_by_role("link", name=title, exact=True).wait_for()
+        page.get_by_role("button", name=re.compile("^Remove ")).click()
+        page.get_by_role("button", name="Keep it").click()
+        page.get_by_role("button", name=re.compile("^Remove ")).click()
+        page.get_by_role("button", name="Remove recipe").click()
+        page.reload(wait_until="networkidle")
+        page.get_by_text("Nothing saved yet").wait_for()
+    assert not clips, clips
     assert not errors, errors
-    print(width, "local setup links OK", flush=True)
     page.close()
 
 

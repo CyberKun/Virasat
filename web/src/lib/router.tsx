@@ -1,6 +1,5 @@
 /**
- * A very small history-based router. The app has four routes, so a
- * dependency would add more than it saves.
+ * History-based navigation for local paths and static query links.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
@@ -32,7 +31,10 @@ export function RouterProvider({ children }: { children: ReactNode }) {
       window.history.replaceState(null, "", siteHref(to));
     }
     if (hash) {
-      requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }));
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => {
+        document.getElementById(hash)?.scrollIntoView({ behavior: reduce ? "instant" : "smooth" });
+      });
     }
   }, []);
 

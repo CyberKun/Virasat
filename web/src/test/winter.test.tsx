@@ -2,13 +2,21 @@ import { expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "../App";
-import { listEntries } from "../lib/vault";
+import { initialEdits } from "../lib/family";
+import { listEntries, saveEntry } from "../lib/vault";
 import { parseRecipe } from "../lib/api";
 import winter from "../../../contracts/winter.json";
 
+// Reopen a real v1 entry rather than publishing a built-in recipe route.
+function openLegacyCopy() {
+  const original = parseRecipe(winter);
+  saveEntry({ version: 1, id: "legacy", source: "winter", updatedAt: 100, original, edits: initialEdits(original) });
+  history.replaceState({}, "", "/vault/legacy");
+  return render(<App />);
+}
+
 it("links the Hindi summary to the original and keeps family answers separate", async () => {
   const user = userEvent.setup();
-  history.replaceState({}, "", "/winter");
   localStorage.clear();
   sessionStorage.clear();
   const recipe = parseRecipe(winter);
@@ -16,15 +24,16 @@ it("links the Hindi summary to the original and keeps family answers separate", 
   expect(recipe.measurements).toHaveLength(7);
   expect(recipe.steps.flatMap(s => s.captions ?? [])).toHaveLength(11);
   expect(recipe.steps.filter(s => s.question)).toHaveLength(10);
-  const {container} = render(<App />);
+  const {container} = openLegacyCopy();
+  await user.click(screen.getByRole("button", { name: /^Step 6:/ }));
   expect(container.querySelector("video,iframe")).toBeNull();
   expect(screen.getByRole("link", {name:/YouTube · 1:38/})).toHaveAttribute("href",
     "https://www.youtube.com/watch?v=Itmgm80jDJA&t=98s");
   await user.click(screen.getByRole("button",{name:/Step 8:/}));
   expect(screen.getByRole("link",{name:/YouTube · 2:01/})).toHaveAttribute("href",
     "https://www.youtube.com/watch?v=Itmgm80jDJA&t=121s");
-  await user.type(screen.getByLabelText(recipe.steps[7].question!), "Keep stirring");
-  await user.click(screen.getByRole("button", {name:/Review & save/}));
+  await user.click(screen.getByRole("button", { name: /Add the family’s answer/ }));
+  await user.type(screen.getByRole("textbox", { name: /Your answer/ }), "Keep stirring");
   expect(screen.getByRole("textbox", {name:/Your answer/})).toHaveValue("Keep stirring");
   expect(screen.getByRole("heading", {name:"Step 8 of 14"})).toBeVisible();
   await user.click(screen.getByRole("button", {name:"Save corrections"}));
@@ -54,8 +63,7 @@ describe("winter reader", () => {
 
   it("labels step 8's earlier visual pour and later Hindi summary by source and time", async () => {
     const user = userEvent.setup();
-    history.replaceState({}, "", "/winter");
-    render(<App />);
+    openLegacyCopy();
     await user.click(screen.getByRole("button", { name: /Step 8:/ }));
     const step = screen.getByRole("article");
     const sources = within(step).getByRole("region", { name: "Where this step comes from" });
@@ -104,8 +112,7 @@ describe("winter reader", () => {
   });
 
   it("lists all seven on-screen measurements unchanged, in order, with repeated ghee kept separate", () => {
-    history.replaceState({}, "", "/winter");
-    render(<App />);
+    openLegacyCopy();
     const region = screen.getByRole("region", { name: "On-screen measurements" });
     const rows = within(region).getAllByRole("listitem");
     expect(rows).toHaveLength(7);
@@ -117,18 +124,19 @@ describe("winter reader", () => {
     });
     expect(rows.filter((r) => /ghee/i.test(r.textContent ?? ""))).toHaveLength(2);
     expect(within(region).getByText(/Family edits never change\s+these readings/)).toBeInTheDocument();
-    expect(screen.getByText(/Winter recipe · reviewed notes/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Reviewed notes/).length).toBeGreaterThan(0);
     expect(screen.getByText(/analysed the video from Kabita’s Kitchen locally/)).toBeInTheDocument();
     expect(screen.getByText(/does not process video/)).toBeInTheDocument();
   });
 
   it("shows done, current and upcoming steps and keeps keyboard and cook-along controls", async () => {
     const user = userEvent.setup();
-    history.replaceState({}, "", "/winter");
-    render(<App />);
+    openLegacyCopy();
     const nav = screen.getByRole("navigation", { name: "Steps" });
     const dots = within(nav).getAllByRole("button");
     expect(dots).toHaveLength(14);
+    expect(dots[0]).toHaveAttribute("aria-current", "step");
+    await user.click(dots[5]);
     expect(dots[5]).toHaveAttribute("aria-current", "step");
     expect(dots.filter((d) => d.classList.contains("is-done"))).toHaveLength(5);
     expect(screen.getByText("Step 6 of 14")).toBeVisible();

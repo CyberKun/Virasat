@@ -5,9 +5,12 @@ import { App } from "../App";
 import { MOMENTS_SHOWN, RecipeView } from "../components/RecipeView";
 import type { Recipe } from "../lib/api";
 import { initialEdits, type FamilyEntry } from "../lib/family";
-import { recording } from "../lib/recording";
+import { RecordingCredit, recording } from "../lib/recording";
+import { FamilyBook } from "../components/FamilyBook";
+import { RouterProvider } from "../lib/router";
+import { parseRecipe } from "../lib/api";
 import { saveEntry } from "../lib/vault";
-import { demo, json, mockFetch, realRecipe } from "./helpers";
+import { demo, realRecipe } from "./helpers";
 
 afterEach(() => localStorage.clear());
 
@@ -19,9 +22,9 @@ function entry(patch: Partial<FamilyEntry> = {}): FamilyEntry {
 }
 
 describe("recipe reader focus", () => {
-  it("opens the saved recording on its matched step with evidence open and sources marked", () => {
-    at("/recording");
-    const { container } = render(<App />);
+  it("opens the processed recording on its matched step with evidence open and sources marked", () => {
+    const { container } = render(<RouterProvider><FamilyBook source="recording" recipe={recording}
+      initialStepId="s4" notesKey="rec" videoUrl="blob:clip" recordingCredit={<RecordingCredit />} /></RouterProvider>);
     expect(screen.getByText("Step 4 of 4")).toBeInTheDocument();
     const step = screen.getByRole("article");
     expect(within(step).getByRole("heading", { level: 2, name: recording.steps[3].instruction }))
@@ -31,6 +34,7 @@ describe("recipe reader focus", () => {
     expect(within(step).getByText("What the cook said")).toBeInTheDocument();
     expect(within(step).getByText("What the model saw")).toBeInTheDocument();
     expect(within(step).queryByText("What family changed")).toBeNull();
+    expect(screen.getByText("Processed in advance")).toBeInTheDocument();
     // The cue sits directly after the instruction.
     const heading = within(step).getByRole("heading", { level: 2 });
     expect(heading.nextElementSibling).toHaveClass("step__cue");
@@ -136,10 +140,79 @@ describe("recipe reader focus", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("keeps the halwa sample checkpoint and labels", async () => {
-    mockFetch({ "/api/demo": () => json(200, demo) });
-    at("/demo");
+  it("lists on-screen ingredients with their times, and says plainly when there are none", () => {
+    const base = realRecipe() as Recipe;
+    const withAmounts: Recipe = { ...base, measurements: [
+      { at: 12, confirmedAt: 13, ingredient: "Sugar", amount: "1/2–3/4", unit: "cup" },
+      { at: 40, confirmedAt: 41, ingredient: "Cardamom (optional)", amount: "4", unit: "pods" },
+    ] };
+    const { unmount } = render(<RecipeView recipe={withAmounts} videoUrl="blob:x" notesKey="ing" />);
+    const region = screen.getByRole("region", { name: "On-screen measurements" });
+    expect(within(region).getByRole("heading", { name: "Ingredients" })).toBeInTheDocument();
+    const rows = within(region).getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    // Ranges and "optional" are shown exactly as read; nothing is rounded or inferred.
+    expect(within(rows[0]).getByText("1/2–3/4 cup")).toBeVisible();
+    expect(within(rows[1]).getByText("Cardamom (optional)")).toBeVisible();
+    expect(within(region).getByText(/may be\s+misread/)).toBeInTheDocument();
+    expect(within(rows[1]).getByRole("button", { name: "Replay Cardamom (optional) label at 0:40" }))
+      .toBeInTheDocument();
+    expect(screen.getByText("2 on-screen amounts")).toBeInTheDocument();
+    unmount();
+    render(<RecipeView recipe={base} notesKey="none" />);
+    const none = screen.getByRole("region", { name: "Ingredients" });
+    expect(none).toHaveTextContent(/No on-screen amounts were confirmed/);
+    expect(screen.queryByRole("region", { name: "On-screen measurements" })).toBeNull();
+  });
+
+  it("shows legacy saved examples neutrally, with no links to retired pages", () => {
+    saveEntry(entry({ source: "winter" }));
+    at("/vault/e1");
+    const { container } = render(<App />);
+    expect(container.querySelector(".tag--real")).toHaveTextContent("Reviewed notes");
+    expect(container.querySelector("main")?.textContent).not.toMatch(/winter|hackathon/i);
+    const hrefs = [...container.querySelectorAll("main a")].map((a) => a.getAttribute("href"));
+    expect(hrefs.some((h) => /^\/(winter|demo|recording)\b/.test(h ?? ""))).toBe(false);
+    expect(screen.getAllByRole("link", { name: "My cookbook" }).some((a) => a.getAttribute("href") === "/vault"))
+      .toBe(true);
+  });
+
+  it("offers to answer an open question in a saved copy and confirms the save", async () => {
+    const user = userEvent.setup();
+    saveEntry(entry());
+    at("/vault/e1");
     render(<App />);
+    const questionStep = recording.steps.findIndex((s) => s.question);
+    await user.click(screen.getByRole("button", { name: new RegExp(`^Step ${questionStep + 1}:`) }));
+    const step = screen.getByRole("article");
+    expect(within(step).getByText(/not answered yet/)).toBeInTheDocument();
+    await user.click(within(step).getByRole("button", { name: "Add the family’s answer" }));
+    // The editor opens on the same step.
+    expect(screen.getByRole("heading", { name: new RegExp(`step ${questionStep + 1} of`, "i") })).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: /your answer/i }), "Do katori");
+    await user.click(screen.getByRole("button", { name: "Save corrections" }));
+    expect(screen.getByText(/Your changes are saved in My cookbook/)).toBeInTheDocument();
+    expect(within(screen.getByRole("article")).getByText(/answered/)).toBeInTheDocument();
+    expect(within(screen.getByRole("article")).getByText("Do katori")).toBeVisible();
+  });
+
+  it("keeps winter ornaments decorative and removes them in cook along", async () => {
+    const user = userEvent.setup();
+    const recipe = realRecipe() as Recipe;
+    const { container } = render(<RecipeView recipe={recipe} videoUrl="blob:x" notesKey="art" />);
+    const ornaments = container.querySelectorAll(".cookbook__mark, .cookbook__ribbon");
+    expect(ornaments).toHaveLength(2);
+    ornaments.forEach((el) => expect(el).toHaveAttribute("aria-hidden", "true"));
+    // The bookmark sits outside the step, so the cue still follows the instruction directly.
+    const heading = screen.getByRole("heading", { level: 2, name: recipe.steps[0].instruction });
+    expect(heading.nextElementSibling).toHaveClass("step__cue");
+    await user.click(screen.getByRole("button", { name: "Cook along" }));
+    expect(container.querySelectorAll(".cookbook__mark, .cookbook__ribbon")).toHaveLength(0);
+    expect(screen.getByRole("heading", { level: 2, name: recipe.steps[0].instruction })).toBeVisible();
+  });
+
+  it("keeps sample labelling and the sample checkpoint", async () => {
+    render(<RouterProvider><RecipeView recipe={parseRecipe(demo)} initialStepId="s2" notesKey="sample" /></RouterProvider>);
     expect(await screen.findByText(/Illustrative sample/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Check your pan" })).toBeInTheDocument();
     expect(screen.getByText("Move on when")).toBeInTheDocument();
