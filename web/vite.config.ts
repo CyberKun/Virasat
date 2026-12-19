@@ -11,8 +11,10 @@ const api = {
   proxyTimeout: 0,
 };
 
-export default defineConfig(({mode}) => ({
-  publicDir: mode === "pages" ? false : "public",
+export default defineConfig(({mode, command}) => ({
+  // Serve the mark during development. The static export copies only the
+  // approved files via prepare-public.py, excluding the full recording.
+  publicDir: mode === "pages" && command === "build" ? false : "public",
   plugins: [react()],
   server: { host: "127.0.0.1", port: 5173, proxy: { "/api": api } },
   preview: { host: "127.0.0.1", port: 4173, proxy: { "/api": api } },

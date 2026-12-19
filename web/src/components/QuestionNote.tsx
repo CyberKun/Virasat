@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { formatTime } from "../lib/media";
 import type { Step } from "../lib/api";
+import "./question-note.css";
 
 interface Props {
   onNote?: (value: string) => void;
@@ -25,6 +26,20 @@ function remember(key: string, text: string) {
 }
 
 const amounts = ["1 teaspoon", "1 tablespoon", "2 tablespoons"];
+const LIMIT = 500;
+
+/** Small original drawing: a folded recipe slip with a wooden spoon. Decorative only. */
+function NoteMark() {
+  return (
+    <svg className="qnote__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path d="M9 8h22l8 8v24H9z" fill="#fffaf0" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M31 8v8h8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M14 21h15M14 26h18M14 31h11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity=".55" />
+      <ellipse cx="36.5" cy="33" rx="3.6" ry="5.2" transform="rotate(35 36.5 33)" fill="#e5a747" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M33.6 37.4 26 46" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 // RecipeView keys this component by clip and step. Only explicit answers
 // enter the family editor. A reminder never becomes a cooking instruction.
@@ -54,16 +69,36 @@ export function QuestionNote({ question, kind, storageKey, onNote, quote, replay
     remember(storageKey, next);
   }
 
+  const answered = value.trim().length > 0;
+  const state = answered ? "answered" : later ? "later" : "open";
+  const status = { answered: "Family answer written", later: "To ask Dadi", open: "Open question" }[state];
+
   return (
-    <section className="question" aria-labelledby={id + "-title"}>
-      <h3 id={id + "-title"} className="andaaza-title">Dadi’s Andaaza <span lang="hi">दादी का अंदाज़ा</span></h3>
-      {quote && <p className="andaaza-quote" dir="auto">“{quote}”</p>}
-      {replay && <button type="button" className="andaaza-replay" onClick={() => replay.play(replay.at)}>
-        <span aria-hidden="true">▶ </span>Replay at {formatTime(replay.at)}
-      </button>}
-      <label htmlFor={id} className="question__label">{question}</label>
+    <section className={`question qnote qnote--${state}`} aria-labelledby={id + "-title"}
+      aria-describedby={id + "-about"}>
+      <header className="qnote__head">
+        <NoteMark />
+        <div className="qnote__heading">
+          <h3 id={id + "-title"} className="andaaza-title">Dadi’s Andaaza <span lang="hi">दादी का अंदाज़ा</span></h3>
+          <p id={id + "-about"} className="qnote__about">
+            What does your grandmother look for? Add your family’s answer in their own words.
+          </p>
+        </div>
+        <span className="qnote__status">{status}</span>
+      </header>
+
+      <label htmlFor={id} className="question__label" dir="auto">{question}</label>
+
+      {(quote || replay) && <div className="qnote__heard">
+        {quote && <p className="andaaza-quote" dir="auto"><span className="qnote__heard-label">The cook said</span>
+          “{quote}”</p>}
+        {replay && <button type="button" className="andaaza-replay" onClick={() => replay.play(replay.at)}>
+          <span aria-hidden="true">▶ </span>Replay at {formatTime(replay.at)}
+        </button>}
+      </div>}
+
       {quantity && <>
-        <p className="fineprint">Choose only what the cook confirms. These are examples.</p>
+        <p className="fineprint qnote__examples">Choose only what the cook confirms. These are examples.</p>
         <div className="andaaza-options" role="group" aria-label="Example amounts">
           {amounts.map(amount => <button type="button" key={amount}
             aria-pressed={value === amount} onClick={() => change(value === amount ? "" : amount)}>
@@ -74,16 +109,24 @@ export function QuestionNote({ question, kind, storageKey, onNote, quote, replay
           </button>
         </div>
       </>}
-      <textarea ref={field} id={id} className="question__field" rows={2} value={value} maxLength={500}
-        placeholder={hint ?? (quantity ? "Write your family’s amount here" : "Write the cook’s answer here")}
-        aria-describedby={id + "-hint"} onChange={e => change(e.target.value)} />
-      {!value.trim() && <button type="button" className="btn btn--secondary"
-        aria-pressed={later} onClick={() => defer(!later)}>
-        {later ? "Undo reminder" : "Ask Dadi later"}
-      </button>}
-      {value.trim() && onReview && <button type="button" className="btn btn--primary"
-        onClick={onReview}>Review &amp; save family copy</button>}
-      <p id={id + "-hint"} className="fineprint" aria-live="polite">
+
+      <div className="qnote__answer">
+        <span className="qnote__answer-label" aria-hidden="true">Family answer · <span lang="hi">परिवार का जवाब</span></span>
+        <textarea ref={field} id={id} className="question__field" rows={3} value={value} maxLength={LIMIT}
+          dir="auto" placeholder={hint ?? (quantity ? "Write your family’s amount here" : "Write the cook’s answer here")}
+          aria-describedby={id + "-hint"} onChange={e => change(e.target.value)} />
+        {answered && <span className="qnote__count" aria-hidden="true">{value.length}/{LIMIT}</span>}
+      </div>
+
+      <div className="qnote__actions">
+        {!answered && <button type="button" className="btn btn--secondary"
+          aria-pressed={later} onClick={() => defer(!later)}>
+          {later ? "Undo reminder" : "Ask Dadi later"}
+        </button>}
+        {answered && onReview && <button type="button" className="btn btn--primary"
+          onClick={onReview}>Review &amp; save family copy</button>}
+      </div>
+      <p id={id + "-hint"} className="fineprint qnote__hint" aria-live="polite">
         {later ? "Marked to ask Dadi in this tab. The question stays open." :
           onNote ? "Kept in this tab until you save a family copy." :
           "Saved only in this browser tab. It disappears when you close it."}

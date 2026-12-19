@@ -10,9 +10,20 @@ import "./reader5.css";
 import { PanIllustration } from "../illustrations/PanIllustration";
 import { Link } from "../lib/router";
 
-function Watch({ at }: { at: number }) {
-  return <a className="winter-watch" href={`https://www.youtube.com/watch?v=Itmgm80jDJA&t=${Math.floor(at)}s`}
-    target="_blank" rel="noopener noreferrer">YouTube · {formatTime(at)} ↗</a>;
+/** A time link to the original recording. `kind` names the source of the moment. */
+function Watch({ at, kind }: { at: number; kind?: string }) {
+  return <a className={`winter-watch ${kind ? "winter-watch--kind" : ""}`}
+    href={`https://www.youtube.com/watch?v=Itmgm80jDJA&t=${Math.floor(at)}s`}
+    target="_blank" rel="noopener noreferrer">
+    {kind && <><span className="winter-watch__kind">{kind}</span>{" "}</>}
+    <span className="winter-watch__go">YouTube · {formatTime(at)} ↗</span>
+  </a>;
+}
+
+/** Source label for one piece of evidence. Winter speech evidence is a reviewed summary, not a quote. */
+export function evidenceKind(source: "speech" | "visual", winter?: boolean): string {
+  if (source === "visual") return "Visual observation";
+  return winter ? "Hindi summary" : "Spoken";
 }
 
 /** The sample's example check answers (contracts/checks.json) describe this step's cue. */
@@ -25,7 +36,7 @@ interface Props {
   family?: FamilyEntry;
   familyActions?: ReactNode;
   onNote?: (stepId: string, value: string) => void;
-  onReviewAnswer?: () => void;
+  onReviewAnswer?: (stepIndex: number) => void;
   recipe: Recipe;
   /** Video source: the bundled recording, or an upload's object URL owned by the caller. */
   videoUrl?: string;
@@ -180,17 +191,39 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
   const hasSpoken = step.evidence.some((e) => e.source === "speech");
   const collapsible = moments.length > MOMENTS_SHOWN;
   const momentsOpen = !collapsible || allMoments;
-  const cueLabel = edit?.cue ? "Family cue" : recipe.draft ? "What to check" : "Move on when";
+  const cueLabel = edit?.cue ? "Family cue" : winter ? "Watch for" : recipe.draft ? "What to check" : "Move on when";
+  // A summary link identifies one moment, not the start of all narration.
+  const ordered = [...step.evidence].sort((a, b) => a.at - b.at);
+  const firstSeen = ordered.find((e) => e.source === "visual");
+  const narrated = speech ?? ordered.find((e) => e.source === "speech");
+  const seenFirst = firstSeen && narrated && firstSeen.at < narrated.at ? { seen: firstSeen.at, said: narrated.at } : null;
+  const upNext = hasNext ? recipe.steps[index + 1] : null;
+  const strip = useRef<HTMLOListElement>(null);
+
+  // Keep the current step dot in view when a long step strip scrolls sideways.
+  useEffect(() => {
+    const list = strip.current;
+    const dot = list?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!list || !dot) return;
+    const centerDot = () => {
+      if (list.scrollWidth <= list.clientWidth) return;
+      const delta = dot.getBoundingClientRect().left - list.getBoundingClientRect().left;
+      list.scrollLeft += delta - (list.clientWidth - dot.offsetWidth) / 2;
+    };
+    centerDot();
+    window.addEventListener("resize", centerDot);
+    return () => window.removeEventListener("resize", centerDot);
+  }, [index]);
 
   return (
-    <div className={`recipe reader5 ${cookAlong ? "recipe--cook" : ""} ${videoUrl ? "recipe--video" : ""}`}>
+    <div className={`recipe reader5 reader7 ${cookAlong ? "recipe--cook" : ""} ${videoUrl ? "recipe--video" : ""}`}>
       <header className="recipe__head wrap">
         <div className="recipe__titles">
           {recipe.sample ? (
             <p className="tag tag--sample">Illustrative sample · hand-written, not from a real recording</p>
           ) : (
             <p className="tag tag--real">
-              {winter ? "Winter recipe · Hindi video analysed locally" : recordingCredit ? "Recorded example · processed in advance" : "From your video"}
+              {winter ? "Winter recipe · reviewed notes" : recordingCredit ? "Recorded example · processed in advance" : "From your video"}
             </p>
           )}
           <h1 ref={title} tabIndex={-1} className="recipe__title">{recipe.title}</h1>
@@ -216,9 +249,6 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
         </div>
       )}
 
-      {winter && !cookAlong && <div className="wrap"><p className="draft-note">
-        <strong>When do I add sugar?</strong> Check the milk at step 6. Use the time links to watch Kabita’s Kitchen on YouTube.
-      </p></div>}
       {recipe.draft && !winter && (
         <div className="wrap">
           <p className="draft-note">
@@ -234,14 +264,15 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
       {!!recipe.measurements?.length && !cookAlong && (
         <section className="wrap label-readings" aria-label="On-screen measurements">
           <details open={!winter}>
-            <summary>Measurements from video labels ({recipe.measurements.length})</summary>
-            <p className="fineprint">Read from on-screen text. Check each amount and unit against the video before cooking.</p>
-            <ul>
+            <summary>Video measurements ({recipe.measurements.length})</summary>
+            <p className="fineprint">Read from on-screen text (OCR), in recording order. Family edits never change
+              these readings. Check each amount and unit against the video before cooking.</p>
+            <ul className="reader7-ingredients">
               {recipe.measurements.map(({ ingredient, amount, unit, at }, i) => (
                 <li key={i}>
-                  <span>{ingredient}</span>
-                  <strong>{amount} {unit}</strong>
-                  {winter ? <Watch at={at} /> : videoUrl ? <button type="button" className="ev__time ev__time--btn"
+                  <span className="reader7-ingredients__name" dir="auto">{ingredient}</span>
+                  <strong className="reader7-ingredients__qty">{amount} {unit}</strong>
+                  {winter ? <Watch at={at} kind="On-screen label" /> : videoUrl ? <button type="button" className="ev__time ev__time--btn"
                     aria-label={`Replay ${ingredient} label at ${formatTime(at)}`}
                     onClick={() => play(at)}>▶ {formatTime(at)}</button> : <time>{formatTime(at)}</time>}
                 </li>
@@ -255,7 +286,7 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
         <p className="wrap cook-hint" role="status">
           Cook along: one step at a time, in large type.{" "}
           {screenOn ? "The screen will stay on." : "Your browser may still dim the screen."}{" "}
-          <span className="fine-pointer">Use ← → to move.</span>
+          <span className="fine-pointer">Use ← → to move and Esc to leave.</span>
           <span className="coarse-pointer">Swipe the step or use the buttons below.</span>
         </p>
       )}
@@ -289,7 +320,7 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
           onPointerCancel={() => (swipe.current = null)}
         >
           <nav className={total > 6 ? "stepper stepper--long" : "stepper"} aria-label="Steps">
-            <ol>
+            <ol ref={strip}>
               {recipe.steps.map((s, i) => (
                 <li key={s.id}>
                   <button
@@ -307,6 +338,9 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
             <p className="stepper__label">
               Step {index + 1} of {total}
             </p>
+            <span className="reader7-progress" aria-hidden="true">
+              <span style={{ width: `${((index + 1) / total) * 100}%` }} />
+            </span>
           </nav>
 
           <article className="step" aria-labelledby={`step-${step.id}`} key={step.id}>
@@ -314,12 +348,9 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
             <h2 id={`step-${step.id}`} ref={heading} tabIndex={-1} className="step__instruction" dir="auto">
               {step.instruction}
             </h2>
-            {winter && speech && <div className="winter-summary">
-              <p className="kicker">Hindi notes · summary</p>
+            {winter && speech && <div className="winter-summary reader7-summary">
+              <p className="kicker">Reviewed Hindi summary</p>
               <p lang="hi">{speech.text}</p>
-              <Watch at={speech.at} />
-              {step.evidence.filter(e => e.source === "visual").map(e =>
-                <p key={e.at}>AI spotted a pour · <Watch at={e.at} /></p>)}
             </div>}
             {edit?.instruction && before && (
               <p className="reader5__was">
@@ -329,10 +360,10 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
             )}
             {!!step.captions?.length && (
               <section className="cooking-captions" aria-label="Cooking directions on screen">
-                <p className="kicker">From the video captions</p>
+                <p className="kicker">On-screen captions · read from the video</p>
                 {step.captions.map(({ text, at }, i) => (
                   <div key={i}><span>{text}</span>
-                    {winter ? <Watch at={at} /> : videoUrl ? <button type="button" className="ev__time ev__time--btn"
+                    {winter ? <Watch at={at} kind="Caption" /> : videoUrl ? <button type="button" className="ev__time ev__time--btn"
                       aria-label={`Replay caption ${text} at ${formatTime(at)}`}
                       onClick={() => play(at)}>▶ {formatTime(at)}</button> : <time>{formatTime(at)}</time>}
                   </div>
@@ -349,6 +380,31 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
               <p className="reader5__was">
                 <span className="reader5__was-label">The cook’s draft cue: </span>
                 <span dir="auto">{before.cue}</span>
+              </p>
+            )}
+            {winter && (
+              <section className="reader7-sources" aria-label="Where this step comes from">
+                <p className="kicker">Check the recording</p>
+                <p className="reader7-disclosure">
+                  We analysed the video from Kabita’s Kitchen locally and edited the English steps and Hindi summaries for clarity.
+                  The links open the original video on YouTube. This page does not process video.
+                </p>
+                <ol>
+                  {ordered.map((ev, i) => (
+                    <li key={`${ev.source}-${ev.at}-${i}`} className={`reader7-sources__item reader7-sources__item--${ev.source}`}>
+                      <Watch at={ev.at} kind={evidenceKind(ev.source, true)} />
+                      {ev.source === "visual" && <span className="reader7-sources__text">Detected in a frame: {ev.text}</span>}
+                      {ev.source === "speech" && ev !== speech &&
+                        <span className="reader7-sources__text" lang="hi">{ev.text}</span>}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+            {winter && seenFirst && (
+              <p className="reader7-order">
+                The frame at {formatTime(seenFirst.seen)} shows the action. The Hindi summary links to
+                a later moment at {formatTime(seenFirst.said)}.
               </p>
             )}
             <p className="reader5__source">
@@ -372,11 +428,11 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
               <QuestionNote
                 key={`${scope}:${step.id}`}
                 question={step.question}
-                  kind={step.questionKind}
-                  quote={winter ? "" : step.questionAt !== undefined ? speech?.text ?? "" :
-                    step.evidence.filter(ev => ev.source === "speech").map(ev => ev.text).join(" ")}
+                kind={step.questionKind}
+                quote={winter ? "" : step.questionAt !== undefined ? speech?.text ?? "" :
+                  step.evidence.filter(ev => ev.source === "speech").map(ev => ev.text).join(" ")}
                 replay={videoUrl && speech ? { at: speech.at, play } : undefined}
-                onReview={onReviewAnswer}
+                onReview={onReviewAnswer && (() => onReviewAnswer(index))}
                 onNote={onNote ? value => onNote(step.id, value) : undefined}
                 storageKey={`virasat:${scope}:${step.id}`}
               />
@@ -389,6 +445,11 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
               defaultOpen={!cookAlong && (!!videoUrl || step.id === initialStepId)}
               key={`ev-${scope}-${step.id}`}
             />}
+            {cookAlong && upNext && (
+              <p className="reader7-upnext">
+                <span className="reader7-upnext__label">Up next</span> <span dir="auto">{upNext.instruction}</span>
+              </p>
+            )}
           </article>
         </div>
 

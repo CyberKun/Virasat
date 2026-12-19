@@ -77,14 +77,19 @@ export function VaultPage() {
   return (
     <div className="wrap vault">
       <header className="vault__head">
-        <p className="eyebrow">Family recipe vault</p>
+        <p className="eyebrow">Family recipe vault <span lang="hi">परिवार की रसोई</span></p>
         <h1 className="h1" ref={headingRef} tabIndex={-1}>
           Your family cookbook
         </h1>
+        <p className="vault__intro">
+          Recipes you have corrected together, with the amounts, cues and memories only your family knows.
+        </p>
         <p className="vault__privacy">
-          Saved recipes stay <strong>in this browser only</strong>. Videos are never kept here.
+          Saved recipes stay <strong>in this browser only</strong>. Videos are never kept here, and neither are pan
+          photos.
           {publicDemo ? " Winter notes link to YouTube. The pasta clip is included in the demo." :
             " Reopen your original file to watch an upload again."} Clearing this site’s data removes saved copies.
+          {" "}Saving a family copy never changes the original evidence.
         </p>
       </header>
 
@@ -107,18 +112,27 @@ export function VaultPage() {
           <SpoonSpot className="vault__art" />
           <h2 className="h2">Nothing saved yet</h2>
           <p className="lede">
-            Make notes from a family cooking video, correct them together, and keep them here for the next time you
-            cook.
+            This is where your family’s versions live: the recipe as the video showed it, plus the answers and
+            corrections only your family could give.
           </p>
+          <ol className="vault__how">
+            <li>Open a recipe</li>
+            <li>Answer Dadi’s Andaaza questions</li>
+            <li>Save a family copy</li>
+          </ol>
           <div className="cta-row cta-row--center">
             {publicDemo && <Link to="/winter" className="btn btn--primary">Open gajar ka halwa</Link>}
             {!publicDemo && <Link to="/upload" className="btn btn--primary">
               Upload your video
             </Link>}
+            {!publicDemo && <Link to="/winter" className="btn btn--secondary">Open gajar ka halwa</Link>}
             <Link to="/recording" className="btn btn--secondary">
               See the real recording
             </Link>
           </div>
+          <p className="fineprint vault__empty-note">
+            There is no account and no cloud copy. A different browser or device will have its own, separate vault.
+          </p>
           {state.report.unreadable > 0 && <Unreadable count={state.report.unreadable} />}
         </div>
       ) : (
@@ -140,12 +154,17 @@ export function VaultPage() {
                     <h3 className="vault-card__title" id={titleId} dir="auto">
                       <Link to={`/vault/${entry.id}`}>{entry.edits.title}</Link>
                     </h3>
+                    {entry.edits.cook && (
+                      <p className="vault-card__cook" dir="auto">
+                        From <strong>{entry.edits.cook}</strong>
+                      </p>
+                    )}
+                    {entry.edits.memory && (
+                      <p className="vault-card__memory" dir="auto">
+                        {entry.edits.memory}
+                      </p>
+                    )}
                     <p className="vault-card__meta">
-                      {entry.edits.cook && (
-                        <span dir="auto">
-                          From <strong>{entry.edits.cook}</strong>
-                        </span>
-                      )}
                       <span>
                         Saved <time dateTime={saved.toISOString()}>{dateFormat.format(saved)}</time>
                       </span>
@@ -153,11 +172,9 @@ export function VaultPage() {
                         {steps} {steps === 1 ? "step" : "steps"}
                       </span>
                     </p>
-                    {entry.edits.memory && (
-                      <p className="vault-card__memory" dir="auto">
-                        {entry.edits.memory}
-                      </p>
-                    )}
+                    <Link to={`/vault/${entry.id}`} className="btn btn--forest vault-card__open">
+                      Open recipe<span className="visually-hidden"> {entry.edits.title}</span>
+                    </Link>
                   </div>
 
                   {asking ? (

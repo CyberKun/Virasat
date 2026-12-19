@@ -24,6 +24,7 @@ def exercise(browser, width, height):
 
     def check(name):
         page.wait_for_load_state("networkidle")
+        page.evaluate("document.fonts.ready")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
         assert not errors, errors
         page.screenshot(path=out / f"{width}-{name}.png", animations="disabled")
@@ -31,6 +32,13 @@ def exercise(browser, width, height):
 
     page.goto(base, wait_until="networkidle")
     check("home")
+    brand = page.get_by_role("link", name="Virasat, home")
+    nav = page.get_by_role("navigation", name="Main")
+    assert brand.locator("img").evaluate("image => image.naturalWidth > 0")
+    assert brand.bounding_box()["x"] + brand.bounding_box()["width"] <= nav.bounding_box()["x"]
+    for link in nav.get_by_role("link").all():
+        bounds = link.bounding_box()
+        assert bounds["height"] >= 44 and bounds["x"] + bounds["width"] <= width
     click("button", "Reduced")
     page.get_by_text("The spatula leaves a trail.").wait_for()
     click("link", "Explore gajar ka halwa")
@@ -74,6 +82,15 @@ def exercise(browser, width, height):
     click("button", "← Back")
     page.wait_for_function("document.querySelector('.recipe__media video').currentTime < 67")
     check("recording")
+    for route in ("upload", "recipe"):
+        page.goto(base + "?view=" + route, wait_until="networkidle")
+        page.get_by_role("link", name="View local setup on GitHub").wait_for()
+        assert not page.locator("video, input[type=file]").count()
+        assert not errors, errors
+    click("link", "Explore gajar ka halwa")
+    page.get_by_text("Step 6 of 14").wait_for()
+    assert not errors, errors
+    print(width, "local setup links OK", flush=True)
     page.close()
 
 

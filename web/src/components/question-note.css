@@ -1,0 +1,222 @@
+/*
+ * Dadi's Andaaza: a family note tucked into the recipe.
+ * Scoped to .question.qnote so these rules win over the shared .question and
+ * reader5 .andaaza-* rules without editing either file. Colours come from the
+ * shared tokens, with the Sprint 7 winter palette as fallbacks.
+ */
+.question.qnote {
+  --qn-ink: var(--pine, var(--forest, #183d32));
+  --qn-text: var(--charcoal, var(--ink, #302720));
+  --qn-paper: var(--winter-ivory, #faf6ed);
+  --qn-copper: var(--copper, #a66b42);
+  --qn-accent: var(--terracotta-dark, #8a3a17); /* AA on ivory; carrot orange is too light for small text */
+  --qn-rule: #d9c7aa;
+  --qn-line: #e6d9c3;
+  --qn-hindi: "Nirmala UI", "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", sans-serif;
+  /* Devanagari fallbacks sit before the generic family so Hindi never drops to a random font. */
+  --qn-serif: "Fraunces Variable", "Fraunces", Georgia, "Nirmala UI", "Noto Serif Devanagari", "Noto Sans Devanagari", "Mangal", serif;
+  --qn-sans: "Source Sans 3 Variable", "Source Sans 3", "Nirmala UI", "Noto Sans Devanagari", "Mangal", system-ui, sans-serif;
+  position: relative;
+  margin-top: 1.5rem;
+  padding: 1.1rem 1rem 1rem 1.6rem;
+  border: 1px solid var(--qn-rule);
+  border-radius: 4px 4px 4px 14px;
+  background: var(--qn-paper);
+  color: var(--qn-text);
+  box-shadow: 0 1px 0 #fff inset, 0 10px 24px -20px #302720;
+  min-width: 0;
+}
+/* The notebook margin: a fine double copper rule. */
+.question.qnote::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 .7rem;
+  width: 3px;
+  border-inline: 1px solid var(--qn-copper);
+  opacity: .55;
+  pointer-events: none;
+}
+.question.qnote--answered { border-color: color-mix(in srgb, var(--qn-ink) 35%, var(--qn-rule)); }
+.question.qnote--answered::before { border-color: var(--qn-ink); opacity: .7; }
+
+.question.qnote .qnote__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .25rem .75rem;
+  align-items: start;
+}
+.question.qnote .qnote__mark {
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--qn-copper);
+  flex: none;
+}
+.question.qnote .qnote__heading { min-width: 0; }
+.question.qnote .andaaza-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .1rem .7rem;
+  margin: 0;
+  font: 600 1.2rem/1.3 var(--qn-serif);
+  color: var(--qn-ink);
+}
+.question.qnote .andaaza-title span {
+  font: 600 1.05rem/1.7 var(--qn-hindi);
+  color: var(--qn-accent);
+}
+.question.qnote .qnote__about {
+  margin: .15rem 0 0;
+  font-size: .95rem;
+  line-height: 1.45;
+  color: var(--ink-2, #5b4b3d);
+}
+.question.qnote .qnote__status {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: .35rem;
+  padding: .15rem .55rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--qn-accent);
+  background: #fff8ec;
+}
+.question.qnote--answered .qnote__status { color: #fff; background: var(--qn-ink); border-color: var(--qn-ink); }
+.question.qnote--later .qnote__status { color: #5a3f0c; background: #f8e7c2; border-color: #c99434; }
+
+/* The question is the most prominent text in the note. */
+.question.qnote .question__label {
+  display: block;
+  margin: 1rem 0 .5rem;
+  font: 600 clamp(1.3rem, 1.1rem + 1vw, 1.6rem)/1.45 var(--qn-serif);
+  color: var(--qn-text);
+  overflow-wrap: anywhere;
+}
+.question.qnote .question__label:lang(hi),
+.question.qnote [dir="auto"] { line-height: 1.7; }
+
+.question.qnote .qnote__heard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+  margin: 0 0 .5rem;
+  padding: .45rem .7rem;
+  border-left: 2px solid var(--qn-copper);
+  background: #fffdf8;
+}
+.question.qnote .andaaza-quote {
+  flex: 1 1 14rem;
+  min-width: 0;
+  margin: 0;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+.question.qnote .qnote__heard-label {
+  display: block;
+  font-style: normal;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-2, #5b4b3d);
+}
+.question.qnote .andaaza-replay {
+  min-height: 44px;
+  padding: 0 .25rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--qn-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.question.qnote .qnote__examples { margin-top: .25rem; }
+.question.qnote .andaaza-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: .5rem;
+  margin: .5rem 0 .75rem;
+}
+.question.qnote .andaaza-options button {
+  min-height: 44px;
+  padding: .45rem .7rem;
+  border: 1px dashed var(--qn-copper);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--qn-ink);
+  font: 600 1rem/1.2 var(--sans);
+  cursor: pointer;
+}
+.question.qnote .andaaza-options button:hover { border-style: solid; }
+.question.qnote .andaaza-options button[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--qn-ink);
+  background: var(--qn-ink);
+  color: #fff;
+}
+
+/* Answer field: ruled like a notebook page, readable for long Hindi answers. */
+.question.qnote .qnote__answer { position: relative; }
+.question.qnote .qnote__answer-label {
+  display: block;
+  margin-bottom: .25rem;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--qn-ink);
+}
+.question.qnote .question__field {
+  display: block;
+  width: 100%;
+  min-height: 6.5rem;
+  padding: .45rem .8rem .6rem;
+  border: 1.5px solid var(--qn-rule);
+  border-radius: 6px;
+  background-color: #fffefa;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--qn-line) calc(2rem - 1px) 2rem);
+  background-attachment: local;
+  background-position: 0 .45rem;
+  color: var(--qn-text);
+  font: 1.08rem/2rem var(--qn-sans);
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+.question.qnote .question__field::placeholder { color: #6f5f50; opacity: 1; }
+.question.qnote .question__field:focus-visible {
+  outline: 3px solid var(--qn-ink);
+  outline-offset: 2px;
+  border-color: var(--qn-ink);
+}
+.question.qnote .qnote__count {
+  display: block;
+  margin-top: .2rem;
+  text-align: right;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2, #5b4b3d);
+}
+.question.qnote .qnote__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem .75rem;
+  margin-top: .6rem;
+}
+.question.qnote .qnote__actions:empty { display: none; }
+.question.qnote .qnote__actions .btn { margin: 0; max-width: 100%; white-space: normal; }
+.question.qnote .qnote__hint { margin-top: .5rem; }
+
+@media (min-width: 560px) {
+  .question.qnote { padding: 1.25rem 1.4rem 1.2rem 2.2rem; }
+  .question.qnote::before { left: 1rem; }
+  .question.qnote .qnote__head { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .question.qnote .qnote__status { grid-column: auto; margin-top: .2rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .question.qnote .qnote__status { transition: background-color 160ms ease, color 160ms ease; }
+}
