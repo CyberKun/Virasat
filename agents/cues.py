@@ -288,6 +288,14 @@ def _candidates(toks: list[_Tok]):
                 span = _hindi_condition(toks, i, need_end=True)
                 if span:
                     yield (*span, True)
+        elif w in _set("ke", "के") and nxt in _set("baad", "बाद"):
+            # Keep the original emphasis in "doodh sookhne ke baad hi".
+            span = _hone_tak(toks, i)
+            if span:
+                end = i + 2
+                if end < n and toks[end].norm in _set("hi", "ही"):
+                    end += 1
+                yield (span[0], end, True)
         elif w in _ON_CHANGE and i > 0:
             span = _hone_tak(toks, i)
             if span:

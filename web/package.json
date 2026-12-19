@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "build:sites": "node prepare-clip.mjs && tsc -b && vite build --mode pages --base / --outDir dist-pages && python prepare-public.py",
+    "build:pages": "node prepare-clip.mjs && tsc -b && vite build --mode pages --base /Virasat/ --outDir dist-pages && python prepare-public.py",
     "predev": "node prepare-clip.mjs",
     "prebuild": "node prepare-clip.mjs",
     "dev": "vite",

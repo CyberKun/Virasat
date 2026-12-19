@@ -4,6 +4,14 @@ import { checkVideoDuration, checkVideoFile, formatTime } from "../lib/media";
 import { FakeXhr, checks, demo, installFakeXhr, json, mockFetch, realRecipe } from "./helpers";
 
 describe("response parsing", () => {
+  it("keeps only measurement text and valid paired timestamps", () => {
+    const reading = {ingredient: "Salt", amount: "1", unit: "tsp", at: 7, confirmedAt: 8};
+    const value = {...realRecipe(), measurements: [{...reading, image: "blob:private"}]};
+    expect(parseRecipe(value).measurements).toEqual([reading]);
+    value.measurements[0].confirmedAt = 7;
+    expect(() => parseRecipe(value)).toThrow(ApiError);
+  });
+
   it("accepts the demo contract", () => {
     const recipe = parseRecipe(demo);
     expect(recipe.sample).toBe(true);

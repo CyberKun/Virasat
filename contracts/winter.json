@@ -1,0 +1,348 @@
+{
+  "title": "Gajar ka halwa",
+  "sample": false,
+  "draft": "matched",
+  "measurements": [
+    {
+      "at": 21.77,
+      "confirmedAt": 22.48,
+      "ingredient": "Ghee",
+      "amount": "4",
+      "unit": "tbsp"
+    },
+    {
+      "at": 28.78,
+      "confirmedAt": 29.49,
+      "ingredient": "Carrot (grated)",
+      "amount": "500",
+      "unit": "grams"
+    },
+    {
+      "at": 62.48,
+      "confirmedAt": 63.19,
+      "ingredient": "milk",
+      "amount": "2",
+      "unit": "cups"
+    },
+    {
+      "at": 119.33,
+      "confirmedAt": 120.04,
+      "ingredient": "Sugar",
+      "amount": "1/2",
+      "unit": "cup"
+    },
+    {
+      "at": 124.25,
+      "confirmedAt": 124.96,
+      "ingredient": "Cardamom powder",
+      "amount": "1/2",
+      "unit": "tsp"
+    },
+    {
+      "at": 153.03,
+      "confirmedAt": 153.74,
+      "ingredient": "khoya/ mawa",
+      "amount": "1/4",
+      "unit": "cup"
+    },
+    {
+      "at": 181.81,
+      "confirmedAt": 182.52,
+      "ingredient": "ghee",
+      "amount": "2",
+      "unit": "tbsp"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "question": "दादी, शुरू में घी कितना लेती हैं और किस चम्मच से नापती हैं?",
+      "questionAt": 19.55,
+      "questionKind": "amount",
+      "instruction": "Warm the ghee and sauté the grated carrots.",
+      "cue": "Check the two separate ghee additions. The first label shows 4 tbsp for 500 g of carrots.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 19.55,
+          "text": "घी गरम करें और गाजर भूनें। स्क्रीन पर 4 बड़े चम्मच घी और 500 ग्राम कद्दूकस की हुई गाजर।"
+        }
+      ]
+    },
+    {
+      "id": "roast-5",
+      "question": "दादी, गाजर कितनी नरम होनी चाहिए? आप कैसे पहचानती हैं?",
+      "questionAt": 48.3,
+      "questionKind": "texture",
+      "captions": [
+        {
+          "at": 46.34,
+          "confirmedAt": 47.05,
+          "kind": "timer",
+          "text": "Cook it for 8-10 mins"
+        }
+      ],
+      "instruction": "Check how soft the carrots have become.",
+      "cue": "Use the 8–10 minute caption as a guide. Ask how the carrots should feel.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 48.3,
+          "text": "भूनते समय गाजर का नरमपन जाँचें।"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "instruction": "Add 2 cups of milk.",
+      "cue": "The model detected a pour. The amount comes from the on-screen label.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 56.5,
+          "text": "दूध डालें। स्क्रीन पर 2 कप दूध।"
+        },
+        {
+          "source": "visual",
+          "at": 64.61,
+          "text": "Pouring"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "captions": [
+        {
+          "at": 72.32,
+          "confirmedAt": 73.03,
+          "kind": "mix",
+          "text": "Mix it well"
+        }
+      ],
+      "instruction": "Mix the milk through the carrots.",
+      "cue": "Look for any carrots still sitting above the milk.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 67.85,
+          "text": "दूध डालने के बाद अच्छी तरह मिलाएँ।"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "question": "दादी, दूध में पकने के बाद गाजर कैसी लगनी चाहिए?",
+      "questionAt": 77.9,
+      "questionKind": "texture",
+      "captions": [
+        {
+          "at": 78.62,
+          "confirmedAt": 79.33,
+          "kind": "timer",
+          "text": "Cook it for 15 mins"
+        }
+      ],
+      "instruction": "Let the carrots cook in the milk.",
+      "cue": "Check the texture as you stir. The caption suggests 15 minutes.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 77.9,
+          "text": "पकने दें और बीच में मिलाएँ।"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "question": "दादी, दूध कितना सूखना चाहिए? पैन में क्या देखकर आगे बढ़ें?",
+      "questionAt": 98.85,
+      "questionKind": "texture",
+      "instruction": "Stir as the milk cooks down.",
+      "cue": "Before adding sugar, look for milk still pooling in the pan. Ask your family how far they reduce it.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 98.85,
+          "text": "दूध जलने से बचाने के लिए बीच-बीच में चलाते रहें।"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "question": "दादी, किशमिश, बादाम, काजू में से हर एक कितना डालती हैं?",
+      "questionAt": 108.0,
+      "questionKind": "amount",
+      "captions": [
+        {
+          "at": 110.9,
+          "confirmedAt": 111.61,
+          "kind": "addition",
+          "text": "Add raisins"
+        },
+        {
+          "at": 113.74,
+          "confirmedAt": 114.45,
+          "kind": "addition",
+          "text": "Add almonds"
+        },
+        {
+          "at": 116.53,
+          "confirmedAt": 117.24,
+          "kind": "addition",
+          "text": "Add cashews"
+        }
+      ],
+      "instruction": "Add raisins, almonds and cashews.",
+      "cue": "The captions name three additions. Ask how much of each to use.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 108.0,
+          "text": "मेवों में पिस्ते के बारे में सलाह सुनें।"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "question": "दादी, चीनी पिघलने के बाद मिश्रण कैसा दिखना चाहिए?",
+      "questionAt": 128.8,
+      "questionKind": "texture",
+      "captions": [
+        {
+          "at": 127.75,
+          "confirmedAt": 128.46,
+          "kind": "mix",
+          "text": "Mix it well"
+        },
+        {
+          "at": 139.01,
+          "confirmedAt": 139.68,
+          "kind": "timer",
+          "text": "Cook it for 8-10 mins"
+        }
+      ],
+      "instruction": "Stir in sugar and cardamom.",
+      "cue": "The labels show ½ cup sugar and ½ tsp cardamom. Watch how the moisture changes as the sugar melts.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 128.8,
+          "text": "चीनी डालें। स्क्रीन पर 1/2 कप चीनी और 1/2 छोटा चम्मच इलायची पाउडर।"
+        },
+        {
+          "source": "visual",
+          "at": 121.45,
+          "text": "Pouring"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "instruction": "Check when to add the khoya.",
+      "cue": "The on-screen amount is ¼ cup of khoya, also called mawa.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 140.0,
+          "text": "मावा या खोया कब डालना है, सुनें। स्क्रीन पर 1/4 कप खोया या मावा।"
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "question": "दादी, ढककर पकाते समय आँच कैसी रखती हैं?",
+      "questionAt": 159.8,
+      "questionKind": "heat",
+      "captions": [
+        {
+          "at": 167.08,
+          "confirmedAt": 167.79,
+          "kind": "timer",
+          "text": "Cook it for 10 mins"
+        }
+      ],
+      "instruction": "Cover the pan and continue cooking.",
+      "cue": "The caption gives 10 minutes. Confirm the heat setting with the cook.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 159.8,
+          "text": "पैन ढककर पकाएँ।"
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "question": "दादी, घी डालने के बाद कितनी देर और पकाती हैं?",
+      "questionAt": 189.4,
+      "questionKind": "timing",
+      "captions": [
+        {
+          "at": 196.53,
+          "confirmedAt": 197.24,
+          "kind": "timer",
+          "text": "Cook it for 5 mins"
+        }
+      ],
+      "instruction": "Decide whether to finish with more ghee.",
+      "cue": "The second label shows 2 tbsp. The caption says 5 minutes, but the speech is unclear. Check the source.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 189.4,
+          "text": "घी डालने का विकल्प दोबारा सुनें। स्क्रीन पर 2 बड़े चम्मच घी।"
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "question": "दादी, आँच बंद करने से पहले आप क्या देखती हैं?",
+      "questionAt": 211.0,
+      "questionKind": "texture",
+      "captions": [
+        {
+          "at": 219.01,
+          "confirmedAt": 219.72,
+          "kind": "off",
+          "text": "Turn off the flame"
+        }
+      ],
+      "instruction": "Turn off the heat.",
+      "cue": "The caption marks the end of cooking. What tells your family the halwa is ready?",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 211.0,
+          "text": "गैस की सेटिंग की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "question": "दादी, सजाने के लिए कितने काजू या बादाम लेती हैं?",
+      "questionAt": 232.45,
+      "questionKind": "amount",
+      "instruction": "Garnish with cashews or almonds.",
+      "cue": "Check which nuts your family uses for serving.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 232.45,
+          "text": "काजू या बादाम डालें।"
+        }
+      ]
+    },
+    {
+      "id": "s13",
+      "instruction": "Compare the finished halwa with your family’s version.",
+      "cue": "Save the texture, timing and ingredient changes you want to remember.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 240.5,
+          "text": "रेसिपी के बारे में रसोइए की बात सुनें।"
+        }
+      ]
+    }
+  ]
+}

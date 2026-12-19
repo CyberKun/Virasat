@@ -7,7 +7,10 @@ import { Link, RouterProvider, useRouter } from "./lib/router";
 import { SessionProvider } from "./lib/session";
 import { RecordingPage } from "./pages/RecordingPage";
 import { VaultPage } from "./pages/VaultPage";
-import { SavedRecipe } from "./components/FamilyBook";
+import { FamilyBook, SavedRecipe } from "./components/FamilyBook";
+import { publicDemo } from "./lib/site";
+import { parseRecipe } from "./lib/api";
+import winter from "../../contracts/winter.json";
 
 function NotFound() {
   return (
@@ -30,6 +33,9 @@ function Routes() {
   const saved = /^\/vault\/([a-zA-Z0-9_-]{1,100})$/.exec(clean);
   if (saved) return <SavedRecipe id={saved[1]} />;
   switch (clean) {
+    case "/winter":
+      return <FamilyBook source="winter" recipe={parseRecipe(winter)} notesKey="winter-halwa" initialStepId="s5"
+        subtitle="गाजर का हलवा · Reviewed notes from Kabita’s Kitchen" />;
     case "/vault":
       return <VaultPage />;
     case "/":
@@ -39,9 +45,9 @@ function Routes() {
     case "/recording":
       return <RecordingPage />;
     case "/upload":
-      return <UploadPage />;
+      return publicDemo ? <RecordingPage /> : <UploadPage />;
     case "/recipe":
-      return <RecipePage />;
+      return publicDemo ? <RecordingPage /> : <RecipePage />;
     default:
       return <NotFound />;
   }

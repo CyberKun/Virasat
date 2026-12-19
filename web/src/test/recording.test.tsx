@@ -165,7 +165,7 @@ describe("upload modes", () => {
     at("/upload");
     render(<App />);
     const group = screen.getByRole("group", { name: "What should Virasat make?" });
-    expect(within(group).getAllByRole("radio")).toHaveLength(3);
+    expect(within(group).getAllByRole("radio")).toHaveLength(4);
     expect(within(group).getByRole("radio", { name: /Notes \+ one action check/ })).toBeChecked();
     await user.click(within(group).getByRole("radio", { name: /Spoken notes only/ }));
     await user.upload(screen.getByLabelText("Choose a video"), new File(["v"], "a.webm", { type: "video/webm" }));

@@ -4,12 +4,17 @@ import { familyRecipe, initialEdits, parseFamilyEntry } from "../lib/family";
 import type { FamilyEdits, FamilyEntry } from "../lib/family";
 import { getEntry, saveEntry } from "../lib/vault";
 import { Link, useRouter } from "../lib/router";
-import { RECORDING_SRC, RecordingCredit } from "../lib/recording";
+import { useRecordingUrl, RecordingCredit } from "../lib/recording";
 import { RecipeView } from "./RecipeView";
 import { FamilyEditor } from "./FamilyEditor";
 import "./family-book.css";
 
 type Props = ComponentProps<typeof RecipeView> & { source: FamilyEntry["source"] };
+
+function entryId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+}
 
 export function FamilyBook({ source, family, ...view }: Props) {
   const { navigate } = useRouter();
@@ -49,7 +54,7 @@ export function FamilyBook({ source, family, ...view }: Props) {
       throw new Error("This recipe changed in another tab. Reopen it from the vault before editing.");
     }
     const next = parseFamilyEntry({
-      version: 1, source, original, edits, id: current?.id ?? crypto.randomUUID(),
+      version: 1, source, original, edits, id: current?.id ?? entryId(),
       updatedAt: Math.max(Date.now(), (current?.updatedAt ?? 0) + 1),
     });
     saveEntry(next);
@@ -67,11 +72,12 @@ export function FamilyBook({ source, family, ...view }: Props) {
         <div className="wrap family-form">
           <p className="fineprint">Saving keeps the recipe text and family notes in this browser.
             Videos and photos stay out of the vault. Clearing site data removes saved recipes.</p>
-          <FamilyEditor original={original} initial={editing} onSave={save} onCancel={closeEditor} />
+          <FamilyEditor winter={source === "winter"} original={original} initial={editing} onSave={save} onCancel={closeEditor} />
         </div>
       )}
       <div ref={reader} hidden={!!editing} className="family-reader">
-        <RecipeView {...view} recipe={current ? familyRecipe(current) : original} family={current}
+        <RecipeView {...view} winter={source === "winter"} recipe={current ? familyRecipe(current) : original} family={current}
+          onReviewAnswer={openEditor}
           onNote={(id, value) => notes.current.set(id, value)}
           familyActions={<>
             <Link to="/vault" className="btn btn--quiet">Family vault</Link>
@@ -92,10 +98,15 @@ export function SavedRecipe({ id }: { id: string }) {
     return <MissingEntry message="This browser blocked access to saved recipes." />;
   }
   if (!entry) return <MissingEntry message="This recipe is unavailable in this browser." />;
+  return <SavedReader key={id} entry={entry} />;
+}
+
+function SavedReader({ entry }: { entry: FamilyEntry }) {
   const recorded = entry.source === "recording";
-  return <FamilyBook key={id} family={entry} source={entry.source} recipe={entry.original}
-    notesKey={`family:${id}`} subtitle="Family copy · saved in this browser"
-    videoUrl={recorded ? RECORDING_SRC : undefined}
+  const clipUrl = useRecordingUrl(recorded);
+  return <FamilyBook family={entry} source={entry.source} recipe={entry.original}
+    notesKey={`family:${entry.id}`} subtitle="Family copy · saved in this browser"
+    videoUrl={recorded ? clipUrl : undefined}
     recordingCredit={recorded ? <RecordingCredit /> : undefined} />;
 }
 

@@ -21,13 +21,24 @@ def validate(recipe, observations):
     require(isinstance(steps, list) and 1 <= len(steps) <= 100)
     duration = observations["duration"]
     require(math.isfinite(duration) and 0 < duration <= 300)
+    for label in recipe.get("measurements", []):
+        require(label in observations.get("measurements", []))
+        require(0 <= label["at"] < label["confirmedAt"] <= duration)
+        require(all(words(label[k]) for k in ("ingredient", "amount", "unit")))
     seen = set()
     for step in steps:
         require(words(step["id"]) and step["id"] not in seen)
         seen.add(step["id"])
         require(words(step["instruction"]) and words(step["cue"]))
+        for caption in step.get("captions", []):
+            require(caption in observations.get("captions", []))
+            require(0 <= caption["at"] < caption["confirmedAt"] <= duration)
+            require(caption["confirmedAt"] - caption["at"] <= 2 and words(caption["text"]))
         if "question" in step:
             require(words(step["question"]))
+        if "questionAt" in step or "questionKind" in step:
+            require(words(step.get("question")) and step.get("questionKind") in ("amount", "texture", "timing", "heat"))
+            require(any(e["source"] == "speech" and e["at"] == step.get("questionAt") for e in step["evidence"]))
         require(isinstance(step["evidence"], list) and step["evidence"])
         for ev in step["evidence"]:
             t = ev["at"]
@@ -53,8 +64,11 @@ def local_provider():
         raise RuntimeError("Local inference is not installed. Cloud calls are disabled.") from exc
     return local_pipeline
 
-def analyze(path, workdir, *, mode="full"):
-    require(mode in ("speech", "quick", "full"))
+ANALYSIS_MODES = ("speech", "quick", "detailed", "full")
+
+
+def analyze(path, workdir, *, mode="full", hindi=False):
+    require(mode in ANALYSIS_MODES)
     provider = local_provider() if mode == "full" else None
     from dataclasses import replace
     from agents.ollama_local import settings
@@ -69,14 +83,28 @@ def analyze(path, workdir, *, mode="full"):
         limit = 0
     budget = min(cfg.selection.budget(), max(1, limit))
     cfg = replace(cfg, selection=replace(cfg.selection, max_frames=budget))
-    if mode in ("quick", "speech"):
+    if mode != "full":
         cfg = replace(cfg, frame_long_side=448)
-    observations = extract(path, workdir, config=cfg)
+    cfg = replace(cfg, read_labels=mode in ("quick", "detailed"))
+    if hindi:
+        from media.transcribe import FasterWhisperTranscriber, hindi_config
+        observations = extract(path, workdir, config=cfg, transcriber=FasterWhisperTranscriber(hindi_config()))
+    else:
+        observations = extract(path, workdir, config=cfg)
     if limit == 0:
         observations["frames"] = []
     from agents import draft
-    if mode in ("quick", "speech"):
-        return validate(draft.build(observations, workdir, vision=mode=="quick"), observations)
+    if mode != "full":
+        result = draft.build(observations, workdir, vision=mode != "speech", detailed=mode == "detailed")
+        if observations.get("measurements"):
+            result["measurements"] = observations["measurements"]
+        if hindi:
+            from agents.hindi_notes import clarify
+            clarify(result, observations)
+        if observations.get("captions") or hindi:
+            from agents.completeness import enrich
+            enrich(result, observations, hindi=hindi)
+        return validate(result, observations)
     from agents.frame_budget import select_frames
     # Keep extraction broad, but pass only one speech-linked frame to local vision.
     selected = dict(observations, frames=select_frames(observations, limit=1))

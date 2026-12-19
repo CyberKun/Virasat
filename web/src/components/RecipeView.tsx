@@ -7,6 +7,13 @@ import { Checkpoint } from "./Checkpoint";
 import { EvidenceDrawer, SourceBadge } from "./Evidence";
 import { QuestionNote } from "./QuestionNote";
 import "./reader5.css";
+import { PanIllustration } from "../illustrations/PanIllustration";
+import { Link } from "../lib/router";
+
+function Watch({ at }: { at: number }) {
+  return <a className="winter-watch" href={`https://www.youtube.com/watch?v=Itmgm80jDJA&t=${Math.floor(at)}s`}
+    target="_blank" rel="noopener noreferrer">YouTube · {formatTime(at)} ↗</a>;
+}
 
 /** The sample's example check answers (contracts/checks.json) describe this step's cue. */
 export const SAMPLE_CHECK_STEP = "s2";
@@ -14,9 +21,11 @@ export const SAMPLE_CHECK_STEP = "s2";
 export const MOMENTS_SHOWN = 8;
 
 interface Props {
+  winter?: boolean;
   family?: FamilyEntry;
   familyActions?: ReactNode;
   onNote?: (stepId: string, value: string) => void;
+  onReviewAnswer?: () => void;
   recipe: Recipe;
   /** Video source: the bundled recording, or an upload's object URL owned by the caller. */
   videoUrl?: string;
@@ -61,14 +70,14 @@ function useWakeLock(active: boolean) {
 
 const DRAFT_TEXT: Record<NonNullable<Recipe["draft"]>, string> = {
   "vision-unavailable": "Visual analysis failed. Your spoken notes are still here.",
-  matched: "One action matched the video.",
+  matched: "One step has matching video evidence.",
   speech: "These notes come from speech alone.",
 };
 
 const INTERACTIVE = "button, a, input, textarea, select, video, label";
 
-export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, notesKey, subtitle,
-  family, familyActions, onNote }: Props) {
+export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, notesKey, subtitle, winter,
+  family, familyActions, onNote, onReviewAnswer }: Props) {
   const startIndex = Math.max(0, recipe.steps.findIndex((s) => s.id === initialStepId));
   const [index, setIndex] = useState(startIndex);
   const [cookAlong, setCookAlong] = useState(false);
@@ -88,10 +97,13 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
   }, [family]);
 
   const step = recipe.steps[index];
+  const speech = step.evidence.find(ev => ev.source === "speech" &&
+    (step.questionAt === undefined || ev.at === step.questionAt));
   const edit = family?.edits.steps.find(item => item.stepId === step.id);
   const corrected = !!(edit?.instruction || edit?.cue);
   const before = family?.original.steps.find((s) => s.id === step.id);
   const total = recipe.steps.length;
+  const matchedSteps = recipe.steps.filter(s => s.evidence.some(ev => ev.source === "visual")).length;
   const hasNext = index < total - 1;
 
   const go = useCallback(
@@ -178,7 +190,7 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
             <p className="tag tag--sample">Illustrative sample · hand-written, not from a real recording</p>
           ) : (
             <p className="tag tag--real">
-              {recordingCredit ? "Recorded example · processed in advance" : "From your video"}
+              {winter ? "Winter recipe · Hindi video analysed locally" : recordingCredit ? "Recorded example · processed in advance" : "From your video"}
             </p>
           )}
           <h1 ref={title} tabIndex={-1} className="recipe__title">{recipe.title}</h1>
@@ -200,17 +212,43 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
         <div className="wrap family-story">
           {family.edits.cook && <p><strong>From the kitchen of {family.edits.cook}</strong></p>}
           {family.edits.memory && <p className="serif">{family.edits.memory}</p>}
-          {!videoUrl && <p className="fineprint">Only the text was saved. Timestamps refer to your original video.</p>}
+          {!videoUrl && !winter && <p className="fineprint">Only the text was saved. Timestamps refer to your original video.</p>}
         </div>
       )}
 
-      {recipe.draft && (
+      {winter && !cookAlong && <div className="wrap"><p className="draft-note">
+        <strong>When do I add sugar?</strong> Check the milk at step 6. Use the time links to watch Kabita’s Kitchen on YouTube.
+      </p></div>}
+      {recipe.draft && !winter && (
         <div className="wrap">
           <p className="draft-note">
-            <strong>Cooking notes, not a complete recipe.</strong> {DRAFT_TEXT[recipe.draft]} Steps or amounts
+            <strong>Cooking notes, not a complete recipe.</strong>{" "}
+            {recipe.draft === "matched" && matchedSteps > 1
+              ? `${matchedSteps} steps have matching video evidence.`
+              : DRAFT_TEXT[recipe.draft]} Steps or amounts
             may be missing.
           </p>
         </div>
+      )}
+
+      {!!recipe.measurements?.length && !cookAlong && (
+        <section className="wrap label-readings" aria-label="On-screen measurements">
+          <details open={!winter}>
+            <summary>Measurements from video labels ({recipe.measurements.length})</summary>
+            <p className="fineprint">Read from on-screen text. Check each amount and unit against the video before cooking.</p>
+            <ul>
+              {recipe.measurements.map(({ ingredient, amount, unit, at }, i) => (
+                <li key={i}>
+                  <span>{ingredient}</span>
+                  <strong>{amount} {unit}</strong>
+                  {winter ? <Watch at={at} /> : videoUrl ? <button type="button" className="ev__time ev__time--btn"
+                    aria-label={`Replay ${ingredient} label at ${formatTime(at)}`}
+                    onClick={() => play(at)}>▶ {formatTime(at)}</button> : <time>{formatTime(at)}</time>}
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
       )}
 
       {cookAlong && (
@@ -250,7 +288,7 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
           onPointerUp={onPointerUp}
           onPointerCancel={() => (swipe.current = null)}
         >
-          <nav className="stepper" aria-label="Steps">
+          <nav className={total > 6 ? "stepper stepper--long" : "stepper"} aria-label="Steps">
             <ol>
               {recipe.steps.map((s, i) => (
                 <li key={s.id}>
@@ -276,11 +314,32 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
             <h2 id={`step-${step.id}`} ref={heading} tabIndex={-1} className="step__instruction" dir="auto">
               {step.instruction}
             </h2>
+            {winter && speech && <div className="winter-summary">
+              <p className="kicker">Hindi notes · summary</p>
+              <p lang="hi">{speech.text}</p>
+              <Watch at={speech.at} />
+              {step.evidence.filter(e => e.source === "visual").map(e =>
+                <p key={e.at}>AI spotted a pour · <Watch at={e.at} /></p>)}
+            </div>}
             {edit?.instruction && before && (
               <p className="reader5__was">
                 <span className="reader5__was-label">The cook’s draft: </span>
                 <span dir="auto">{before.instruction}</span>
               </p>
+            )}
+            {!!step.captions?.length && (
+              <section className="cooking-captions" aria-label="Cooking directions on screen">
+                <p className="kicker">From the video captions</p>
+                {step.captions.map(({ text, at }, i) => (
+                  <div key={i}><span>{text}</span>
+                    {winter ? <Watch at={at} /> : videoUrl ? <button type="button" className="ev__time ev__time--btn"
+                      aria-label={`Replay caption ${text} at ${formatTime(at)}`}
+                      onClick={() => play(at)}>▶ {formatTime(at)}</button> : <time>{formatTime(at)}</time>}
+                  </div>
+                ))}
+                {step.captions.some(c => c.kind === "timer") &&
+                  <p className="fineprint">Check the time against the recording and how the food looks.</p>}
+              </section>
             )}
             <div className={`step__cue reader5__cue ${edit?.cue ? "reader5__cue--family" : ""}`}>
               <p className="kicker">{cueLabel}</p>
@@ -294,7 +353,7 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
             )}
             <p className="reader5__source">
               <span className="visually-hidden">This step rests on: </span>
-              {hasSpoken && <span className="reader5__chip reader5__chip--said">What the cook said</span>}
+              {hasSpoken && <span className="reader5__chip reader5__chip--said">{winter ? "Reviewed notes" : "What the cook said"}</span>}
               {hasVisual && <span className="reader5__chip reader5__chip--seen">What the model saw</span>}
               {(corrected || edit?.answer) && <span className="reader5__chip reader5__chip--family">What family changed</span>}
             </p>
@@ -313,23 +372,36 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
               <QuestionNote
                 key={`${scope}:${step.id}`}
                 question={step.question}
+                  kind={step.questionKind}
+                  quote={winter ? "" : step.questionAt !== undefined ? speech?.text ?? "" :
+                    step.evidence.filter(ev => ev.source === "speech").map(ev => ev.text).join(" ")}
+                replay={videoUrl && speech ? { at: speech.at, play } : undefined}
+                onReview={onReviewAnswer}
                 onNote={onNote ? value => onNote(step.id, value) : undefined}
                 storageKey={`virasat:${scope}:${step.id}`}
               />
             )}
-            <EvidenceDrawer
+            {!winter && <EvidenceDrawer
               evidence={step.evidence}
               sample={recipe.sample}
               onSeek={videoUrl ? play : undefined}
               videoSrc={videoUrl}
               defaultOpen={!cookAlong && (!!videoUrl || step.id === initialStepId)}
               key={`ev-${scope}-${step.id}`}
-            />
+            />}
           </article>
         </div>
 
         <aside className="recipe__aside">
-          {corrected && family ? (
+          {winter ? (
+            <div className="checkpoint winter-side">
+              <PanIllustration state={index < 6 ? "wet" : "ready"} progress={index < 6 ? 12 : 78}
+                title="Illustrated carrot halwa in a kadhai" />
+              <p className="kicker">Illustrated pan check</p>
+              <p>How much milk is left in the pan? Compare two examples before adding sugar.</p>
+              <Link to="/demo" className="btn btn--secondary">Try the pan check</Link>
+            </div>
+          ) : corrected && family ? (
             <div className="checkpoint">
               <p className="kicker">Family version</p>
               <p>Pan checks are off for edited steps, because the cook’s evidence may not match the new wording.</p>

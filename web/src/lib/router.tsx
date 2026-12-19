@@ -4,6 +4,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
+import { siteHref, sitePath } from "./site";
 
 interface RouterValue {
   path: string;
@@ -13,22 +14,22 @@ interface RouterValue {
 const RouterContext = createContext<RouterValue>({ path: "/", navigate: () => {} });
 
 export function RouterProvider({ children }: { children: ReactNode }) {
-  const [path, setPath] = useState(() => window.location.pathname);
+  const [path, setPath] = useState(sitePath);
 
   useEffect(() => {
-    const onPop = () => setPath(window.location.pathname);
+    const onPop = () => setPath(sitePath());
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   const navigate = useCallback((to: string) => {
     const [pathname, hash] = to.split("#");
-    if (pathname && pathname !== window.location.pathname) {
-      window.history.pushState(null, "", to);
+    if (pathname && pathname !== sitePath()) {
+      window.history.pushState(null, "", siteHref(to));
       setPath(pathname);
       window.scrollTo({ top: 0 });
     } else if (hash) {
-      window.history.replaceState(null, "", to);
+      window.history.replaceState(null, "", siteHref(to));
     }
     if (hash) {
       requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }));
@@ -51,5 +52,5 @@ export function Link({ to, onClick, ...rest }: LinkProps) {
     e.preventDefault();
     navigate(to);
   };
-  return <a href={to} onClick={handle} {...rest} />;
+  return <a href={siteHref(to)} onClick={handle} {...rest} />;
 }

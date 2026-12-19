@@ -3,6 +3,8 @@
  * mirror WORK.md section A exactly; no other endpoints are used.
  */
 
+import { publicDemo } from "./site";
+
 export type EvidenceSource = "speech" | "visual";
 
 export interface Evidence {
@@ -18,9 +20,13 @@ export interface Step {
   cue: string;
   evidence: Evidence[];
   question?: string;
+  questionKind?: "amount" | "texture" | "timing" | "heat";
+  questionAt?: number;
+  captions?: { at: number; confirmedAt: number; text: string; kind: "timer" | "mix" | "addition" | "off" }[];
 }
 
 export interface Recipe {
+  measurements?: { at: number; confirmedAt: number; ingredient: string; amount: string; unit: string }[];
   draft?: "speech" | "matched" | "vision-unavailable";
   title: string;
   sample: boolean;
@@ -74,11 +80,45 @@ export function parseRecipe(data: unknown): Recipe {
     });
     const step: Step = { id: raw.id, instruction: raw.instruction, cue: raw.cue, evidence };
     if (isText(raw.question)) step.question = raw.question;
+    if (raw.questionKind !== undefined || raw.questionAt !== undefined) {
+      const { questionKind, questionAt } = raw;
+      if (!step.question || typeof questionAt !== "number" ||
+          !evidence.some(ev => ev.source === "speech" && ev.at === questionAt) ||
+          (questionKind !== "amount" && questionKind !== "texture" &&
+           questionKind !== "timing" && questionKind !== "heat")) throw bad();
+      step.questionKind = questionKind;
+      step.questionAt = questionAt;
+    }
+    if (raw.captions !== undefined) {
+      if (data.sample || !Array.isArray(raw.captions) || raw.captions.length > 48) throw bad();
+      step.captions = raw.captions.map(c => {
+        if (!isObject(c)) throw bad();
+        const { at, confirmedAt, kind, text } = c;
+        if (typeof at !== "number" || typeof confirmedAt !== "number" ||
+            !(0 <= at && at < confirmedAt && confirmedAt <= 300.01 && confirmedAt - at <= 2) ||
+            !isText(text) || text.length > 80 ||
+            (kind !== "timer" && kind !== "mix" && kind !== "addition" && kind !== "off")) throw bad();
+        return { at, confirmedAt, kind, text };
+      });
+    }
     return step;
   });
   const draft = data.draft;
   if (draft !== undefined && draft !== "speech" && draft !== "matched" && draft !== "vision-unavailable") throw bad();
-  return { title: data.title, sample: data.sample, steps, draft };
+  const recipe: Recipe = { title: data.title, sample: data.sample, steps, draft };
+  if (data.measurements !== undefined) {
+    if (!Array.isArray(data.measurements) || data.measurements.length > 48 || data.sample) throw bad();
+    recipe.measurements = data.measurements.map(label => {
+      if (!isObject(label)) throw bad();
+      const { at, confirmedAt, ingredient, amount, unit } = label;
+      if (typeof at !== "number" || typeof confirmedAt !== "number" ||
+          !(0 <= at && at < confirmedAt && confirmedAt <= 300.01) ||
+          !isText(ingredient) || !isText(amount) || !isText(unit) ||
+          ingredient.length > 60 || amount.length > 16 || unit.length > 16) throw bad();
+      return { at, confirmedAt, ingredient, amount, unit };
+    });
+  }
+  return recipe;
 }
 
 export function parseCheck(data: unknown): CheckResult {
@@ -100,6 +140,7 @@ function errorText(status: number, body: unknown): string {
 }
 
 async function request(path: string, init: RequestInit = {}): Promise<unknown> {
+  if (publicDemo) throw new ApiError("Run Virasat locally for live analysis.", 0);
   let response: Response;
   try {
     response = await fetch(path, { ...init, cache: "no-store" });
@@ -141,7 +182,8 @@ export async function checkPhoto(step: Step, jpeg: string, signal?: AbortSignal)
 }
 
 export interface AnalyzeHandlers {
-  mode?: "quick" | "speech" | "full";
+  hindi?: boolean;
+  mode?: "quick" | "speech" | "detailed" | "full";
   /** Real bytes sent so far, from the browser's upload events. */
   onUploadProgress?: (sent: number, total: number) => void;
   /** Called once the whole file has been sent and the server is working. */
@@ -154,12 +196,14 @@ export interface AnalyzeHandlers {
  * upload progress. The server answers only after processing finishes.
  */
 export function analyzeVideo(file: File, handlers: AnalyzeHandlers = {}): Promise<Recipe> {
+  if (publicDemo) return Promise.reject(new ApiError("Run Virasat locally to analyse a video.", 0));
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/analyze");
     xhr.setRequestHeader("Content-Type", file.type);
     xhr.setRequestHeader("X-Virasat", "1");
     xhr.setRequestHeader("X-Virasat-Mode", handlers.mode ?? "quick");
+    if (handlers.hindi) xhr.setRequestHeader("X-Virasat-Language", "hi");
     xhr.responseType = "text";
     xhr.timeout = 0;
 

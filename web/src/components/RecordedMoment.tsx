@@ -6,7 +6,7 @@
 import { useRef, useState } from "react";
 import { formatTime } from "../lib/media";
 import { Link } from "../lib/router";
-import { RECORDING_SRC, RECORDING_START_STEP, RecordingCredit, recording } from "../lib/recording";
+import { useRecordingUrl, RECORDING_START_STEP, RecordingCredit, recording } from "../lib/recording";
 import { SourceBadge } from "./Evidence";
 
 const step = recording.steps.find((s) => s.id === RECORDING_START_STEP) ?? recording.steps[0];
@@ -14,6 +14,7 @@ const said = step.evidence.find((e) => e.source === "speech") ?? step.evidence[0
 const seen = step.evidence.find((e) => e.source === "visual");
 
 export function RecordedMoment() {
+  const clipUrl = useRecordingUrl();
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
 
@@ -31,7 +32,7 @@ export function RecordedMoment() {
         <video
           ref={video}
           className="moment__video"
-          src={RECORDING_SRC}
+          src={clipUrl}
           preload="metadata"
           playsInline
           controls={started}
@@ -51,7 +52,7 @@ export function RecordedMoment() {
                 </span>
               </p>
             )}
-            <button type="button" className="moment__play" onClick={play}>
+            <button type="button" className="moment__play" disabled={!clipUrl} onClick={play}>
               <span className="moment__play-icon" aria-hidden="true" />
               <span>
                 Play the moment <small>from {formatTime(said.at)}</small>

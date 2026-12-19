@@ -1,4 +1,5 @@
 import { Link, useRouter } from "../lib/router";
+import { project, publicDemo } from "../lib/site";
 
 export function SiteHeader() {
   const { path } = useRouter();
@@ -21,11 +22,11 @@ export function SiteHeader() {
           <Link to="/recording" aria-current={current("/recording")}>
             Real clip
           </Link>
-          <Link to="/demo" aria-current={current("/demo")}>
+          <Link to={publicDemo ? "/winter" : "/demo"} aria-current={current(publicDemo ? "/winter" : "/demo")}>
             Halwa
           </Link>
-          <Link to="/upload" className="site-nav__upload" aria-current={current("/upload")}>
-            Upload
+          <Link to={publicDemo ? "/vault" : "/upload"} className="site-nav__upload" aria-current={current(publicDemo ? "/vault" : "/upload")}>
+            {publicDemo ? "Vault" : "Upload"}
           </Link>
         </nav>
       </div>
@@ -42,9 +43,10 @@ export function SiteFooter() {
         </p>
         <p className="muted">
           A photo check is a second opinion, not a guarantee that food is cooked or safe. Ask the cook when a step is
-          unclear. The halwa sample is illustrated; the pasta clip is a real recording.
+          unclear. The winter notes link to Kabita’s Kitchen. The pan check is illustrated.
         </p>
-        <p className="muted">Built for AWS Winter Hacks 2026. Runs on your own computer.</p>
+        <p className="muted">Built for AWS Winter Hacks 2026. {publicDemo ?
+          <a href={project}>Run Virasat locally to analyse your own videos.</a> : "Runs on your own computer."}</p>
         <Link to="/vault">Open my family vault</Link>
       </div>
     </footer>

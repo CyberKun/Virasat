@@ -6,7 +6,7 @@ import { Link, useRouter } from "../lib/router";
 import { useObjectUrl, useSession } from "../lib/session";
 import "./upload5.css";
 
-type Mode = "quick" | "speech" | "full";
+type Mode = "quick" | "speech" | "detailed" | "full";
 
 type Phase =
   | { kind: "empty" }
@@ -39,9 +39,7 @@ function hintFor(status?: number): string | null {
 }
 
 /**
- * The three server modes (X-Virasat-Mode), described as core.analyze runs
- * them: quick and full send at most one frame to the local vision model,
- * speech sends none.
+ * Local analysis modes sent in X-Virasat-Mode.
  */
 const DEFAULT_MODE = {
   value: "quick" as const,
@@ -62,12 +60,19 @@ const OTHER_MODES: { value: Exclude<Mode, "quick">; title: string; kind: "notes"
     kind: "recipe",
     desc: "Tries to build complete steps with “move on when” cues and a pan photo check, from the speech and at most one frame. It may miss steps. If it fails, Virasat falls back to spoken notes when it can.",
   },
+  {
+    value: "detailed",
+    title: "Detailed notes",
+    kind: "notes",
+    desc: "Check up to three different steps against the video. This can take several minutes. You’ll still get spoken notes if time runs out.",
+  },
 ];
 
 const MODE_NAMES: Record<Mode, string> = {
   quick: DEFAULT_MODE.title,
   speech: OTHER_MODES[0].title,
   full: OTHER_MODES[1].title,
+  detailed: OTHER_MODES[2].title,
 };
 
 /** Reads a clip's length from its own short-lived object URL. NaN when unknown. */
@@ -95,6 +100,7 @@ export function UploadPage() {
   const { setUpload } = useSession();
   const { navigate } = useRouter();
   const [mode, setMode] = useState<Mode>("quick");
+  const [hindi, setHindi] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [duration, setDuration] = useState<number>(Number.NaN);
   const [measuring, setMeasuring] = useState(false);
@@ -166,6 +172,7 @@ export function UploadPage() {
     try {
       const recipe = await analyzeVideo(chosen, {
         mode,
+        hindi,
         signal: controller.current.signal,
         onUploadProgress: (sent, total) => setPhase({ kind: "uploading", sent, total }),
         onUploaded: () => {
@@ -260,11 +267,17 @@ export function UploadPage() {
           </label>
         </div>
 
+        <label className="upload5__hindi">
+          <input type="checkbox" disabled={busy} checked={hindi} onChange={e => setHindi(e.target.checked)} />
+          <span>Hindi or Hinglish narration <span lang="hi">· हिन्दी</span>
+            <small>Listen in short sections. This can take several minutes. Leave unchecked for automatic detection.</small>
+          </span>
+        </label>
         <fieldset className="upload5__modes" disabled={busy}>
           <legend>What should Virasat make?</legend>
           <p className="upload5__difference">
             <strong>Notes</strong> keep the cook’s words with timestamps. A <strong>recipe</strong> adds steps, “move on
-            when” cues and a pan photo check.
+            when” cues and a pan photo check. Cooking notes and detailed notes can also read English measurements on screen.
           </p>
           <label className={`upload5__mode ${mode === "quick" ? "is-selected" : ""}`}>
             <input type="radio" name="mode" checked={mode === "quick"} onChange={() => setMode("quick")} />

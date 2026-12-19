@@ -1,5 +1,7 @@
 # Virasat · Andaaz Se
 
+[Try the winter demo](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=winter). Open step 6 to ask about milk reduction, then compare the sugar caption and the detected pour in step 8. Save an answer to the family vault to keep your own version in this browser.
+
 Winter in many Indian homes means gajar ka halwa. A family cook can say
 “thoda sa” while measuring by hand, or decide the carrots are ready by
 looking at the pan. A beginner reading a transcript misses those moments.
@@ -11,18 +13,26 @@ copy stays in that browser. The vault saves text and excludes video and photos.
 
 ## Where AWS fits
 
-We use the open-source Strands Agents SDK locally. It streams a selected
-image through its Ollama model adapter to Qwen3-VL 2B. Our code checks
+The recorded pasta example used the open-source Strands Agents SDK
+with Ollama and local Qwen3-VL 2B. For motion checks our provider can
+also use a dedicated adapter with a [temporary local runner](performance.md)
+for additions and pours. Our code checks
 whether the action matches the narration before attaching visual evidence.
 If vision fails, the app can still return speech notes. No AWS cloud endpoint
 is required for this path.
 
 ## Evidence and limits
 
+The [public demo](public-qa.md) runs from static files. It shows reviewed results.
+Analysing a new video requires the local Python service and installed models.
+
 The licensed pasta excerpt produced four notes and one matched action.
-The illustrated halwa walkthrough uses scripted answers. Hindi cue tests
-use synthetic text. Real Hindi speech accuracy, complete recipe generation
-and live pan assessment remain unverified or experimental.
+The illustrated pan check uses scripted answers. A separate [Hindi recording](https://www.youtube.com/watch?v=Itmgm80jDJA)
+by Kabita’s Kitchen produced 14 notes, seven measurements, eleven cooking captions,
+two matched pours and ten questions. The public snapshot uses Hindi summaries,
+reviewed English notes and links back to the creator. It excludes the original
+footage and transcript. Word accuracy has not been measured. Live pan assessment
+and complete recipe generation remain experimental.
 
 ## Tools and credits
 

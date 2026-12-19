@@ -133,7 +133,7 @@ def _gap(at: float, seg: dict) -> float | None:
     return None
 
 
-def _ranked(observations: dict, limit: int) -> list[tuple]:
+def _ranked(observations: dict, limit: int, *, inside_only=False) -> list[tuple]:
     """Candidates as (score, -gap, -duration, -at, segment index, frame) sorted best first."""
     segments, frames = _check(observations, limit)
     if not segments or not frames:
@@ -152,7 +152,7 @@ def _ranked(observations: dict, limit: int) -> list[tuple]:
             if value is None:
                 continue
             gap = _gap(at, seg)
-            if gap is None:
+            if gap is None or (inside_only and gap != 0):
                 continue
             key = (value - GAP_PENALTY * gap, -gap, -(seg["end"] - seg["start"]), -at, index)
             if best is None or key > best:
@@ -161,6 +161,12 @@ def _ranked(observations: dict, limit: int) -> list[tuple]:
             candidates.append((*best, frame))
     candidates.sort(key=lambda c: c[:5], reverse=True)
     return candidates
+
+
+def ranked_moments(observations):
+    """Yield speech/frame pairs in priority order, without lead or lag for citations."""
+    for *_, index, frame in _ranked(observations, MAX_LIMIT, inside_only=True):
+        yield observations["segments"][index], frame
 
 
 def select_frames(observations: dict, limit: int = 1) -> list[dict]:
