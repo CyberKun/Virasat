@@ -2,15 +2,18 @@ export const publicDemo = import.meta.env.MODE === "pages";
 export const project = "https://github.com/CyberKun/Virasat";
 
 export function sitePath() {
-  if (!publicDemo) return location.pathname;
   const view = new URLSearchParams(location.search).get("view");
+  if (!publicDemo) {
+    if (location.pathname === "/" && view && /^(winter|demo|recording)$/.test(view)) return "/" + view;
+    return location.pathname;
+  }
   // Static hosts may serve index.html for a bookmarked local URL.
   if (!view) {
     const base = import.meta.env.BASE_URL;
     const path = location.pathname;
     if (path.startsWith(base)) {
       const local = path.slice(base.length).replace(/\/+$/, "");
-      if (local === "upload" || local === "recipe") return "/" + local;
+      if (local && local !== "index.html") return "/" + local;
     }
   }
   return view ? "/" + view : "/";

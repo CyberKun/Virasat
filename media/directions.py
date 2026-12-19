@@ -248,7 +248,9 @@ _DEV = [
     ("add", ["डाल", "छिडक"], "c"),
     ("mix", ["मिला", "चला", "हिला"], "a"),
     ("mix", ["फेंट"], "c"),
-    ("mix", ["मिक्स"], "light"),
+    ("mix", ["मिक्स", "मैश", "ब्लेंड"], "light"),
+    ("add", ["ऐड", "एड"], "light"),
+    ("other", ["ग्राइंड", "स्टफ"], "light"),
     ("pour", ["उडेल"], "c"),
     ("knead", ["गूंथ", "गुंथ", "गूंध", "गुंध"], "c"),
     ("roll", ["बेल"], "c"),
@@ -256,7 +258,7 @@ _DEV = [
     ("chop", ["कद्दूकस"], "light"),
     ("heat", ["पका", "जला"], "a"),
     ("heat", ["पक", "भून", "भुन", "तल", "सेंक", "सेक", "उबाल", "जल"], "c"),
-    ("heat", ["गरम", "गर्म", "नरम", "धीमा", "धीमी", "तेज", "फ्राई"], "light"),
+    ("heat", ["गरम", "गर्म", "नरम", "धीमा", "धीमी", "तेज", "फ्राई", "रोस्ट", "सॉते"], "light"),
     ("reduce", ["सुखा"], "a"),
     ("reduce", ["सूख"], "state"),
     ("reduce", ["गाढा"], "light"),
@@ -575,6 +577,10 @@ def _clauses(toks):
 def analyse(text: str) -> Analysis:
     if not isinstance(text, str):
         raise TypeError("text must be a string")
+    # Hindi ASR can hear डाल देंगे as दाल देंगे. Require an explicit
+    # object before the verb and keep the original transcript as evidence.
+    text = re.sub(r"(^|\s)(चीनी|नमक|पानी|दूध|तेल|घी)\s+दाल(?=\s+देंगे(?:\s|$|[।,.]))",
+                  r"\1\2 डाल", text)
     toks = tokens(text)
     action = main_verb = None
     negated = any_verb = False

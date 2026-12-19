@@ -1,233 +1,248 @@
-import { useState } from "react";
-import { SourceBadge } from "../components/Evidence";
-import { RecordedMoment } from "../components/RecordedMoment";
-import { SugarDemo } from "../components/SugarDemo";
-import { PanIllustration } from "../illustrations/PanIllustration";
-import { PhoneSpot, RecordSpot, SpoonSpot } from "../illustrations/Spot";
-import { SteamWisps, WinterWindow } from "../illustrations/WinterWindow";
+import { LandingStillLife } from "../illustrations/LandingStillLife";
+import { Diya, KatoriSpoon, ShawlCorner } from "../illustrations/WinterAccents";
 import { Link } from "../lib/router";
 import { publicDemo } from "../lib/site";
-import "./winter-landing.css";
+import "./landing.css";
 
-/** What each illustrated stage shows, and what a cook should take from it. */
-const STAGES = {
-  wet: {
-    label: "More milk",
-    caption: "Milk still pools around the carrots.",
-    look: "Milk runs back into the gap. Keep stirring.",
+/** Small line icons for the three stages. Decorative. */
+function StageIcon({ kind }: { kind: "upload" | "review" | "save" }) {
+  return (
+    <svg className="lp-stage__icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {kind === "upload" && (
+          <>
+            <rect x="8" y="3" width="16" height="26" rx="3" />
+            <path d="M13.5 12.5v7l6-3.5z" />
+          </>
+        )}
+        {kind === "review" && (
+          <>
+            <path d="M7 8h18M7 14h18M7 20h11M7 26h8" />
+            <circle cx="24" cy="23" r="4" />
+            <path d="M27 26l2.5 2.5" />
+          </>
+        )}
+        {kind === "save" && (
+          <>
+            <path d="M6 5h14a6 6 0 0 1 6 6v16H12a6 6 0 0 1-6-6z" />
+            <path d="M12 5v22M16 12h6M16 17h6" />
+          </>
+        )}
+      </g>
+    </svg>
+  );
+}
+
+/** A kantha-style running stitch used as a section rule. Decorative. */
+const Stitch = ({ className = "" }: { className?: string }) => (
+  <div className={`lp-stitch ${className}`} aria-hidden="true" />
+);
+
+const STAGES = [
+  {
+    kind: "upload" as const,
+    title: "Record it while it cooks",
+    text: "Prop up a phone on a winter evening and let them cook and talk the way they always do. Then upload the video.",
   },
-  ready: {
-    label: "Reduced",
-    caption: "The spatula leaves a trail.",
-    look: "The trail stays open. This is the moment for sugar.",
+  {
+    kind: "review" as const,
+    title: "Review ingredients and steps",
+    text: "Each step links back to the moment in the video it came from, so you can check it yourself.",
   },
-} as const;
+  {
+    kind: "save" as const,
+    title: "Add your family’s touch and save",
+    text: "Correct the wording, fill in the amounts that were never said, and keep it in your cookbook.",
+  },
+];
 
-/** A woven cloth edge, drawn in CSS. Decorative. */
-const Cloth = () => <div className="wl-cloth" aria-hidden="true" />;
-
-/** The winter kitchen scene around the working pan comparison. */
-function PanScene() {
-  const [late, setLate] = useState(false);
-  const stage = late ? STAGES.ready : STAGES.wet;
-  return (
-    <figure className="wl-scene" aria-labelledby="wl-scene-caption">
-      <div className="wl-scene__room" data-state={late ? "ready" : "wet"}>
-        <WinterWindow className="wl-scene__window" />
-        <div className="wl-scene__counter" aria-hidden="true">
-          <Cloth />
-        </div>
-        <div className="wl-scene__pan">
-          <SteamWisps className="wl-scene__steam" />
-          <PanIllustration
-            state={late ? "ready" : "wet"}
-            progress={late ? 90 : 32}
-            title={late ? "Illustration of a trail in thickened halwa" : "Illustration of carrots cooking in milk"}
-          />
-        </div>
-        <span className="wl-scene__tag">Illustration</span>
-      </div>
-
-      <div className="wl-compare">
-        <div role="group" aria-label="Illustrated pan comparison" className="wl-compare__toggle">
-          <button type="button" aria-pressed={!late} onClick={() => setLate(false)}>
-            {STAGES.wet.label}
-          </button>
-          <button type="button" aria-pressed={late} onClick={() => setLate(true)}>
-            {STAGES.ready.label}
-          </button>
-        </div>
-        <figcaption id="wl-scene-caption" aria-live="polite" className="wl-compare__caption">
-          <strong>{stage.caption}</strong>
-          <span>{stage.look}</span>
-        </figcaption>
-      </div>
-    </figure>
-  );
-}
-
-/** Public demo hero: the winter kitchen with the halwa pan. */
-function WinterHero() {
-  return (
-    <section className="wl-hero wl-hero--public" aria-labelledby="hero-title">
-      <div className="wrap wl-hero__grid">
-        <div className="wl-hero__copy">
-          <p className="eyebrow wl-eyebrow">
-            Winter kitchen · <span lang="hi">गाजर का हलवा</span>
-          </p>
-          <h1 className="display wl-hero__title" id="hero-title">
-            Dadi, when do I add the sugar?
-          </h1>
-          <p className="wl-hero__lede">A timer tells you when to look. Your grandmother knows what to look for.</p>
-          <p className="wl-hero__body">
-            Follow 14 steps from Kabita’s Kitchen for gajar ka halwa, a winter carrot pudding.
-            Check the milk before adding sugar, then save how your family does it.
-          </p>
-        </div>
-
-        <div className="wl-hero__actions">
-          <div className="cta-row">
-            <Link to="/winter" className="btn btn--primary btn--lg">
-              Explore gajar ka halwa
-            </Link>
-            <Link to="/recording" className="btn btn--secondary">
-              Play the pasta clip
-            </Link>
-          </div>
-          <p className="fineprint">We analysed the Hindi video in advance. Your notes stay in this browser.</p>
-        </div>
-        <PanScene />
-      </div>
-      <Cloth />
-    </section>
-  );
-}
-
-/** Local hero: the same winter light, with the real recording and upload. */
-function LocalHero() {
-  return (
-    <section className="wl-hero wl-hero--local" aria-labelledby="hero-title">
-      <div className="wrap wl-hero__grid wl-hero__grid--local">
-        <div className="wl-hero__copy">
-          <p className="eyebrow wl-eyebrow">
-            Virasat · <span lang="hi">विरासत</span> · family recipes, kept
-          </p>
-          <h1 id="hero-title" className="display wl-hero__title">
-            Every family has a recipe that was never written down.
-          </h1>
-        </div>
-
-        <div className="wl-hero__actions">
-          <p className="wl-hero__lede wl-hero__lede--small">
-            Film it once. Virasat turns the video into steps you can replay, and keeps the cook’s words apart from
-            what the camera saw.
-          </p>
-          <ul className="legend" aria-label="How evidence is marked">
-            <li>
-              <SourceBadge source="speech" />
-              <span>The cook’s own words, from the transcript</span>
-            </li>
-            <li>
-              <SourceBadge source="visual" />
-              <span>What a model noticed in a frame. Worth checking.</span>
-            </li>
-          </ul>
-          <Link to="/upload" className="btn btn--primary btn--lg">
-            Upload your video
-          </Link>
-        </div>
-        <RecordedMoment />
-      </div>
-      <Cloth />
-    </section>
-  );
-}
+const CAPABILITIES = [
+  {
+    title: "Hindi and Hinglish",
+    text: "Review the Hindi or Hinglish transcript alongside the recording and correct any words it missed.",
+  },
+  {
+    title: "On-screen measurements",
+    text: "When Virasat confirms a repeated English label, it lists the measurement and the time it appears.",
+  },
+  {
+    title: "Timestamped steps",
+    text: "Every step carries the time it was said, one tap from the original moment.",
+  },
+  {
+    title: "Visual evidence, where available",
+    text: "When a frame shows the action, it is noted beside the step and labelled as a model’s observation.",
+  },
+  {
+    title: "Dadi’s Andaaza questions",
+    text: "Vague amounts become questions for you to answer, instead of guesses.",
+  },
+  {
+    title: "An editable cookbook",
+    text: "Fix any step, add family notes and keep your recipes saved in your browser.",
+  },
+];
 
 export function Landing() {
   return (
-    <div className="wl">
-      {publicDemo ? <WinterHero /> : <LocalHero />}
-
-      <section className="wl-chapter wl-chapter--capture" aria-labelledby="capture-title">
-        <div className="wrap wl-chapter__inner">
-          <RecordSpot className="wl-chapter__art" />
-          <div>
-            <p className="wl-chapter__num">
-              <span aria-hidden="true">1</span> Capture
+    <div className="lp">
+      <section className="lp-hero" aria-labelledby="lp-hero-title">
+        <div className="lp-wrap lp-hero__grid">
+          <div className="lp-hero__copy">
+            <p className="lp-eyebrow">
+              A winter kitchen · <span lang="hi">सर्दियों की रसोई</span>
             </p>
-            <h2 id="capture-title" className="h2">
-              Film Dadi cooking, once, in her own words
-            </h2>
-            <p className="wl-chapter__text">
-              {publicDemo
-                ? "Each note links back to the moment it was said, so nothing is passed on second-hand."
-                : "Hindi, English and Hinglish are fine. Each note links back to the moment it was said."}
+            <h1 id="lp-hero-title" className="lp-hero__title">
+              Turn cooking videos into recipes worth keeping.
+            </h1>
+            <p className="lp-hero__lede">
+              Capture ingredients, understand every step and preserve the little details that make a recipe yours.
             </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="band band--paper wl-chapter wl-chapter--cue" aria-labelledby="halwa-title">
-        <div className="wrap halwa">
-          <div className="halwa__intro">
-            <p className="wl-chapter__num">
-              <span aria-hidden="true">2</span> Read the cue
-            </p>
-            <p className="eyebrow">Illustrated sample · gajar ka halwa</p>
-            <h2 id="halwa-title" className="h2">
-              What does <em>ready</em> look like?
-            </h2>
-            <p className="lede">
-              Family recipes hide the real instruction in moments like <span lang="hi-Latn">“jab aisa ho jaaye”</span>.
-              Is this halwa ready for sugar?
-            </p>
-            <p className="wl-chapter__text">
-              {publicDemo
-                ? "Try four illustrated examples to see when to wait, move on or fix a mistake."
-                : "Try the illustrated examples first. Local photo checks are experimental and cannot establish food safety."}
-            </p>
-            <Link to="/demo" className="btn btn--primary btn--lg">
-              {publicDemo ? "Try the illustrated pan check" : "Try the halwa sample"}
-            </Link>
-            {!publicDemo && (
-              <p>
-                <Link to="/winter">Explore the Hindi winter recording notes</Link>
+            <div className="lp-actions">
+              <Link to="/upload" className="lp-btn lp-btn--primary">
+                Create recipe
+              </Link>
+              <Link to="/vault" className="lp-btn lp-btn--secondary">
+                My cookbook
+              </Link>
+            </div>
+            {publicDemo && (
+              <p className="lp-note">
+                This online version can’t process videos. The upload page explains how to run Virasat on your own
+                computer.
               </p>
             )}
           </div>
-          <SugarDemo />
+          <div className="lp-hero__art">
+            <LandingStillLife className="lp-hero__svg" />
+          </div>
+        </div>
+        <Stitch className="lp-stitch--hero" />
+      </section>
+
+      <section className="lp-story" aria-labelledby="lp-story-title">
+        <div className="lp-wrap lp-story__inner">
+          <p className="lp-eyebrow lp-eyebrow--accent">
+            Winter evenings · <span lang="hi">सर्दियों की शाम</span>
+          </p>
+          <h2 id="lp-story-title" className="lp-story__title">
+            Some recipes are only ever written in someone’s hands.
+          </h2>
+          <div className="lp-story__body">
+            <p>
+              On cold evenings the kitchen is the warmest room in the house. Someone stirs, tastes, adds a pinch
+              without measuring, and tells a story while it cooks.
+            </p>
+            <p>
+              Those recipes are rarely written down. Virasat helps you keep them: their words, the moment each step
+              happens, and the amounts your family only ever knew by feel.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="wl-chapter" aria-labelledby="ask-title">
-        <div className="wrap wl-pair">
-          <article className="wl-pair__item">
-            <SpoonSpot className="wl-chapter__art wl-chapter__art--small" />
-            <p className="wl-chapter__num">
-              <span aria-hidden="true">3</span> Ask Dadi
-            </p>
-            <h2 id="ask-title" className="h2 wl-pair__title">
-              Ask what wasn’t said
+      <section className="lp-section lp-section--frost" aria-labelledby="lp-how-title">
+        <div className="lp-wrap">
+          <p className="lp-eyebrow lp-eyebrow--winter">How it works</p>
+          <h2 id="lp-how-title" className="lp-h2">
+            From the stove to your cookbook
+          </h2>
+          <ol className="lp-stages">
+            {STAGES.map((s, i) => (
+              <li key={s.kind} className="lp-stage">
+                <span className="lp-stage__num" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <StageIcon kind={s.kind} />
+                <h3 className="lp-stage__title">{s.title}</h3>
+                <p className="lp-stage__text">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="lp-section" aria-labelledby="lp-cap-title">
+        <div className="lp-wrap lp-cap">
+          <div className="lp-cap__intro">
+            <p className="lp-eyebrow">What Virasat does</p>
+            <h2 id="lp-cap-title" className="lp-h2">
+              Built for the way home cooks actually talk
             </h2>
-            <p className="wl-chapter__text">
-              <span lang="hi-Latn">“Bas itni si cheeni”</span> isn’t a measurement. Virasat asks instead of guessing,
-              so you can ask Dadi while she is still beside you.
+            <p className="lp-muted">
+              Notes are a starting point to review, not a finished recipe. Anything unclear is marked so you can check
+              it.
             </p>
-          </article>
-          <article className="wl-pair__item">
-            <PhoneSpot className="wl-chapter__art wl-chapter__art--small" />
-            <p className="wl-chapter__num">
-              <span aria-hidden="true">4</span> Keep it
+          </div>
+          <dl className="lp-cap__list">
+            {CAPABILITIES.map((c) => (
+              <div key={c.title} className="lp-cap__item">
+                <dt>{c.title}</dt>
+                <dd>{c.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="lp-andaaza" aria-labelledby="lp-andaaza-title">
+        <div className="lp-wrap lp-andaaza__grid">
+          <div className="lp-andaaza__card" aria-hidden="true">
+            <ShawlCorner className="lp-andaaza__shawl" />
+            <div className="lp-andaaza__phrases">
+              <span className="lp-phrase lp-phrase--1" lang="hi-Latn">
+                thoda sa
+              </span>
+              <span className="lp-phrase lp-phrase--2" lang="hi">
+                स्वाद अनुसार
+              </span>
+              <span className="lp-phrase lp-phrase--3" lang="hi-Latn">
+                ek mutthi
+              </span>
+              <span className="lp-phrase lp-phrase--4" lang="hi-Latn">
+                andaaze se
+              </span>
+            </div>
+            <KatoriSpoon className="lp-andaaza__katori" />
+          </div>
+          <div className="lp-andaaza__copy">
+            <p className="lp-eyebrow lp-eyebrow--accent">
+              Dadi’s Andaaza · <span lang="hi">दादी का अंदाज़ा</span>
             </p>
-            <h2 className="h2 wl-pair__title">Save her answers for the next winter</h2>
-            <p className="wl-chapter__text">
-              Keep corrections and answers in the family vault in this browser, then cook along one step at a time in
-              large type.
+            <h2 id="lp-andaaza-title" className="lp-h2">
+              “Thoda sa” is not a measurement. It’s a question.
+            </h2>
+            <p>
+              Family recipes are full of <span lang="hi-Latn">thoda sa</span>,{" "}
+              <span lang="hi-Latn">swaad anusaar</span> and a handful of this. When Virasat hears an amount like that,
+              it doesn’t guess. It marks the step, lets you replay the moment, and asks how much your family really
+              uses.
             </p>
-            <Link to="/vault" className="btn btn--secondary">
-              Open the family vault
+            <p>
+              Answer it now, or choose <strong>Ask Dadi later</strong> and ask her over a cup of chai.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="lp-closing" aria-labelledby="lp-closing-title">
+        <div className="lp-closing__weave" aria-hidden="true" />
+        <div className="lp-wrap lp-closing__inner">
+          <Diya className="lp-closing__diya" />
+          <h2 id="lp-closing-title" className="lp-closing__title">
+            The recipes you grew up with deserve more than memory.
+          </h2>
+          <p className="lp-closing__text">
+            This winter, record one dish from the person who taught you. Keep it for whoever cooks it next.
+          </p>
+          <div className="lp-actions lp-actions--center">
+            <Link to="/upload" className="lp-btn lp-btn--light">
+              Create recipe
             </Link>
-          </article>
+            <Link to="/vault" className="lp-btn lp-btn--outline-light">
+              My cookbook
+            </Link>
+          </div>
         </div>
       </section>
     </div>

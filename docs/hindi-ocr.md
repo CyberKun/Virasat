@@ -4,7 +4,17 @@ In the local upload screen, select **Hindi or Hinglish narration** for Hindi-led
 
 ## Local setup
 
-Use the [local pipeline setup](../README.md#running-the-real-pipeline-locally) with multilingual faster-whisper Small. The Hindi checkbox uses `VIRASAT_HINDI_MODEL`, then `media/models/hindi-small` if present, then the regular Whisper model. To download Small on a fresh checkout, run `python -m media.setup_model --yes --size small` once and point `VIRASAT_HINDI_MODEL` at the resulting `media/models/faster-whisper-small` directory. Inference only loads local weights.
+Use the [local pipeline setup](../README.md#running-the-real-pipeline-locally). Install the Hindi speech model once from the project root with the project environment active.
+
+```powershell
+python -m media.setup_hindi --yes
+```
+
+This fetches about 261 MB of public model data into the ignored `media/models/indic-hi` directory. It checks the SHA-256 of the model and vocabulary. The app loads both locally, with CPU inference through ONNX Runtime. Uploads never trigger downloads. The setup uses the [pronoobie ONNX export](https://huggingface.co/pronoobie/indic_conformer_hi_float16_onnx_256_vocab) of [AI4Bharat IndicConformer](https://huggingface.co/ai4bharat/indicconformer_stt_hi_hybrid_rnnt_large). The pinned export lists an MIT license. The downloader fetches only model data and the ordered token table.
+
+Hindi mode selects IndicConformer when installed. An explicit `VIRASAT_HINDI_MODEL` keeps your existing Whisper choice. Set `VIRASAT_HINDI_ENGINE=ctc` to require the verified ONNX files, or `VIRASAT_HINDI_ENGINE=whisper` to compare with the earlier recognizer. Without the new files the default still uses `media/models/hindi-small` or the regular Whisper model. To install multilingual Whisper Small, use `python -m media.setup_model --yes --size small` and set `VIRASAT_HINDI_MODEL` to the downloaded directory.
+
+The recognizer keeps the original short speech windows and their time boundaries. For uncertain IndicConformer windows of at least four words it can retry once at 85% playback speed. It compares the model’s average nonblank log scores and checks for large length changes and broken Devanagari marks. These scores are heuristics. The recognizer can write English words phonetically in Devanagari and confuse similar sounds. Check ingredients, numbers, units and negatives against the recording.
 
 Install Tesseract with English data. Check that `tesseract --list-langs` includes `eng`. On Windows the backend also checks the default Tesseract-OCR directory under Program Files. If OCR is unavailable, spoken notes still work.
 
@@ -56,6 +66,10 @@ The local speech, quick and detailed modes also ask about missing information in
 | Reduce the sauce. | What to look for before continuing |
 | Add two cups of rice and one spoon. | Which ingredient the second measure belongs to |
 
-These examples are transcript tests. The winter recipe remains the only Hindi video benchmark. The rules use a limited vocabulary, can miss compound ingredients and may decline a valid paraphrase. Carrot-specific recovery remains a separate heuristic. In generated recipes the amount guard compares recognized quantities and units with their cited speech, including simple ingredient names when available. It cannot establish that a transcription was correct.
+These examples are transcript tests. See the [four-video benchmark](hindi-benchmark.md) for measurements on real recordings. The rules use a limited vocabulary, can miss compound ingredients and may decline a valid paraphrase. Carrot-specific recovery remains a separate heuristic. In generated recipes the amount guard compares recognized quantities and units with their cited speech, including simple ingredient names when available. It cannot establish that a transcription was correct.
 
-Run `python -m unittest test_completeness` from the project root and `npm test -- src/test/andaaza.test.tsx` from `web` for focused checks.
+When the first OCR pass yields no measurements, the local pipeline tries taller subtitle crops and checks the bottom line for counts such as “8–10 kaju”. It requires matching readings from two distinct frame times. Several crops of a single frame can never confirm a measurement. Ranges stay intact and counts remain separate from weight and volume.
+
+When the frame budget permits, up to two slots can cover spoken actions missed by scene selection. The selector looks for motion across adjacent samples above the subtitle band. For a spoon measure of a named liquid, a frame up to 0.75 seconds before the caption may show a short pour. This requires the same liquid in the speech and both caption readings inside that speech window. A visual match still requires an independent model result on the cropped frame. It supports only the action and cannot establish the amount.
+
+Run `python -m unittest test_indic test_hindi_ocr test_completeness` from the project root and `npm test -- src/test/andaaza.test.tsx` from `web` for focused checks.

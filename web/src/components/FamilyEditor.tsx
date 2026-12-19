@@ -118,6 +118,30 @@ export function FamilyEditor({ original, initial, initialStep = 0, onSave, onCan
     () => new Set(collectEdits(original, title, cook, memory, drafts).steps.map((s) => s.stepId)),
     [original, title, cook, memory, drafts],
   );
+  // Unsaved work: anything that differs from what the editor opened with.
+  const [baseline] = useState(() => JSON.stringify(collectEdits(original, initial.title || original.title,
+    initial.cook, initial.memory, startingDrafts(original, initial))));
+  const dirty = !saved && JSON.stringify(collectEdits(original, title, cook, memory, drafts)) !== baseline;
+  const [discarding, setDiscarding] = useState(false);
+  const keepEditing = useRef<HTMLButtonElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (discarding) keepEditing.current?.focus();
+  }, [discarding]);
+  // Warn before closing or reloading the tab with unsaved corrections.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const requestCancel = () => {
+    if (dirty) setDiscarding(true);
+    else onCancel();
+  };
 
   useEffect(() => heading.current?.focus(), []);
   useEffect(() => {
@@ -308,12 +332,30 @@ export function FamilyEditor({ original, initial, initialStep = 0, onSave, onCan
         <button type="submit" className="btn btn--primary btn--lg" disabled={saved}>
           {saved ? "Saved" : "Save corrections"}
         </button>
-        <button type="button" className="btn btn--secondary" onClick={onCancel}>
+        <button type="button" className="btn btn--secondary" ref={cancelButton} onClick={requestCancel}
+          aria-expanded={dirty ? discarding : undefined}>
           Cancel
         </button>
         <p className="feditor__store">
-          Saves a family copy in this browser only. The original words, frames and timestamps are not changed.
+          {dirty ? "You have unsaved corrections. " : ""}Saves a family copy in this browser only. The original
+          words, frames and timestamps are not changed.
         </p>
+        {discarding && (
+          <div className="feditor__discard" role="group" aria-label="Discard unsaved corrections?">
+            <p>Discard your unsaved corrections? Anything you changed since opening the editor will be lost.</p>
+            <div className="feditor__discard-actions">
+              <button type="button" className="btn btn--secondary" ref={keepEditing} onClick={() => {
+                setDiscarding(false);
+                requestAnimationFrame(() => cancelButton.current?.focus());
+              }}>
+                Keep editing
+              </button>
+              <button type="button" className="btn btn--danger" onClick={onCancel}>
+                Discard changes
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </form>
   );
@@ -323,12 +365,12 @@ export function FamilyEditor({ original, initial, initialStep = 0, onSave, onCan
 function RecipeCardMark() {
   return (
     <svg className="feditor__art" viewBox="0 0 64 44" aria-hidden="true" focusable="false">
-      <rect x="4" y="5" width="50" height="34" rx="2" fill="#fffaf0" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="4" y="5" width="50" height="34" rx="2" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
       <path d="M4 12h50" stroke="currentColor" strokeWidth="1" opacity=".5" />
       <path d="M13 20h28M13 26h30M13 32h18" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity=".45" />
-      <path d="M44 30l12-12 3 3-12 12-4 1z" fill="#e5a747" stroke="currentColor" strokeWidth="1.2"
+      <path d="M44 30l12-12 3 3-12 12-4 1z" fill="#e6ede5" stroke="currentColor" strokeWidth="1.2"
         strokeLinejoin="round" />
-      <path d="M9 6v32" stroke="#c65d32" strokeWidth="1" strokeDasharray="2 2.5" />
+      <path d="M9 6v32" stroke="#b95132" strokeWidth="1" strokeDasharray="2 2.5" />
     </svg>
   );
 }

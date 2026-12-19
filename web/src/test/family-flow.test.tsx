@@ -1,17 +1,20 @@
 import { afterEach, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "../App";
+import { FamilyBook } from "../components/FamilyBook";
+import { RouterProvider } from "../lib/router";
 import { listEntries, saveEntry } from "../lib/vault";
 import { initialEdits } from "../lib/family";
-import { recording } from "../lib/recording";
+import { RecordingCredit, recording } from "../lib/recording";
 
 afterEach(() => localStorage.clear());
 
 it("saves the recording's tab notes, reopens a named copy and keeps attribution", async () => {
   const user = userEvent.setup();
-  window.history.replaceState(null, "", "/recording");
-  const page = render(<App />);
+  window.history.replaceState(null, "", "/recipe");
+  const page = render(<RouterProvider><FamilyBook source="recording" recipe={recording} initialStepId="s4"
+    notesKey="flow" videoUrl="blob:clip" recordingCredit={<RecordingCredit />} /></RouterProvider>);
   await user.click(screen.getByRole("button", {name: /^Step 2:/}));
   await user.type(screen.getByLabelText(recording.steps[1].question!), "Equal amounts");
   await user.click(screen.getByRole("button", {name: "Save a family copy"}));
@@ -22,15 +25,20 @@ it("saves the recording's tab notes, reopens a named copy and keeps attribution"
   const entries = listEntries();
   expect(entries).toHaveLength(1);
   expect(window.location.pathname).toBe("/vault/" + entries[0].id);
-  expect(screen.getByRole("heading", {name: "दादी की रसोई"})).toHaveFocus();
   page.unmount();
+  // The saved copy opens with a confirmation that it is in My cookbook.
+  const reopened = render(<App />);
+  expect(screen.getByRole("heading", {name: "दादी की रसोई"})).toHaveFocus();
+  expect(screen.getByText("Saved to My cookbook in this browser.")).toBeInTheDocument();
+  reopened.unmount();
   sessionStorage.clear();
   render(<App />);
+  expect(screen.queryByText("Saved to My cookbook in this browser.")).toBeNull();
   expect(screen.getByRole("heading", {name: "दादी की रसोई"})).toBeVisible();
   expect(screen.getByRole("link", {name: "CC BY 3.0"})).toBeVisible();
   await user.click(screen.getByRole("button", {name: /^Step 2:/}));
   expect(screen.getByText("Equal amounts")).toBeVisible();
-  await user.click(screen.getByRole("link", {name: "Family vault"}));
+  await user.click(within(screen.getByRole("main")).getByRole("link", {name: "My cookbook"}));
   expect(screen.getByRole("link", {name: "दादी की रसोई"})).toBeVisible();
 });
 

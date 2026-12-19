@@ -1,6 +1,15 @@
-# Winter demo QA
+# Static frontend checks
 
-[Open the published reader](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=winter). Version 4 uses a reviewed snapshot of the Hindi recording. The seven measurements and fourteen steps are bundled with the site. Timestamp links open the creator's video on YouTube. New video analysis and live photo checks require the local backend.
+The static build offers setup instructions and a cookbook for entries saved in that browser on that origin. It has no inference service.
+
+From `web` with Node.js 24 and dependencies installed, run `npm run build:sites` for root hosting or `npm run build:pages` for the `/Virasat/` base. Both replace `dist-pages`. Serve the output at the matching base. For the root build run `python -m http.server 4188 --bind 127.0.0.1 --directory dist-pages`.
+
+From the repository root with Python Playwright and Edge installed, run `python qa_public.py http://127.0.0.1:4188 local`. Include the subpath when checking a subpath build. Screenshots go to `private/qa/local`. Use a new output name to retain previous runs.
+
+The check uses disposable browser profiles at 320, 390 and 1366 pixels. It verifies navigation, setup links, notices, retired bookmarks, empty states and legacy saved text. It injects contract fixtures into the test profile only and checks for unwanted media or inference requests. Use [the local walkthrough](demo-runbook.md) to verify actual uploads.
+
+<details>
+<summary>Historical QA for the retired design</summary>
 
 ## Results
 
@@ -24,24 +33,4 @@ The browser script also opens the credits file and checks that the vault warns a
 
 The local suite passed 95 frontend tests. Python discovery ran 318 tests with 317 passes and one environment-specific skip. The skipped case passed separately with `python -S -m unittest agents.tests.test_rescue.WithoutPillow`. Real Whisper Tiny checks included the licensed pasta clip, synthetic speech and a tone. The Hindi check replayed saved observations and retained 14 steps, seven measurements and ten questions. These checks do not measure model accuracy.
 
-## Repeat the checks
-
-From the repository root, use Python 3.12 in an activated virtual environment and an installed Microsoft Edge browser. Playwright is an optional QA dependency. Testing the public URL needs no model or API credentials.
-
-```powershell
-python -m pip install playwright
-python qa_public.py https://virasat-winter-kitchen.aditya-2896.chatgpt.site live
-```
-
-To test a new export, use Node.js 24 and the project Python dependencies, including PyAV. Run the following from the repository root.
-
-```powershell
-python -m pip install -r requirements.txt
-Set-Location web
-npm ci
-npm run build:sites
-Set-Location ..
-python -m http.server 4188 --bind 127.0.0.1 --directory web/dist-pages
-```
-
-In a second terminal with the same environment, run `python qa_public.py http://127.0.0.1:4188 local`. Stop the server with Ctrl+C. Screenshots stay under the ignored `private/qa/` directory. Publish only the contents of `web/dist-pages/` at the site root. GitHub synchronization and Sites deployment are separate operations.
+</details>

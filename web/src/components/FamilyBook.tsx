@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { familyRecipe, initialEdits, parseFamilyEntry } from "../lib/family";
 import type { FamilyEdits, FamilyEntry } from "../lib/family";
@@ -16,9 +16,23 @@ function entryId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** Tab-scoped hand-off so a freshly saved copy can confirm the save after navigation. */
+const SAVED_NOTICE = "virasat:saved-notice";
+
+function takeNotice(id: string | undefined) {
+  try {
+    if (id && sessionStorage.getItem(SAVED_NOTICE) === id) return "Saved to My cookbook in this browser.";
+  } catch { /* Tab storage can be disabled. */ }
+  return "";
+}
+
 export function FamilyBook({ source, family, ...view }: Props) {
   const { navigate } = useRouter();
   const [current, setCurrent] = useState(family);
+  const [notice, setNotice] = useState(() => takeNotice(family?.id));
+  useEffect(() => {
+    try { sessionStorage.removeItem(SAVED_NOTICE); } catch { /* ignore */ }
+  }, []);
   const [editing, setEditing] = useState<{ edits: FamilyEdits; stepIndex: number } | null>(null);
   const notes = useRef(new Map<string, string>());
   const trigger = useRef<HTMLButtonElement>(null);
@@ -64,17 +78,24 @@ export function FamilyBook({ source, family, ...view }: Props) {
     if (current) {
       setCurrent(next);
       setEditing(null);
+      setNotice("Your changes are saved in My cookbook, in this browser.");
     } else {
+      try { sessionStorage.setItem(SAVED_NOTICE, next.id); } catch { /* The save still succeeded. */ }
       navigate("/vault/" + next.id);
     }
   }
 
   return (
     <>
+      <div className="wrap">
+        <p className="family-notice" aria-live="polite">
+          {!editing && notice && <><span aria-hidden="true">✓ </span>{notice}</>}
+        </p>
+      </div>
       {editing && (
         <div className="wrap family-form">
           <p className="fineprint">Saving keeps the recipe text and family notes in this browser.
-            Videos and photos stay out of the vault. Clearing site data removes saved recipes.</p>
+            Videos and photos stay out of My cookbook. Clearing site data removes saved recipes.</p>
           <FamilyEditor winter={source === "winter"} original={original} initial={editing.edits}
             initialStep={editing.stepIndex} onSave={save} onCancel={closeEditor} />
         </div>
@@ -84,7 +105,7 @@ export function FamilyBook({ source, family, ...view }: Props) {
           onReviewAnswer={openEditor}
           onNote={(id, value) => notes.current.set(id, value)}
           familyActions={<>
-            <Link to="/vault" className="btn btn--quiet">Family vault</Link>
+            <Link to="/vault" className="btn btn--quiet">My cookbook</Link>
             <button type="button" ref={trigger} className="btn btn--secondary" onClick={() => openEditor()}>
               {current ? "Edit family recipe" : "Save a family copy"}
             </button>
@@ -116,5 +137,5 @@ function SavedReader({ entry }: { entry: FamilyEntry }) {
 
 function MissingEntry({ message }: { message: string }) {
   return <div className="wrap page-state"><h1 className="h2">{message}</h1>
-    <Link to="/vault" className="btn btn--primary">Return to family vault</Link></div>;
+    <Link to="/vault" className="btn btn--primary">Return to My cookbook</Link></div>;
 }

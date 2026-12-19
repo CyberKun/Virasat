@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "../App";
 import { RecipeView } from "../components/RecipeView";
-import type { Recipe } from "../lib/api";
+import { parseRecipe, type Recipe } from "../lib/api";
 import { installFakeXhr, realRecipe } from "./helpers";
 import pasta from "../../../contracts/pasta.json";
 
@@ -15,30 +15,17 @@ vi.mock("../lib/media", async (importOriginal) => {
 const at = (path: string) => window.history.replaceState(null, "", path);
 const player = (c: HTMLElement) => c.querySelector<HTMLVideoElement>(".recipe__media video")!;
 
-it("opens the real excerpt at its matched step without an inference request", () => {
-  window.history.replaceState(null, "", "/recording");
-  const fetch = vi.fn();
-  vi.stubGlobal("fetch", fetch);
-  const {container} = render(<App />);
-  expect(screen.getByText(/processed in advance/)).toBeInTheDocument();
-  expect(screen.getByText("Step 4 of 4")).toBeInTheDocument();
-  expect(screen.getByText("How AWS Strands checked this action")).toBeInTheDocument();
-  expect(screen.getByText(/Whisper transcribed/)).toHaveTextContent("68.50s");
-  expect(screen.getAllByText("stirring").length).toBeGreaterThan(0);
-  const video = container.querySelector("video")!;
-  expect(video.getAttribute("src")).toBe("/laura-pasta-75.webm");
-  fireEvent.loadedMetadata(video);
-  expect(video.currentTime).toBeCloseTo(68.43);
-  expect(screen.getByRole("link",{name:"CC BY 3.0"})).toBeInTheDocument();
-  expect(fetch).not.toHaveBeenCalled();
-});
+// Exercise playback with contract data without exposing a public clip route.
+function renderClip() {
+  return render(<main><RecipeView recipe={parseRecipe(pasta)} initialStepId="s4"
+    videoUrl="blob:local-test" notesKey="upload:fixture" /></main>);
+}
 
-describe("recorded example: steps and player stay in sync", () => {
+describe("uploaded video: steps and player stay in sync", () => {
   it("seeks the paused player to each step's evidence on back, next and step buttons", async () => {
     const user = userEvent.setup();
     const play = vi.spyOn(HTMLMediaElement.prototype, "play");
-    at("/recording");
-    const { container } = render(<App />);
+    const { container } = renderClip();
     const video = player(container);
     fireEvent.loadedMetadata(video);
     expect(video.currentTime).toBeCloseTo(68.43);
@@ -62,8 +49,7 @@ describe("recorded example: steps and player stay in sync", () => {
 
   it("opens the right step from the clip timeline, including a second quote", async () => {
     const user = userEvent.setup();
-    at("/recording");
-    const { container } = render(<App />);
+    const { container } = renderClip();
     const timeline = screen.getByRole("region", { name: "Moments in this clip" });
     const rows = within(timeline).getAllByRole("button");
     expect(rows).toHaveLength(6);
@@ -77,8 +63,7 @@ describe("recorded example: steps and player stay in sync", () => {
   it("plays from a cited moment and marks spoken words apart from AI observations", async () => {
     const user = userEvent.setup();
     const play = vi.spyOn(HTMLMediaElement.prototype, "play");
-    at("/recording");
-    const { container } = render(<App />);
+    const { container } = renderClip();
     expect(screen.getByText("AI observation of a frame")).toBeInTheDocument();
     expect(screen.getAllByText("The cook’s words, transcribed").length).toBeGreaterThan(0);
     const step = screen.getByRole("article");
@@ -89,8 +74,7 @@ describe("recorded example: steps and player stay in sync", () => {
 
   it("steps by keyboard and touch swipe in cook along", async () => {
     const user = userEvent.setup();
-    at("/recording");
-    const { container } = render(<App />);
+    const { container } = renderClip();
     await user.click(screen.getByRole("button", { name: "Cook along" }));
     await user.keyboard("{ArrowLeft}");
     expect(screen.getByText("Step 3 of 4")).toBeInTheDocument();
@@ -137,7 +121,7 @@ describe("notes never leak between clips", () => {
     render(<App />);
     const upload = async () => {
       await user.upload(screen.getByLabelText(/Choose (a|a different) video/), new File(["v"], "a.mp4", { type: "video/mp4" }));
-      await user.click(screen.getByRole("button", { name: "Analyse video" }));
+      await user.click(screen.getByRole("button", { name: "Create recipe" }));
       await screen.findByText("From your video");
     };
     await upload();
@@ -145,7 +129,7 @@ describe("notes never leak between clips", () => {
     await user.type(screen.getByLabelText(realRecipe().steps[2].question!), "Two spoons");
     expect(Object.values({ ...sessionStorage })).toContain("Two spoons");
 
-    await user.click(screen.getAllByRole("link", { name: "Upload" })[0]);
+    await user.click(screen.getAllByRole("link", { name: "Create recipe" })[0]);
     await upload();
     expect(screen.getByText("Step 1 of 3")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: `Step 3: ${realRecipe().steps[2].instruction}` }));
@@ -169,7 +153,7 @@ describe("upload modes", () => {
     expect(within(group).getByRole("radio", { name: /Notes \+ one action check/ })).toBeChecked();
     await user.click(within(group).getByRole("radio", { name: /Spoken notes only/ }));
     await user.upload(screen.getByLabelText("Choose a video"), new File(["v"], "a.webm", { type: "video/webm" }));
-    await user.click(screen.getByRole("button", { name: "Analyse video" }));
+    await user.click(screen.getByRole("button", { name: "Create recipe" }));
     expect(await screen.findByText(/Cooking notes, not a complete recipe/)).toBeInTheDocument();
     expect(mode).toBe("speech");
   });

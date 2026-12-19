@@ -76,7 +76,7 @@ class Handler(BaseHTTPRequestHandler):
         except NoDirections:
             self.reply(422, {"error":"No clear spoken cooking directions found. Try a narrated clip."})
         except (ImportError, RuntimeError):
-            self.reply(503, {"error":"Processing unavailable. Check local setup or try the sample."})
+            self.reply(503, {"error":"Processing unavailable. Check the local server and installed models, then try again."})
         except (KeyError, TypeError, ValueError, OverflowError):
             self.reply(422, {"error":"Unable to verify the input or result. Try another clip or image."})
         except Exception as exc:

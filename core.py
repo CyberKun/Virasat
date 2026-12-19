@@ -85,10 +85,10 @@ def analyze(path, workdir, *, mode="full", hindi=False):
     cfg = replace(cfg, selection=replace(cfg.selection, max_frames=budget))
     if mode != "full":
         cfg = replace(cfg, frame_long_side=448)
-    cfg = replace(cfg, read_labels=mode in ("quick", "detailed"))
+    cfg = replace(cfg, read_labels=mode in ("quick", "detailed", "full"))
     if hindi:
-        from media.transcribe import FasterWhisperTranscriber, hindi_config
-        observations = extract(path, workdir, config=cfg, transcriber=FasterWhisperTranscriber(hindi_config()))
+        from media.indic import hindi_transcriber
+        observations = extract(path, workdir, config=cfg, transcriber=hindi_transcriber())
     else:
         observations = extract(path, workdir, config=cfg)
     if limit == 0:
@@ -108,13 +108,18 @@ def analyze(path, workdir, *, mode="full", hindi=False):
     # Keep extraction broad, but pass only one speech-linked frame to local vision.
     selected = dict(observations, frames=select_frames(observations, limit=1))
     try:
-        return validate(provider.build_recipe(selected, workdir), selected)
+        recipe = provider.build_recipe(selected, workdir)
+        if selected.get("measurements"):
+            recipe["measurements"] = selected["measurements"]
+        return validate(recipe, selected)
     except (ValueError, RuntimeError, ImportError) as exc:
         try:
             notes = draft.build(observations, workdir, vision=False)
         except draft.NoDirections:
             raise exc
         notes["draft"] = "vision-unavailable"
+        if observations.get("measurements"):
+            notes["measurements"] = observations["measurements"]
         return validate(notes, observations)
 
 def check(step, image):

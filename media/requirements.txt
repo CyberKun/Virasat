@@ -6,3 +6,5 @@ pillow==13.0.0
 # Pulls ctranslate2 (INT8 CPU inference), onnxruntime (bundled Silero VAD),
 # tokenizers and huggingface-hub (used only for local cache lookups).
 faster-whisper==1.2.1
+# Direct dependency for the optional local Hindi CTC recognizer.
+onnxruntime==1.32.0

@@ -11,6 +11,37 @@ from media.pipeline import _label_picks
 
 
 class MotionNotes(TestCase):
+    def test_brief_liquid_lead_needs_matching_speech_and_confirmed_label(self):
+        import numpy as np
+        sampler = SimpleNamespace(times=[0, 1.4, 2, 2.7, 4], eligible=[True]*5,
+                                  thumbs=[np.full((20, 20, 3), i*20) for i in range(5)])
+        label = dict(self.label, unit="tsp")
+        obs = dict(self.obs, measurements=[label],
+                   frames=[dict(at=t, path="frame.jpg") for t in (1.4, 4)])
+        self.assertEqual(_label_picks(sampler, [label], [], 1, obs["segments"]), [1])
+        self.assertEqual(draft._moments(obs, draft.extract_steps(obs), 1)[0][2]["at"], 1.4)
+        self.assertTrue(draft._aligned_pour(obs, 1.4))
+        self.assertFalse(draft._aligned_pour(obs, 1.0))
+        for change in (dict(ingredient="Oil"), dict(confirmedAt=9), dict(unit="cups")):
+            self.assertFalse(draft._aligned_pour(dict(obs, measurements=[dict(label, **change)]), 1.4))
+
+    def test_motion_coverage_preserves_labels_and_rejects_negative_actions(self):
+        import numpy as np
+        from media.pipeline import _action_coverage
+        sampler = SimpleNamespace(times=list(range(13)), eligible=[True]*13, sharp=list(range(13)),
+                                  thumbs=[np.full((20, 20, 3), i*8) for i in range(13)])
+        segments = [dict(start=4, end=8, text="Stir the milk."),
+                    dict(start=8, end=12, text="Do not add sugar.")]
+        kept = _action_coverage(sampler, segments, [0, 1, 2, 3], 4, [self.label])
+        self.assertEqual(len(set(kept)), 4)
+        self.assertIn(3, kept)
+        self.assertTrue(any(4 < i < 8 for i in kept))
+        self.assertLess(max(kept), 8)
+        rolling = dict(start=0, end=3, text="Roll the dough.")
+        self.assertEqual(_action_coverage(sampler, segments + [rolling], [1], 4, []), [1])
+        sampler.thumbs = [sampler.thumbs[0]] * 13
+        self.assertEqual(_action_coverage(sampler, segments, [0, 1], 4, []), [0, 1])
+
     def setUp(self):
         self.label = dict(at=2, confirmedAt=2.7, ingredient="Milk", amount="2", unit="cups")
         self.obs = dict(duration=10, measurements=[self.label],

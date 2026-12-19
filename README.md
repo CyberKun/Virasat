@@ -1,30 +1,25 @@
-# Virasat
+# Virasat · विरासत
 
-[Open the public HTTPS demo](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/) · [Explore the winter recipe](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=winter)
+Turn a narrated cooking video into a recipe you can check, edit and keep. Replay a direction, compare spoken instructions with on-screen text and add the details your family knows by heart.
 
-Virasat helps a first-time cook replay the moment behind a family recipe. It pairs spoken directions with video evidence and lets the family fill in what the cook left unsaid.
+![Virasat home with upload and cookbook links](docs/screenshots/cookbook-home.png)
 
-![Virasat’s winter kitchen asks when to add sugar and shows milk pooling around grated carrots in the pan.](docs/screenshots/winter-kitchen.png)
+## Create your first recipe
 
-## Cooking on a phone
+1. [Run Virasat locally](#running-the-real-pipeline-locally). Open [Create recipe](http://127.0.0.1:5173/upload) and select an MP4, MOV or WebM up to five minutes and 200 MB.
+2. Select Hindi or Hinglish for that narration, then choose a mode. Start with cooking notes. Review the draft against the video before relying on it.
+3. Answer any Dadi’s Andaaza questions, edit your copy and save it. Open **My cookbook** in the same browser and on the same site to find it again.
 
-| Hindi and English notes | Measurements and timestamps | Dadi’s Andaaza |
-|:---:|:---:|:---:|
-| ![Step 6 explains how to check the milk before adding sugar.](docs/screenshots/halwa.png) | ![Seven ingredient amounts link back to the moments they appeared on screen.](docs/screenshots/measurements.png) | ![A scripted example asks how much sugar the family used and offers a custom answer.](docs/screenshots/andaaza.png) |
+The [static build](docs/public-qa.md) has a setup guide and browser-local cookbook. It cannot process uploads or photos. The local app and a hosted site have separate storage. Saved recipes keep text and timestamps only. Clearing site data removes those copies.
 
-The winter reader starts at the milk reduction question. Explore 14 reviewed notes, check timestamps on [Kabita’s Kitchen](https://www.youtube.com/watch?v=Itmgm80jDJA), and save family answers in this browser. The public build uses a curated [winter snapshot](contracts/winter.json) with Hindi summaries and editorial English instructions. The creator’s video, frames and raw transcript stay out of the package. The third mobile screenshot shows a scripted Dadi’s Andaaza question from the illustrated walkthrough. Upload analysis requires the local backend.
+[Mobile upload screen](docs/screenshots/create-mobile.png) · [Local walkthrough](docs/demo-runbook.md)
 
 ## How Virasat checks a cooking action
-
-In the recorded pasta example, Whisper transcribed “Combine them” at **68.43 s**.
-The **AWS Strands Agents SDK** sent one frame to a local vision model, which
-reported “stirring” at **68.50 s**. The illustrated winter halwa lesson shows
-how a cook can use a stopping cue. Its answers are hand-written.
 
 ```mermaid
 flowchart LR
   A[Cooking video] --> B[Local Python API]
-  B --> C[Whisper transcript]
+  B --> C[Whisper or Hindi IndicConformer transcript]
   B --> D[Candidate frames]
   C --> E[Speech-guided selection]
   D --> E
@@ -33,7 +28,7 @@ flowchart LR
   C --> H[Evidence checks]
   G --> H
   H --> I[React cooking notes]
-  I -->|Optional text only| J[Family vault]
+  I -->|Optional text only| J[My cookbook]
   style F fill:#ffb547,color:#241b12,stroke:#8d4800
 ```
 
@@ -56,47 +51,24 @@ run. [Build timeline](docs/timeline.md) · [Submission write-up](docs/submission
 ## Evidence, tools and reuse
 
 - **Dadi’s Andaaza** uses rules. For example, an unnamed second measure prompts a question even when the first ingredient is clear. [Hindi and Hinglish examples](docs/hindi-ocr.md) explain what the rules can miss.
-- **Privacy.** The family vault stores text in this browser without encryption. Anyone with access to the same browser profile can read it. Use a sample answer on shared devices and remove the saved copy afterwards.
-- **Development tools.** We used Kiro and ChatGPT/Codex for planning, implementation, testing and documentation. Gemini reviewed the project. The runtime models are Whisper and Qwen3-VL.
+- **Privacy.** The cookbook stores text in this browser without encryption. Anyone with access to the same browser profile can read it. Use a sample answer on shared devices and remove the saved copy afterwards.
+- **Development tools.** We used Kiro and ChatGPT/Codex for planning, implementation, testing and documentation. Gemini reviewed the project. Local models include Whisper, Hindi IndicConformer and Qwen3-VL.
 - **Reuse.** The [MIT license](LICENSE) covers the contributors’ original code. Third-party media, model weights, fonts and dependencies retain their own terms. See [media credits](docs/media-validation.md) and [development history](docs/timeline.md).
 
-## Try the demo without a model
+## Benchmark fixtures
 
-On the [public site](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=winter),
-compare steps 6 and 8, add a family note and reopen it in Vault.
-See [public QA and build instructions](docs/public-qa.md) for the tested screen sizes and limitations.
-
-From `web`, run `npm ci` and then `npm run dev` with Node.js 24. Open
-[the recording](http://127.0.0.1:5173/recording). Play “Combine them” and
-compare the cook's words with the frame. In the [illustrated walkthrough](http://127.0.0.1:5173/demo),
-try **Example: too wet** and then **Example: ready**. Both examples use bundled
-assets. The halwa answers are scripted. New uploads and real photo checks
-require the local API and models.
-
-The recording is stored in six binary parts to fit the publication transport.
-The dev and build scripts assemble it locally and verify its SHA-256 digest.
-For a Python-only test run `node web/prepare-clip.mjs` once from the repository root.
-
-## Try the family vault
-
-Open `/recording` and choose **Save a family copy**. Give it a title, add a memory
-and correct a step. Save, refresh, then open `/vault`. Family changes appear
-beside the original instructions and the timestamped evidence stays intact.
-Photo checks are disabled on corrected steps.
-
-Saving is optional. The vault stores plain text in the current browser profile
-for this site. Anyone using that profile can read it. Clearing site data removes
-the copies. Uploaded videos and pan photos are excluded, so saved uploads have
-timestamps without playback. The bundled pasta example remains playable.
+Run `node web/prepare-clip.mjs` from the repository root before Python checks that need the licensed excerpt. This verifies the checksum and assembles six parts for local tests. Vite serves assets from `web/static`. Neither local nor static builds package the recording. See [media validation and credits](docs/media-validation.md).
 
 ## Verify the evidence
 
-For Hindi, Hinglish and English text, run `python -m unittest media.tests.test_directions test_draft`. The parser scored 24/25 on the final synthetic set before tuning. After fixing the order of actions in “gud daalne se pehle aanch band kar dena”, it passes all 153 sentence cases and 18 grouping cases. These tests start with text. The separate winter demo used one Hindi recording. Word-level accuracy remains unmeasured. [Test history](media/SPRINT2.md)
+For Hindi, Hinglish and English text, run `python -m unittest media.tests.test_directions test_draft`. The parser scored 24/25 on the final synthetic set before tuning. After fixing the order of actions in “gud daalne se pehle aanch band kar dena”, it passes all 153 sentence cases and 18 grouping cases. These tests start with text. The [four-video Hindi benchmark](docs/hindi-benchmark.md) measures word errors on selected audio windows. [Test history](media/SPRINT2.md)
 
 Run `python evaluate.py` with Python 3.12. This replays four saved transcripts in seconds without installing models, contacting a service or using credentials. [Benchmark method and results](evaluation/README.md) · [Machine-readable extraction run](evaluation/decode.json) · [Recorded pasta notes](contracts/pasta.json) · [Hindi recording benchmark](docs/performance.md)
 
 ## Local development
-Open `/recording` in the web app for an offline playback of the four notes extracted from a narrated pasta clip. It starts at the mixing cue. The separate `/demo` halwa example is hand-written. [Cooking with Laura Homemade Pasta](https://commons.wikimedia.org/wiki/File:Cooking_with_Laura_Homemade_Pasta.webm) by Northampton Community Television, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), was trimmed to 75 seconds and transcribed for this example.
+
+From `web`, use Node.js 24 and run `npm ci` if dependencies are missing. Run `npm run typecheck`, `npm test` and `npm run build` to check the frontend.
+
 On Windows with dependencies installed, use `.\local.ps1` in the repo root and `npm.cmd run dev` inside `web` in a second terminal. Open http://127.0.0.1:5173/upload. The launcher also accepts Python arguments, for example `.\local.ps1 -m unittest test_draft`.
 
 **Upload modes**
@@ -104,10 +76,10 @@ On Windows with dependencies installed, use `.\local.ps1` in the repo root and `
 - Cooking notes extracts timestamped sentences and asks local Qwen about one visible action when it finds a matching frame. An action match does not verify an amount or establish when cooking is complete.
 - Detailed notes is under **Other options** on the local upload page. It checks up to three different steps, one frame per call. Each step keeps its own spoken and visual timestamps. A gesture can be replayed to ask the family about a quantity. It cannot measure that quantity. [Timing and selection rules](evaluation/adaptive.md)
 - Spoken notes skips vision. Both notes modes use phrase matching and may omit directions or retain transcription errors. Notes are drafts, with pan checks disabled.
-- Full recipe attempts structured generation and verification. If generation fails, spoken notes are shown when available. A clip without usable spoken directions may fail.
+- Full recipe generates steps, checks them against the recording and enables live photo checks. On supported Windows installs the local Qwen runner keeps Hindi directions in the cook’s transcribed words and selects checkpoints for review. Transcription errors can carry through. Repeated on-screen measurements are retained separately. If generation fails, spoken notes are shown when available. A clip without usable spoken directions may fail. See [local validation](docs/full-validation.md).
 
-This development server only loads agents/local_pipeline.py for inference. It never selects the Bedrock adapter, even if VIRASAT_ALLOW_CLOUD is set. While local inference is unavailable, use the labelled sample. This does not control Kiro subscriptions or other AWS resources.
-From the repository root with Python 3.12 run `python -m unittest -v` and `python server.py`. On Windows you can use `.\.venv\Scripts\python.exe`. GET http://127.0.0.1:8765/api/demo for a hand-written development example. No recording, model output or evaluation results are represented by these fixtures.
+This development server only loads agents/local_pipeline.py for inference. It never selects the Bedrock adapter, even if VIRASAT_ALLOW_CLOUD is set. This does not control Kiro subscriptions or other AWS resources.
+From the repository root with Python 3.12 run `python -m unittest -v` and `python server.py`. On Windows you can use `.\.venv\Scripts\python.exe`.
 
 The local API is for a single developer on loopback. Keep the server private. See contracts/ for sample responses.
 
@@ -115,10 +87,13 @@ The local API is for a single developer on loopback. Keep the server private. Se
 The API checks for nonempty evidence and matches quoted speech to timestamped segments or visual citations to frame timestamps. These checks do not establish that a visual interpretation or cooking instruction is correct. The cook should verify ambiguous steps.
 
 ## Running the real pipeline locally
+
+With dependencies and models installed, run `.\local.ps1` from the repository root on Windows. In a second terminal run `npm.cmd run dev` from `web`. Open [Virasat](http://127.0.0.1:5173/). Keep both terminals running during analysis.
+
 For Hindi cooking videos, see [Hindi narration and on-screen measurements](docs/hindi-ocr.md).
 See [local speed and reliability checks](docs/performance.md) for the benchmark command, Windows vision optimization and fallback settings.
 
-Use a single Python 3.12 environment with both sets of dependencies in the root `requirements.txt`. Launch the backend with that interpreter. The labelled sample works independently of the models.
+Use a single Python 3.12 environment with both sets of dependencies in the root `requirements.txt`. Launch the backend with that interpreter.
 
 For spoken clips, set `VIRASAT_WHISPER_MODEL` to an installed faster-whisper model directory. The default is `media/models/faster-whisper-small`. For a smoke test with the optional Tiny weights already present, use the following from the repository root in PowerShell.
 

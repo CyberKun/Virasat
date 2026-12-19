@@ -114,11 +114,19 @@ describe("vault storage", () => {
 });
 
 describe("vault page", () => {
-  it("invites a first save when empty", () => {
-    page();
+  it("invites a first save when empty, without sample recipes or retired pages", () => {
+    const { container } = page();
+    expect(screen.getByRole("heading", { level: 1, name: "My cookbook" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Nothing saved yet" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Upload your video" })).toHaveAttribute("href", "/upload");
-    expect(screen.getByRole("link", { name: "See the real recording" })).toHaveAttribute("href", "/recording");
+    expect(screen.getByRole("link", { name: "Create a recipe" })).toHaveAttribute("href", "/upload");
+    const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(["/upload"]);
+    expect(screen.queryByRole("listitem", { name: /./ })).toBeNull();
+    expect(screen.queryByRole("search")).toBeNull();
+    expect(screen.getByText(/no cloud copy/)).toBeInTheDocument();
+    // The winter still life is decorative: hidden from assistive technology, no image role.
+    expect(container.querySelector("svg.vault__art")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("img")).toBeNull();
     expect(screen.getByText(/in this browser only/)).toBeInTheDocument();
     expect(screen.getByText(/Anyone using this browser profile/)).toBeInTheDocument();
     expect(screen.getByText(/without encryption and excludes videos and photos/)).toBeInTheDocument();
@@ -134,14 +142,49 @@ describe("vault page", () => {
     const first = within(cards[0]);
     expect(first.getByRole("link", { name: "दादी का हलवा" })).toHaveAttribute("href", "/vault/rec");
     expect(first.getByText("दादी")).toBeInTheDocument();
-    expect(first.getByText("Recorded example")).toBeInTheDocument();
+    expect(first.getByText("Example recipe")).toBeInTheDocument();
+    expect(first.getByRole("link", { name: /^Open recipe\s*दादी का हलवा$/ })).toHaveAttribute("href", "/vault/rec");
     expect(first.getByText("4 steps")).toBeInTheDocument();
     expect(first.getByText("Sardiyon ki subah")).toBeInTheDocument();
     expect(cards[0].querySelector("time")).toHaveAttribute("datetime", "2026-12-19T10:00:00.000Z");
     const second = within(cards[1]);
-    expect(second.getByText("Recipe from your video")).toBeInTheDocument();
+    expect(second.getByText("Made from your video")).toBeInTheDocument();
     expect(second.getByText("3 steps")).toBeInTheDocument();
     expect(second.queryByText(/^From/)).toBeNull();
+  });
+
+  it("searches titles, cooks and memories and sorts the saved list", async () => {
+    const user = userEvent.setup();
+    saveEntry(entry("a", 100, { title: "Moong dal", cook: "नानी" }, "upload"));
+    saveEntry(entry("b", 300, { title: "Aloo paratha", memory: "Sunday breakfast" }, "upload"));
+    saveEntry(entry("c", 200, { title: "Kheer" }, "upload"));
+    page();
+    const titles = () => screen.queryAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(titles()).toEqual(["Aloo paratha", "Kheer", "Moong dal"]);
+    expect(screen.getByRole("link", { name: "Create a recipe" })).toHaveAttribute("href", "/upload");
+
+    await user.selectOptions(screen.getByLabelText("Sort by"), "Title A–Z");
+    expect(titles()).toEqual(["Aloo paratha", "Kheer", "Moong dal"]);
+    await user.selectOptions(screen.getByLabelText("Sort by"), "Oldest first");
+    expect(titles()).toEqual(["Moong dal", "Kheer", "Aloo paratha"]);
+
+    const search = screen.getByRole("searchbox", { name: "Search your recipes" });
+    await user.type(search, "नानी");
+    expect(titles()).toEqual(["Moong dal"]);
+    expect(screen.getByText("1 of 3 recipes match")).toBeInTheDocument();
+    await user.clear(search);
+    await user.type(search, "SUNDAY");
+    expect(titles()).toEqual(["Aloo paratha"]);
+    await user.clear(search);
+    await user.type(search, "biryani");
+    expect(titles()).toEqual([]);
+    expect(screen.getByText("No saved recipe matches “biryani”.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(search).toHaveValue("");
+    expect(search).toHaveFocus();
+    expect(titles()).toHaveLength(3);
+    // Searching and sorting never change what is stored.
+    expect(listEntries().map((e) => e.id)).toEqual(["b", "c", "a"]);
   });
 
   it("labels speech-only uploads as draft notes", () => {

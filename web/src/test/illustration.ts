@@ -12,8 +12,8 @@
  */
 import demoJson from "../../../contracts/demo.json";
 import checksJson from "../../../contracts/checks.json";
-import { ApiError, parseCheck, parseRecipe } from "./api";
-import type { CheckResult, Recipe, SampleCheck } from "./api";
+import { ApiError, parseCheck, parseRecipe } from "../lib/api";
+import type { CheckResult, Recipe, SampleCheck } from "../lib/api";
 
 export const SAMPLE_CHECKS: readonly SampleCheck[] = ["wet", "ready", "dry", "blur"];
 

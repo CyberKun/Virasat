@@ -7,8 +7,6 @@ import { Checkpoint } from "./Checkpoint";
 import { EvidenceDrawer, SourceBadge } from "./Evidence";
 import { QuestionNote } from "./QuestionNote";
 import "./reader5.css";
-import { PanIllustration } from "../illustrations/PanIllustration";
-import { Link } from "../lib/router";
 
 /** A time link to the original recording. `kind` names the source of the moment. */
 function Watch({ at, kind }: { at: number; kind?: string }) {
@@ -18,6 +16,21 @@ function Watch({ at, kind }: { at: number; kind?: string }) {
     {kind && <><span className="winter-watch__kind">{kind}</span>{" "}</>}
     <span className="winter-watch__go">YouTube · {formatTime(at)} ↗</span>
   </a>;
+}
+
+/** Original decorative mark: a copper handi with three still wisps of steam. Hidden from assistive technology. */
+function HandiMark() {
+  return (
+    <svg className="cookbook__mark" viewBox="0 0 72 64" aria-hidden="true" focusable="false">
+      <path d="M26 16c-3-4 3-6 0-10M36 15c-3-4 3-6 0-10M46 16c-3-4 3-6 0-10" fill="none"
+        stroke="var(--winter-ink, #365862)" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+      <path d="M14 30h44c0 15-9 25-22 25S14 45 14 30z" fill="var(--terracotta, #a4421e)" />
+      <path d="M10 28h52" stroke="var(--forest, #183d32)" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M22 38c4 2 24 2 28 0" fill="none" stroke="var(--saffron, #e5a747)" strokeWidth="2"
+        strokeLinecap="round" strokeDasharray="3 3" />
+      <path d="M24 55l-3 4h30l-3-4" fill="var(--forest, #183d32)" />
+    </svg>
+  );
 }
 
 /** Source label for one piece of evidence. Winter speech evidence is a reviewed summary, not a quote. */
@@ -80,7 +93,7 @@ function useWakeLock(active: boolean) {
 }
 
 const DRAFT_TEXT: Record<NonNullable<Recipe["draft"]>, string> = {
-  "vision-unavailable": "Visual analysis failed. Your spoken notes are still here.",
+  "vision-unavailable": "Virasat couldn’t verify the full result. Your spoken notes are still here.",
   matched: "One step has matching video evidence.",
   speech: "These notes come from speech alone.",
 };
@@ -115,6 +128,8 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
   const before = family?.original.steps.find((s) => s.id === step.id);
   const total = recipe.steps.length;
   const matchedSteps = recipe.steps.filter(s => s.evidence.some(ev => ev.source === "visual")).length;
+  const openQuestions = recipe.steps.filter(s => s.question &&
+    !family?.edits.steps.some(e => e.stepId === s.id && e.answer)).length;
   const hasNext = index < total - 1;
 
   const go = useCallback(
@@ -216,18 +231,26 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
   }, [index]);
 
   return (
-    <div className={`recipe reader5 reader7 ${cookAlong ? "recipe--cook" : ""} ${videoUrl ? "recipe--video" : ""}`}>
+    <div className={`recipe reader5 cookbook ${cookAlong ? "recipe--cook" : ""} ${videoUrl ? "recipe--video" : ""}`}>
       <header className="recipe__head wrap">
+        {!cookAlong && <HandiMark />}
         <div className="recipe__titles">
           {recipe.sample ? (
             <p className="tag tag--sample">Illustrative sample · hand-written, not from a real recording</p>
           ) : (
             <p className="tag tag--real">
-              {winter ? "Winter recipe · reviewed notes" : recordingCredit ? "Recorded example · processed in advance" : "From your video"}
+              {winter ? "Reviewed notes" : recordingCredit ? "Processed in advance" : "From your video"}
             </p>
           )}
-          <h1 ref={title} tabIndex={-1} className="recipe__title">{recipe.title}</h1>
-          {subtitle && <p className="recipe__subtitle">{subtitle}</p>}
+          <h1 ref={title} tabIndex={-1} className="recipe__title" dir="auto">{recipe.title}</h1>
+          {subtitle && <p className="recipe__subtitle" dir="auto">{subtitle}</p>}
+          {/* Third-party text keeps its attribution even when no clip can be played. */}
+          {recordingCredit && !videoUrl && <div className="cookbook__credit">{recordingCredit}</div>}
+          <p className="cookbook__facts">
+            <span>{total} {total === 1 ? "step" : "steps"}</span>
+            {!!recipe.measurements?.length && <span>{recipe.measurements.length} on-screen {recipe.measurements.length === 1 ? "amount" : "amounts"}</span>}
+            {openQuestions > 0 && <span>{openQuestions} {openQuestions === 1 ? "question" : "questions"} for the family</span>}
+          </p>
         </div>
         <div className="family-actions">
         {!cookAlong && familyActions}
@@ -261,27 +284,6 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
         </div>
       )}
 
-      {!!recipe.measurements?.length && !cookAlong && (
-        <section className="wrap label-readings" aria-label="On-screen measurements">
-          <details open={!winter}>
-            <summary>Video measurements ({recipe.measurements.length})</summary>
-            <p className="fineprint">Read from on-screen text (OCR), in recording order. Family edits never change
-              these readings. Check each amount and unit against the video before cooking.</p>
-            <ul className="reader7-ingredients">
-              {recipe.measurements.map(({ ingredient, amount, unit, at }, i) => (
-                <li key={i}>
-                  <span className="reader7-ingredients__name" dir="auto">{ingredient}</span>
-                  <strong className="reader7-ingredients__qty">{amount} {unit}</strong>
-                  {winter ? <Watch at={at} kind="On-screen label" /> : videoUrl ? <button type="button" className="ev__time ev__time--btn"
-                    aria-label={`Replay ${ingredient} label at ${formatTime(at)}`}
-                    onClick={() => play(at)}>▶ {formatTime(at)}</button> : <time>{formatTime(at)}</time>}
-                </li>
-              ))}
-            </ul>
-          </details>
-        </section>
-      )}
-
       {cookAlong && (
         <p className="wrap cook-hint" role="status">
           Cook along: one step at a time, in large type.{" "}
@@ -292,6 +294,57 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
       )}
 
       <div className="wrap recipe__layout">
+        <div className="cookbook__side">
+          {!cookAlong && (recipe.measurements?.length ? (
+            <section className="label-readings cookbook__ingredients" aria-label="On-screen measurements">
+              <h2 className="cookbook__heading">Ingredients</h2>
+              <p className="fineprint">Amounts read from on-screen text in the video, in recording order. They may be
+                misread. Family edits never change these readings. Check each one against the video.</p>
+              <ul className="reader7-ingredients">
+                {recipe.measurements.map(({ ingredient, amount, unit, at }, i) => (
+                  <li key={i}>
+                    <strong className="reader7-ingredients__qty">{amount} {unit}</strong>
+                    <span className="reader7-ingredients__name" dir="auto">{ingredient}</span>
+                    {winter ? <Watch at={at} kind="On-screen label" /> : videoUrl ? <button type="button" className="ev__time ev__time--btn"
+                      aria-label={`Replay ${ingredient} label at ${formatTime(at)}`}
+                      onClick={() => play(at)}>▶ {formatTime(at)}</button> : <time>{formatTime(at)}</time>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : !recipe.sample && (
+            <section className="cookbook__ingredients cookbook__ingredients--none" aria-label="Ingredients">
+              <h2 className="cookbook__heading">Ingredients</h2>
+              <p>No on-screen amounts were confirmed. Check the video and the cook’s words for quantities.</p>
+            </section>
+          ))}
+          <nav className={total > 6 ? "stepper stepper--long" : "stepper"} aria-label="Steps">
+            <h2 className="cookbook__heading cookbook__method" aria-hidden="true">Method</h2>
+            <ol ref={strip}>
+              {recipe.steps.map((s, i) => (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    className={`stepper__dot ${i < index ? "is-done" : ""}`}
+                    aria-current={i === index ? "step" : undefined}
+                    aria-label={`Step ${i + 1}: ${s.instruction}`}
+                    data-step={s.instruction}
+                    onClick={() => go(i)}
+                  >
+                    {i + 1}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p className="stepper__label">
+              Step {index + 1} of {total}
+            </p>
+            <span className="reader7-progress" aria-hidden="true">
+              <span style={{ width: `${((index + 1) / total) * 100}%` }} />
+            </span>
+          </nav>
+        </div>
+
         {videoUrl && (
           <div className="recipe__media">
             <video
@@ -319,31 +372,9 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
           onPointerUp={onPointerUp}
           onPointerCancel={() => (swipe.current = null)}
         >
-          <nav className={total > 6 ? "stepper stepper--long" : "stepper"} aria-label="Steps">
-            <ol ref={strip}>
-              {recipe.steps.map((s, i) => (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    className={`stepper__dot ${i < index ? "is-done" : ""}`}
-                    aria-current={i === index ? "step" : undefined}
-                    aria-label={`Step ${i + 1}: ${s.instruction}`}
-                    onClick={() => go(i)}
-                  >
-                    {i + 1}
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <p className="stepper__label">
-              Step {index + 1} of {total}
-            </p>
-            <span className="reader7-progress" aria-hidden="true">
-              <span style={{ width: `${((index + 1) / total) * 100}%` }} />
-            </span>
-          </nav>
-
+          {!cookAlong && <span className="cookbook__ribbon" aria-hidden="true" />}
           <article className="step" aria-labelledby={`step-${step.id}`} key={step.id}>
+            <p className="cookbook__stepno" aria-hidden="true">Step {index + 1}</p>
             {corrected && <p className="kicker reader5__family">Edited by family</p>}
             <h2 id={`step-${step.id}`} ref={heading} tabIndex={-1} className="step__instruction" dir="auto">
               {step.instruction}
@@ -418,16 +449,23 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
                 Not sure? Check your pan ↓
               </a>
             )}
-            {edit?.answer && <div className="family-answer"><p className="kicker">Family note</p>
-              {step.question && <p>{step.question}</p>}<p>{edit.answer}</p></div>}
-            {family && step.question && !edit?.answer && <div className="family-answer">
-              <p className="kicker">Ask the cook</p><p>{step.question}</p>
-              {!cookAlong && <p className="fineprint">Choose “Edit family recipe” to add their answer.</p>}
+            {edit?.answer && <div className="family-answer family-answer--done">
+              <p className="kicker">Family note · answered</p>
+              {step.question && <p className="family-answer__q" dir="auto">{step.question}</p>}
+              <p dir="auto">{edit.answer}</p></div>}
+            {family && step.question && !edit?.answer && <div className="family-answer family-answer--open">
+              <p className="kicker">Ask the cook · not answered yet</p><p dir="auto">{step.question}</p>
+              {!cookAlong && (onReviewAnswer
+                ? <button type="button" className="btn btn--secondary" onClick={() => onReviewAnswer(index)}>
+                    Add the family’s answer
+                  </button>
+                : <p className="fineprint">Choose “Edit family recipe” to add their answer.</p>)}
             </div>}
             {step.question && !family && (
               <QuestionNote
                 key={`${scope}:${step.id}`}
                 question={step.question}
+                instruction={step.instruction}
                 kind={step.questionKind}
                 quote={winter ? "" : step.questionAt !== undefined ? speech?.text ?? "" :
                   step.evidence.filter(ev => ev.source === "speech").map(ev => ev.text).join(" ")}
@@ -455,12 +493,9 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
 
         <aside className="recipe__aside">
           {winter ? (
-            <div className="checkpoint winter-side">
-              <PanIllustration state={index < 6 ? "wet" : "ready"} progress={index < 6 ? 12 : 78}
-                title="Illustrated carrot halwa in a kadhai" />
-              <p className="kicker">Illustrated pan check</p>
-              <p>How much milk is left in the pan? Compare two examples before adding sugar.</p>
-              <Link to="/demo" className="btn btn--secondary">Try the pan check</Link>
+            <div className="checkpoint">
+              <p className="kicker">Check the recording</p>
+              <p>Use the time links in this step to compare your pan with the original video before moving on.</p>
             </div>
           ) : corrected && family ? (
             <div className="checkpoint">
@@ -495,7 +530,7 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
           ) : (
             <div className="checkpoint checkpoint--muted">
               <p className="kicker">Checkpoint</p>
-              <p>The sample’s example photo answers belong to the sugar question.</p>
+              <p>This sample only has example photo answers for one step.</p>
               {sampleCheckIndex >= 0 && (
                 <button type="button" className="btn btn--secondary" onClick={() => go(sampleCheckIndex)}>
                   Go to step {sampleCheckIndex + 1}

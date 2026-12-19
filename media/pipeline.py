@@ -131,6 +131,7 @@ class _VideoSampler:
         self.times, self.thumbs, self.sharp, self.eligible, self.files = [], [], [], [], []
         self.rotation = None
         self.ocr_samples = []
+        self.large_samples = []
         self.ocr_binary = None
         if config.read_labels:
             from .measurements import executable
@@ -171,8 +172,8 @@ class _VideoSampler:
             self.out_size, self.an_size, self.th_size = self._sizes(
                 frame.width, frame.height, self.rotation)
         k = self.rotation
-        if self.ocr_binary and len(self.ocr_samples) < 120:
-            from .measurements import text_strip
+        if self.ocr_binary and len(self.large_samples) < 360:
+            from .measurements import large_strip, text_strip
             # Inspect lower thirds before frame selection. Brief captions often
             # occur on static shots discarded by the motion selector.
             width, height = (frame.height, frame.width) if k % 2 else (frame.width, frame.height)
@@ -181,7 +182,10 @@ class _VideoSampler:
                 dims = (h, 960) if k % 2 else (960, h)
                 rgb = frame.reformat(*dims, format="rgb24", interpolation="AREA").to_ndarray()
                 band = self.Image.fromarray(np.rot90(rgb, k)[-h//5:]).convert("L")
-                strip = text_strip(band)
+                large = large_strip(band)
+                if large is not None:
+                    self.large_samples.append((round(t, 2), large))
+                strip = text_strip(band) if len(self.ocr_samples) < 120 else None
                 if strip is not None:
                     self.ocr_samples.append((round(t, 2), strip))
         big = frame.reformat(*self.out_size, format="rgb24", interpolation="AREA").to_ndarray()
@@ -396,7 +400,15 @@ def extract(path: Path, workdir: Path, *, transcriber=None, config: ExtractConfi
                 labels = scan(sampler.ocr_binary, sampler.ocr_samples, captions=captions)
             except (OSError, subprocess.SubprocessError, ValueError, KeyError):
                 log.warning("Local label reading unavailable. Continuing with spoken notes.")
+        if not labels and sampler.large_samples:
+            from .measurements import scan_large
+            try:
+                labels = scan_large(sampler.ocr_binary, sampler.large_samples)
+            except (OSError, subprocess.SubprocessError, ValueError, KeyError):
+                log.warning("Large caption pass unavailable. Continuing with spoken notes.")
         indices = _label_picks(sampler, labels, picks, config.selection.budget(), segments)
+        if config.read_labels and config.selection.budget() >= 4:
+            indices = _action_coverage(sampler, segments, indices, config.selection.budget(), labels)
         frames = []
         for index in indices:
             src = sampler.files[index]
@@ -417,10 +429,70 @@ def extract(path: Path, workdir: Path, *, transcriber=None, config: ExtractConfi
         shutil.rmtree(folder, ignore_errors=True)
 
 
+def _action_coverage(sampler, segments, indices, budget, labels):
+    """Use spare scene slots for distinct narrated actions, leaving label evidence intact."""
+    from .directions import classify
+    from .selection import thumb_distance
+
+    actions = []
+    for segment in segments:
+        info = classify(segment["text"])
+        if not info["negated"] and info["action"] in {"mix", "roll", "knead", "chop", "add", "pour"}:
+            actions.append((info["action"], segment["start"], segment["end"]))
+    kept = list(indices)
+    protected = {i for i in kept if any(
+        label["confirmedAt"] <= sampler.times[i] <= label["at"] + 3 for label in labels)}
+    covered = set()
+    pending = []
+    for verb, start, end in actions:
+        hits = [i for i in kept if start <= sampler.times[i] < end]
+        if hits:
+            covered.add(verb)
+            protected.add(hits[0])
+        else:
+            pending.append((verb, start, end))
+    # Existing non-pan scenes already require the full-resolution verifier.
+    # Preserve its original call budget instead of adding costly retries.
+    if covered.intersection({"roll", "knead", "chop"}):
+        return kept
+    # Prefer sustained movement to a cut or a static shot. Exclude the caption band.
+    height = max(1, int(len(sampler.thumbs[0]) * .8))
+    def motion(i):
+        return thumb_distance(sampler.thumbs[i][:height], sampler.thumbs[i-1][:height])
+
+    for _ in range(min(2, budget // 2)):
+        if not pending:
+            break
+        candidates = []
+        for verb, start, end in pending:
+            for i in range(1, len(sampler.times)-1):
+                at = sampler.times[i]
+                if not sampler.eligible[i] or not start < at < end:
+                    continue
+                strength = min(motion(i), motion(i+1))
+                if strength >= 2:
+                    candidates.append(((verb not in covered, verb != "add", strength,
+                                        sampler.sharp[i]), i, (verb, start, end)))
+        if not candidates:
+            break
+        _, index, action = max(candidates)
+        if len(kept) >= budget:
+            replace = next((i for i in reversed(kept) if i not in protected), None)
+            if replace is None:
+                break
+            kept.remove(replace)
+        kept.append(index)
+        protected.add(index)
+        covered.add(action[0])
+        pending.remove(action)
+    return sorted(kept)
+
+
 def _label_picks(sampler, labels, picks, budget, segments):
     """Reserve part of the budget for motion after the ingredient is introduced."""
     reserved = []
     from .directions import classify
+    from .measurements import brief_pour
     from .selection import thumb_distance
 
     def moving(i):
@@ -447,6 +519,13 @@ def _label_picks(sampler, labels, picks, budget, segments):
         if len(reserved) >= max(1, budget // 2):
             break
         start = label["at"]
+        brief = next((s for s in additions if brief_pour(label, s)), None)
+        if brief:
+            lead = [i for i, t in enumerate(sampler.times)
+                    if sampler.eligible[i] and max(brief["start"], start - .75) <= t < start and moving(i)]
+            if lead:
+                reserved.append(lead[-1])
+                continue
         choices = [i for i, t in enumerate(sampler.times)
                    if sampler.eligible[i] and label["confirmedAt"] <= t <= start + 3 and moving(i)]
         if choices:

@@ -21,3 +21,33 @@
   border-left: 3px solid var(--forest);
   background: var(--paper);
 }
+.family-story {
+  margin-top: 1rem;
+  padding: .9rem 1.1rem;
+  border-radius: 16px;
+  background: var(--sage, #e6ede5);
+}
+.family-story p:first-child { margin-top: 0; }
+.family-story p:last-child { margin-bottom: 0; }
+.family-story .serif { font-family: var(--serif); font-style: italic; }
+.family-notice:empty { margin: 0; padding: 0; border: 0; }
+.family-notice {
+  margin: 1rem 0 0;
+  padding: .6rem .9rem;
+  border-radius: 12px;
+  background: var(--sage, #e6ede5);
+  color: var(--forest, #183d32);
+  font-weight: 650;
+}
+
+/* Winter layer: the family's own words on a warm paper slip. */
+.family-story {
+  position: relative;
+  background: #fffaf0;
+  border: 1px solid #eadfc8;
+  border-left: 4px solid var(--saffron, #e5a747);
+  border-radius: 4px 12px 12px 4px;
+}
+.family-story strong { color: var(--terracotta, #a4421e); }
+.family-story .serif { color: var(--forest-dark, #102e25); }
+.family-notice { background: var(--frost, #e7eff0); color: var(--winter-ink, #365862); border: 1px solid #d3e0e2; }

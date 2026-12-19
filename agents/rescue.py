@@ -294,7 +294,7 @@ def _cue_text(step: dict) -> str:
     return clean(step.get("cue"), 200)
 
 
-def decide(step: dict, fields: dict) -> dict:
+def decide(step: dict, fields: dict, *, observe_only=False) -> dict:
     """Apply conservative rules to parsed fields. Always returns a valid check result."""
     if fields["_conflicts"]:
         return uncertain("The photo check gave contradictory answers.")
@@ -333,6 +333,11 @@ def decide(step: dict, fields: dict) -> dict:
         return uncertain("The liquid answers and the description of the pan disagree.")
     if liquid == "pooling" and look == "dry":
         return uncertain("The answer says the pan is dry and also that liquid is pooling.")
+
+    if observe_only:
+        # A picture cannot establish a duration, heat setting or quantity.
+        return uncertain(f"{quoted} This step has no confirmed visual stopping point.",
+                         "Ask the cook what to look for before moving on.")
 
     if problem in ("burnt", "stuck"):
         words = _BURNT_WORDS if problem == "burnt" else _STUCK_WORDS
@@ -418,7 +423,7 @@ def rescue_with(step: dict, jpeg: bytes, provider) -> dict:
     except ValueError:
         return uncertain("The photo check returned an unreadable answer.")
     fields = parse_answer(raw.get("text"), truncated=raw.get("truncated") is True)
-    result = decide(step, fields)
+    result = decide(step, fields, observe_only=raw.get("observe_only") is True)
     log.info("Photo check decision=%s missing=%d conflicts=%d", result["decision"],
              len(fields["_missing"]), len(fields["_conflicts"]))
     return result

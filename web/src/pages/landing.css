@@ -1,0 +1,661 @@
+/* Landing page. Every selector is scoped under .lp; no global rules. */
+
+.lp {
+  /* Shared tokens first, with the design-system values as fallbacks. */
+  --lp-bg: var(--ivory, #faf8f3);
+  --lp-primary: var(--forest, #183d32);
+  --lp-primary-hover: var(--forest-dark, #102e25);
+  --lp-accent: var(--terracotta, #b95132);
+  --lp-saffron: var(--saffron, #e5a747);
+  --lp-frost: var(--frost, #e7eff0);
+  --lp-winter: var(--winter-ink, #365862);
+  --lp-shawl: #8e2f2a;
+  --lp-sage: #e6ede5;
+  --lp-text: #202d26;
+  --lp-muted: #606b63;
+  --lp-border: #dedcd3;
+  --lp-surface: #ffffff;
+  --lp-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --lp-sans: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lp-radius: 16px;
+  background: var(--lp-bg);
+  color: var(--lp-text);
+  font-family: var(--lp-sans);
+  overflow-x: clip;
+}
+
+.lp *,
+.lp *::before,
+.lp *::after {
+  box-sizing: border-box;
+}
+
+.lp .lp-wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* ---------- Type ---------- */
+
+.lp .lp-eyebrow {
+  margin: 0 0 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lp-primary);
+}
+.lp .lp-eyebrow--accent {
+  color: var(--lp-accent);
+}
+.lp .lp-h2 {
+  margin: 0;
+  font-family: var(--lp-serif);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 4.5vw, 2.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--lp-text);
+  text-wrap: balance;
+}
+.lp .lp-muted {
+  margin: 1rem 0 0;
+  color: var(--lp-muted);
+}
+.lp [lang="hi"] {
+  line-height: 1.5;
+}
+
+/* ---------- Buttons ---------- */
+
+.lp .lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.lp .lp-actions--center {
+  justify-content: center;
+}
+@media (max-width: 380px) {
+  .lp .lp-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .lp .lp-actions .lp-btn { padding-inline: .35rem; text-align: center; }
+}
+.lp .lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.8rem 1.6rem;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  font: 650 1.05rem/1.2 var(--lp-sans);
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+.lp .lp-btn:focus-visible {
+  outline: 3px solid var(--lp-accent);
+  outline-offset: 3px;
+}
+.lp .lp-btn--primary {
+  background: var(--lp-primary);
+  border-color: var(--lp-primary);
+  color: #fff;
+}
+.lp .lp-btn--primary:hover {
+  background: var(--lp-primary-hover);
+  border-color: var(--lp-primary-hover);
+}
+.lp .lp-btn--secondary {
+  background: var(--lp-surface);
+  border-color: var(--lp-border);
+  color: var(--lp-primary);
+}
+.lp .lp-btn--secondary:hover {
+  border-color: var(--lp-primary);
+}
+.lp .lp-btn--light {
+  background: var(--lp-bg);
+  border-color: var(--lp-bg);
+  color: var(--lp-primary);
+}
+.lp .lp-btn--light:hover {
+  background: #fff;
+}
+.lp .lp-btn--outline-light {
+  border-color: rgba(250, 248, 243, 0.6);
+  color: var(--lp-bg);
+}
+.lp .lp-btn--outline-light:hover {
+  border-color: var(--lp-bg);
+  background: rgba(250, 248, 243, 0.08);
+}
+.lp .lp-closing .lp-btn:focus-visible {
+  outline-color: #f1c9b8;
+}
+
+/* ---------- Hero ---------- */
+
+.lp .lp-hero {
+  position: relative;
+  padding: 2.5rem 0 3.5rem;
+  /* Lamplight pooling behind the scene, cool air at the top edge. */
+  background:
+    radial-gradient(42rem 28rem at 78% 55%, rgba(246, 194, 122, 0.2), transparent 70%),
+    linear-gradient(180deg, var(--lp-frost) 0, var(--lp-bg) 9rem);
+}
+.lp .lp-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+}
+.lp .lp-hero__title {
+  margin: 0;
+  font-family: var(--lp-serif);
+  font-weight: 480;
+  font-size: clamp(2.2rem, 9vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--lp-primary);
+  text-wrap: balance;
+}
+.lp .lp-hero__lede {
+  margin: 1.25rem 0 0;
+  max-width: 32rem;
+  font-size: clamp(1.1rem, 2.4vw, 1.3rem);
+  line-height: 1.55;
+  color: var(--lp-muted);
+}
+.lp .lp-note {
+  margin: 1rem 0 0;
+  max-width: 30rem;
+  font-size: 0.95rem;
+  color: var(--lp-muted);
+}
+.lp .lp-hero__art {
+  justify-self: center;
+  width: min(100%, 32rem);
+}
+.lp .lp-hero__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+  box-shadow:
+    0 30px 60px -36px rgba(58, 36, 24, 0.55),
+    0 0 0 1px rgba(58, 36, 24, 0.06);
+}
+
+/* ---------- How it works ---------- */
+
+.lp .lp-section {
+  padding: 4rem 0;
+}
+.lp .lp-section--rule {
+  border-top: 1px solid var(--lp-border);
+}
+.lp .lp-stages {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2.25rem;
+  counter-reset: none;
+}
+.lp .lp-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  grid-template-areas: "icon num" "icon title" "icon text";
+  column-gap: 1rem;
+  padding-left: 0;
+}
+/* A running-stitch thread joins the stage icons (vertical on phones). */
+.lp .lp-stage:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(1.5rem - 1px);
+  top: 3.5rem;
+  bottom: -1.75rem;
+  width: 2px;
+  background: repeating-linear-gradient(180deg, var(--lp-accent) 0 7px, transparent 7px 13px);
+  opacity: 0.7;
+}
+.lp .lp-stage__icon {
+  grid-area: icon;
+  width: 3rem;
+  height: 3rem;
+  padding: 0.6rem;
+  border-radius: 50%;
+  background: var(--lp-bg);
+  color: var(--lp-primary);
+  /* A stitched ring, like the edge of an embroidered motif. */
+  box-shadow:
+    0 0 0 3px var(--lp-bg),
+    0 0 0 4.5px var(--lp-saffron);
+}
+.lp .lp-stage__num {
+  grid-area: num;
+  font-family: var(--lp-serif);
+  font-size: 0.95rem;
+  color: var(--lp-accent);
+  font-variant-numeric: tabular-nums;
+}
+.lp .lp-stage__title {
+  grid-area: title;
+  margin: 0.15rem 0 0;
+  font-family: var(--lp-serif);
+  font-weight: 500;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+.lp .lp-stage__text {
+  grid-area: text;
+  margin: 0.4rem 0 0;
+  color: var(--lp-muted);
+}
+
+/* ---------- Capabilities ---------- */
+
+.lp .lp-cap {
+  display: grid;
+  gap: 2.5rem;
+}
+.lp .lp-cap__list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lp .lp-cap__item {
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--lp-border);
+}
+.lp .lp-cap__item:last-child {
+  border-bottom: 1px solid var(--lp-border);
+}
+.lp .lp-cap__item dt {
+  font-weight: 700;
+  font-size: 1.08rem;
+  color: var(--lp-primary);
+}
+.lp .lp-cap__item dd {
+  margin: 0.25rem 0 0;
+  color: var(--lp-muted);
+}
+
+/* ---------- Dadi's Andaaza ---------- */
+
+.lp .lp-andaaza {
+  padding: 4rem 0;
+  /* Warm paper with a faint woollen crosshatch. */
+  background-color: #f4ebdc;
+  background-image:
+    repeating-linear-gradient(35deg, rgba(142, 47, 42, 0.035) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-35deg, rgba(142, 47, 42, 0.03) 0 2px, transparent 2px 7px);
+}
+.lp .lp-andaaza__card {
+  position: relative;
+  overflow: hidden;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-radius: var(--lp-radius);
+  box-shadow: 0 24px 48px -34px rgba(58, 36, 24, 0.45);
+}
+.lp .lp-andaaza__shawl {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6.5rem;
+  height: 6.5rem;
+}
+.lp .lp-andaaza__katori {
+  display: block;
+  width: 9rem;
+  margin: 0 1.25rem 1.25rem auto;
+}
+.lp .lp-andaaza__grid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+.lp .lp-andaaza__copy p:not(.lp-eyebrow) {
+  margin: 1rem 0 0;
+  max-width: 34rem;
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+.lp .lp-andaaza__copy .lp-h2 {
+  max-width: 30rem;
+}
+.lp .lp-andaaza__phrases {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  padding: 5rem 1.5rem 0.5rem;
+  /* Ruled recipe-book lines. */
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0 2.4rem,
+    rgba(24, 61, 50, 0.07) 2.4rem calc(2.4rem + 1px)
+  );
+}
+.lp .lp-phrase {
+  font-family: var(--lp-serif);
+  font-style: italic;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  line-height: 1.35;
+  color: var(--lp-text);
+}
+.lp .lp-phrase[lang="hi"] {
+  font-style: normal;
+}
+.lp .lp-phrase--2,
+.lp .lp-phrase--4 {
+  color: var(--lp-accent);
+}
+.lp .lp-phrase::after {
+  content: "?";
+  margin-left: 0.1em;
+  font-style: normal;
+  color: var(--lp-muted);
+}
+
+/* ---------- Closing ---------- */
+
+.lp .lp-closing {
+  position: relative;
+  padding: 4.5rem 0;
+  /* Night outside: forest green, with a pool of lamplight behind the diya. */
+  background:
+    radial-gradient(26rem 16rem at 50% 4.5rem, rgba(255, 196, 110, 0.16), transparent 70%),
+    var(--lp-primary);
+  color: var(--lp-bg);
+}
+/* A woven border along the top edge, like the end of a shawl. */
+.lp .lp-closing__weave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--woven-band);
+}
+.lp .lp-closing__inner {
+  text-align: center;
+}
+.lp .lp-closing__diya {
+  display: block;
+  width: 4.5rem;
+  margin: 0 auto 1.25rem;
+}
+.lp .lp-closing__title {
+  margin: 0 auto;
+  max-width: 40rem;
+  font-family: var(--lp-serif);
+  font-weight: 480;
+  font-size: clamp(1.8rem, 5vw, 2.9rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.lp .lp-closing__text {
+  margin: 1rem auto 0;
+  max-width: 32rem;
+  color: #d4ded8;
+}
+
+/* ---------- Larger screens ---------- */
+
+@media (min-width: 768px) {
+  .lp .lp-wrap {
+    padding: 0 2rem;
+  }
+  .lp .lp-stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .lp .lp-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "icon" "num" "title" "text";
+    padding-top: 0;
+  }
+  .lp .lp-stage__num {
+    margin-top: 1.25rem;
+  }
+  /* The thread runs horizontally from icon to icon. */
+  .lp .lp-stage:not(:last-child)::after {
+    left: 4.25rem;
+    right: -0.75rem;
+    top: calc(1.5rem - 1px);
+    bottom: auto;
+    width: auto;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--lp-accent) 0 7px, transparent 7px 13px);
+  }
+  .lp .lp-cap__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+  .lp .lp-cap__item:nth-last-child(2) {
+    border-bottom: 1px solid var(--lp-border);
+  }
+  .lp .lp-andaaza__phrases {
+    padding: 2.75rem 2rem 0.5rem 7.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lp .lp-hero {
+    padding: 4.5rem 0 5rem;
+  }
+  .lp .lp-hero__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 4rem;
+  }
+  .lp .lp-hero__art {
+    justify-self: end;
+  }
+  .lp .lp-section,
+  .lp .lp-andaaza {
+    padding: 5.5rem 0;
+  }
+  .lp .lp-cap {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 4rem;
+    align-items: start;
+  }
+  .lp .lp-andaaza__grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 4rem;
+  }
+  .lp .lp-closing {
+    padding: 6rem 0;
+  }
+}
+
+/* ---------- Winter details ---------- */
+
+.lp .lp-eyebrow--winter {
+  color: var(--lp-winter);
+}
+
+/* Kantha running stitch: a dashed thread in terracotta and saffron. */
+.lp .lp-stitch {
+  height: 3px;
+  max-width: 1200px;
+  margin: 0 auto;
+  background: var(--running-stitch);
+  opacity: 0.75;
+}
+.lp .lp-stitch--hero {
+  position: absolute;
+  max-width: none;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: 0;
+}
+
+/* The story: a short editorial passage between the hero and the steps. */
+.lp .lp-story {
+  padding: 3.5rem 0;
+}
+.lp .lp-story__inner {
+  display: grid;
+  gap: 1.25rem;
+}
+.lp .lp-story__title {
+  margin: 0;
+  max-width: 30rem;
+  font-family: var(--lp-serif);
+  font-weight: 450;
+  font-style: italic;
+  font-size: clamp(1.7rem, 5vw, 2.6rem);
+  line-height: 1.15;
+  color: var(--lp-primary);
+  text-wrap: balance;
+}
+.lp .lp-story__body p {
+  margin: 0 0 1rem;
+  max-width: 36rem;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--lp-text);
+}
+.lp .lp-story__body p:first-child {
+  font-family: var(--lp-serif);
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+
+/* How it works sits in the cool winter air outside the kitchen. */
+.lp .lp-section--frost {
+  background: var(--lp-frost);
+}
+.lp .lp-section--frost .lp-stage__text {
+  color: #4d5a55;
+}
+
+/* ---------- Motion: snowfall, steam, flame ---------- */
+
+.lp .lp-flake {
+  animation: lp-snow var(--lp-dur, 12s) linear var(--lp-delay, 0s) infinite;
+}
+@keyframes lp-snow {
+  0% {
+    transform: translate(0, -230px);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--lp-drift, 0px), 0);
+    opacity: 0;
+  }
+}
+
+.lp .lp-steam {
+  opacity: 0;
+  animation: lp-steam 7s ease-in-out infinite;
+}
+.lp .lp-steam--2 {
+  animation-delay: 2.3s;
+}
+.lp .lp-steam--3 {
+  animation-delay: 4.6s;
+}
+@keyframes lp-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  35% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+}
+
+.lp .lp-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lp-flicker 2.6s ease-in-out infinite;
+}
+@keyframes lp-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  40% {
+    transform: scale(0.94, 1.06);
+  }
+  70% {
+    transform: scale(1.03, 0.96);
+  }
+}
+
+@media (min-width: 768px) {
+  .lp .lp-stitch--hero {
+    left: 2rem;
+    right: 2rem;
+  }
+  .lp .lp-story {
+    padding: 4.5rem 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lp .lp-story__inner {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-areas: "eyebrow eyebrow" "title body";
+    column-gap: 4rem;
+    align-items: start;
+  }
+  .lp .lp-story__inner .lp-eyebrow {
+    grid-area: eyebrow;
+    margin: 0;
+  }
+  .lp .lp-story__title {
+    grid-area: title;
+  }
+  .lp .lp-story__body {
+    grid-area: body;
+    padding-top: 0.4rem;
+  }
+  .lp .lp-stitch--hero {
+    left: max(2rem, calc((100% - 1200px) / 2 + 2rem));
+    right: max(2rem, calc((100% - 1200px) / 2 + 2rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp .lp-btn {
+    transition: none;
+  }
+  /* Snow rests where it fell, steam is still, the flame does not flicker. */
+  .lp .lp-flake,
+  .lp .lp-steam,
+  .lp .lp-flame {
+    animation: none;
+  }
+  .lp .lp-steam {
+    opacity: 0.35;
+  }
+}

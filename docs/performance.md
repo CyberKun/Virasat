@@ -10,7 +10,7 @@ The default is Hindi Detailed notes. Use `--mode quick`, `--mode speech` or `--a
 
 ## What changed
 
-Explicit Hindi mode now caps Whisper at four CPU threads and respects lower settings. When all selected actions are additions or pours, compatible Windows installations can run the same local Qwen3-VL 2B weights with a smaller image token budget. This path uses the Ollama bundle’s llama-server executable and requires successful local model preflight. One temporary offline runner serves the selected frames on authenticated loopback. The application closes it after the draft, including on an inference error. This path does not pull weights.
+Explicit Hindi mode caps Whisper at four CPU threads and respects lower settings. When all selected actions are additions, pours or mixing, compatible Windows installations can run the same local Qwen3-VL 2B weights with a smaller image token budget. This path uses the Ollama bundle’s llama-server executable and requires successful local model preflight. One temporary offline runner serves the selected frames on authenticated loopback. The application closes it after the draft, including on an inference error. This path does not pull weights.
 
 The default Ollama route remains available for other actions, nonstandard installations and startup failures. Set `VIRASAT_COMPACT_VISION=0` to disable the temporary runner, especially if another loaded model leaves little free memory. If vision fails, speech notes remain available. Lower image detail can miss small actions. A match supports motion only.
 

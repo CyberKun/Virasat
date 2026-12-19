@@ -13,14 +13,15 @@ export function RecipePage() {
         <div className="empty">
           <h1 className="h2">No recipe in this tab yet</h1>
           <p className="lede lede--narrow">
-            Open your <Link to="/vault">family vault</Link> for saved recipes, upload a new video or watch the real recording.
+            A recipe made from a video lasts only for the tab it was made in. Create a new one, or open a copy you
+            saved in My cookbook.
           </p>
           <div className="cta-row cta-row--center">
             <Link to="/upload" className="btn btn--primary">
-              Upload your video
+              Create a recipe
             </Link>
-            <Link to="/recording" className="btn btn--secondary">
-              Watch the real recording
+            <Link to="/vault" className="btn btn--secondary">
+              Open My cookbook
             </Link>
           </div>
         </div>
