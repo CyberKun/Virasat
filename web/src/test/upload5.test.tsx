@@ -26,6 +26,49 @@ function open() {
 }
 
 describe("upload page modes", () => {
+  it("opts into Hindi and replays a screen label separately from the spoken step", async () => {
+    const user = userEvent.setup();
+    let language = "";
+    installFakeXhr(x => {
+      language = x.headers["X-Virasat-Language"];
+      x.finish(200, { ...realRecipe(), draft: "speech", measurements: [
+        {at: 22.5, confirmedAt: 23, ingredient: "Sugar", amount: "1/2", unit: "cup"},
+      ] });
+    });
+    durations.mockResolvedValue(35);
+    const { container } = open();
+    const hindi = screen.getByRole("checkbox", {name: /Hindi or Hinglish/});
+    expect(hindi).not.toBeChecked();
+    await user.click(hindi);
+    await user.upload(screen.getByLabelText("Choose a video"), clip("halwa.mp4"));
+    await user.click(screen.getByRole("button", {name: "Analyse video"}));
+    const labels = await screen.findByRole("region", { name: "On-screen measurements" });
+    expect(language).toBe("hi");
+    expect(within(labels).getByText("1/2 cup")).toBeVisible();
+    await user.click(within(labels).getByRole("button", {name: /Replay Sugar/}));
+    expect(container.querySelector("video")?.currentTime).toBe(22.5);
+    expect(screen.queryByText(/matching video evidence/)).toBeNull();
+  });
+
+  it("requests detailed notes and reports only steps with visual matches", async () => {
+    const user = userEvent.setup();
+    let mode = "";
+    installFakeXhr(x => {
+      mode = x.headers["X-Virasat-Mode"];
+      const recipe = realRecipe();
+      recipe.steps[0].evidence.push({source: "visual", at: 3, text: "Stirring"});
+      x.finish(200, {...recipe, draft: "matched"});
+    });
+    durations.mockResolvedValue(35);
+    open();
+    await user.click(screen.getByText("Other options"));
+    await user.click(screen.getByRole("radio", {name: /Detailed notes/}));
+    await user.upload(screen.getByLabelText("Choose a video"), clip("d.mp4"));
+    await user.click(screen.getByRole("button", {name: "Analyse video"}));
+    expect(await screen.findByText(/2 steps have matching video evidence/)).toBeVisible();
+    expect(mode).toBe("detailed");
+  });
+
   it("defaults to cooking notes and keeps the other modes behind a disclosure", async () => {
     const user = userEvent.setup();
     const sent: string[] = [];

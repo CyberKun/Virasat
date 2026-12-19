@@ -1,9 +1,10 @@
 """Extract narrated actions without requiring free-form model output."""
 import re
-from media.directions import classify, group_segments
+from time import monotonic
+from media.directions import amount_fragment, classify, group_segments, named_measurement
 from .engine import has_banned_claim
 from .cues import spoken_cue
-from .frame_budget import select_frames
+from .frame_budget import ACTION_WEIGHT, ranked_moments
 
 REPLAY = "Replay the cook's words to confirm this instruction."
 
@@ -43,7 +44,8 @@ def extract_steps(obs):
             continue
         info = classify(text)
         measured = info["measurement"] or re.search(r"\bequal parts\b", text, re.I)
-        if not (info["action"] or measured or re.search(r"\b(start with|measure)\b", text, re.I)):
+        if not (info["action"] or measured or (info["vague"] and amount_fragment(text))
+                or re.search(r"\b(start with|measure)\b", text, re.I)):
             continue
         if re.search(r"\bequal parts (?:here|there)\b", text, re.I) and any(
                 "equal parts" in s["instruction"].lower() for s in steps[-2:]):
@@ -60,7 +62,7 @@ def extract_steps(obs):
             step["question"] = "What should I look for before moving on?"
         elif info["vague"]:
             step["question"] = "How much did the cook mean here?"
-        elif measured:
+        elif measured and not named_measurement(text):
             step["question"] = "Which ingredients and amounts did the cook mean?"
         steps.append(step)
         if len(steps) == 30:
@@ -70,56 +72,150 @@ def extract_steps(obs):
     return steps
 
 
-def build(obs, folder, *, vision=True):
+def _kind(text):
+    if amount_fragment(text):
+        return "gesture"
+    verb = _spoken_action(text)
+    return verb if verb in ACTION_WEIGHT else None
+
+
+def _moments(obs, steps, limit):
+    """One image per step and speech segment, preferring different actions."""
+    links = {}
+    for step in steps:
+        verb = _kind(step["instruction"])
+        if not verb:
+            continue
+        for ev in step["evidence"]:
+            if _kind(ev["text"]) == verb:
+                links.setdefault(ev["at"], []).append((step, verb, ev["text"]))
+
+    selected, repeats = [], []
+    used_steps, used_segments, kinds = set(), set(), set()
+    def timing(pair):
+        segment, frame = pair
+        return min((abs(frame["at"] - label["at"] - 2)
+                    for label in obs.get("measurements", [])
+                    if segment["start"] <= label["at"] < segment["end"]
+                    and label["confirmedAt"] <= frame["at"] <= label["at"] + 3),
+                   default=float("inf"))
+
+    for segment, frame in sorted(ranked_moments(obs), key=timing):
+        at = segment["start"]
+        if at in used_segments:
+            continue
+        matches = [(step, verb) for step, verb, quote in links.get(at, [])
+                   if step["id"] not in used_steps and quote in segment["text"]]
+        if len(matches) != 1:
+            continue  # no unique step for this moment
+        step, verb = matches[0]
+        used_steps.add(step["id"])
+        used_segments.add(at)
+        (repeats if verb in kinds else selected).append((step, verb, frame))
+        kinds.add(verb)
+        if len(selected) == limit:
+            break
+    return (selected + repeats)[:limit]
+
+
+def _observe(observer, folder, frame):
+    from .engine import load_frames
+    from io import BytesIO
+    from PIL import Image
+
+    loaded = load_frames({"frames": [frame]}, folder, 1)
+    if not loaded:
+        return None
+    with Image.open(BytesIO(loaded[0]["bytes"])) as im:
+        im.thumbnail((280, 180))
+        # Hide the subtitle band so the model must use the pictured motion.
+        im = im.crop((0, 0, im.width, max(1, round(im.height * .8))))
+        buf = BytesIO()
+        im.save(buf, "JPEG")
+    result = observer("observe", "", [{"image": {"format": "jpeg", "source": {"bytes": buf.getvalue()}}}])
+    return result["frames"][0]
+
+
+def _matches(visible, verb):
+    from .brief import action
+    from .engine import quantity_units
+
+    if (not visible or len(visible) > 180 or has_banned_claim(visible) or quantity_units(visible)
+            or re.search(r"\d|\b(?:no|not|never|without|can't|cannot|don't|unclear|maybe|possibly|"
+                         r"ready|done|stop|avoid|unsure|might|uncertain)\b", visible, re.I)):
+        return False
+    # A gesture can support replay, never an amount. Do not interpret a
+    # static appearance as confirmation that a stopping point was reached.
+    extra = {"gesture": r"pointing|gesturing", "add": r"adding|sprinkling",
+             "reduce": r"reducing|thickening|evaporating"}
+    actions = {kind for kind, pattern in extra.items()
+               if re.search(r"\b(?:" + pattern + r")\b", visible, re.I)}
+    actions.update(filter(None, (action(word) for word in visible.split())))
+    return actions == {verb}
+
+
+def build(obs, folder, *, vision=True, detailed=False):
     from .engine import check_observations
     check_observations(obs)
     steps = extract_steps(obs)
     recipe = dict(title="Cooking notes", sample=False, steps=steps, draft="speech")
     if not vision or not obs["frames"]:
         return recipe
+    failed = False
+    models = None
     try:
-        from .brief import action
         from .ollama_local import LocalModels, settings
-        from .engine import load_frames
         from .strands_provider import StrandsProvider
-        from io import BytesIO
-        from PIL import Image
-        candidates = {}
-        for step in steps:
-            verb = _spoken_action(step["instruction"])
-            if verb not in {"mix", "pour", "knead", "roll", "chop"}:
+        cfg = settings(detailed=detailed)
+        limit = min(3 if detailed else 1, cfg["max_frames"])
+        if not limit:
+            return recipe
+        moments = _moments(obs, steps, limit)
+        if not moments:
+            return recipe
+        allowance = min(210 if detailed else 90, cfg["deadline"])
+        cfg.update(motion_only=True, num_ctx=min(4096, cfg["num_ctx"]), timeout=min(90, cfg["timeout"], allowance))
+        cfg["compact_pours"] = all(verb in ("add", "pour") for _, verb, _ in moments)
+        models = LocalModels(cfg)
+        observer = StrandsProvider(models, mode="native", brief=True, deadline=90)
+        until = monotonic() + allowance
+        longest = 0
+        for step, verb, frame in moments:
+            start = monotonic()
+            remaining = until - start
+            if remaining <= 0 or remaining < longest * 1.05:
+                break
+            observer.deadline = min(90, remaining)
+            try:
+                note = _observe(observer, folder, frame)
+            except ValueError:
+                # Empty or malformed answer for one image. Charge its time too.
+                failed = True
+                note = None
+            end = monotonic()
+            if end >= until:
+                failed = True
+                break
+            longest = max(longest, end - start)
+            if not note or note["quality"] == "unusable":
                 continue
-            for ev in step["evidence"]:
-                for s in obs["segments"]:
-                    if ev["at"] != s["start"] or _spoken_action(ev["text"]) != verb:
-                        continue
-                    for frame in obs["frames"]:
-                        if s["start"] <= frame["at"] <= s["end"]:
-                            candidates.setdefault(frame["at"], (step, verb))
-        eligible = [f for f in obs["frames"] if f["at"] in candidates]
-        selected = select_frames(dict(obs, frames=eligible), limit=1)
-        if not selected:
-            return recipe
-        frame = selected[0]
-        step, verb = candidates[frame["at"]]
-        loaded = load_frames({"frames":[frame]}, folder, 1)
-        if not loaded:
-            return recipe
-        with Image.open(BytesIO(loaded[0]["bytes"])) as im:
-            im.thumbnail((280,180))
-            buf = BytesIO()
-            im.save(buf, "JPEG")
-        cfg = dict(settings(), num_ctx=4096, timeout=90)
-        observer = StrandsProvider(LocalModels(cfg), mode="native", brief=True, deadline=90)
-        result = observer("observe", "", [{"image":{"format":"jpeg","source":{"bytes":buf.getvalue()}}}])
-        note = result["frames"][0]
-        visible = note["visible"].strip()
-        if (note["quality"] != "unusable" and len(visible) <= 180
-                and action(visible) == verb and not has_banned_claim(visible)):
+            visible = note["visible"].strip()
+            # A visible pour supports a narrated addition when a repeated
+            # ingredient label is aligned to that action. Never infer quantity.
+            pouring = (verb == "add" and visible == "Pouring" and any(
+                m["confirmedAt"] <= frame["at"] <= m["at"] + 3
+                for m in obs.get("measurements", [])))
+            if not pouring and not _matches(visible, verb):
+                continue
             step["evidence"].append(dict(source="visual", at=frame["at"], text=visible))
-            if step["cue"] == REPLAY:
+            if step["cue"] == REPLAY and verb != "gesture":
                 step["cue"] = "A nearby frame also suggests this action. Check the video for the stopping point."
             recipe["draft"] = "matched"
     except (RuntimeError, ValueError, ImportError, OSError, KeyError, IndexError):
+        failed = True
+    finally:
+        if models is not None:
+            models.close()
+    if failed and recipe["draft"] != "matched":
         recipe["draft"] = "vision-unavailable"
     return recipe

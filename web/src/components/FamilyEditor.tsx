@@ -9,6 +9,7 @@ import "./family-editor.css";
 export const LIMITS = { title: 2000, cook: 120, memory: 1000, step: 2000 } as const;
 
 interface Props {
+  winter?: boolean;
   original: Recipe;
   initial: FamilyEdits;
   onSave: (edits: FamilyEdits) => void;
@@ -91,7 +92,7 @@ function validate(original: Recipe, title: string, cook: string, memory: string,
  * Inline editor for family corrections. The original recipe, its evidence
  * and draft status are shown but never changed; only differences are saved.
  */
-export function FamilyEditor({ original, initial, onSave, onCancel }: Props) {
+export function FamilyEditor({ original, initial, onSave, onCancel, winter }: Props) {
   const uid = useId();
   const [title, setTitle] = useState(initial.title || original.title);
   const [cook, setCook] = useState(initial.cook);
@@ -282,7 +283,7 @@ export function FamilyEditor({ original, initial, onSave, onCancel }: Props) {
           { limit: LIMITS.step, multiline: true,
             hint: step.question ? "The video didn’t say. Leave blank if you don’t know." : undefined })}
 
-        <OriginalEvidence step={step} sample={original.sample} />
+        <OriginalEvidence step={step} sample={original.sample} winter={winter} />
 
         <nav className="feditor__nav" aria-label="Steps">
           <button type="button" className="btn btn--secondary" onClick={() => go(index - 1)}
@@ -312,16 +313,16 @@ export function FamilyEditor({ original, initial, onSave, onCancel }: Props) {
   );
 }
 
-function OriginalEvidence({ step, sample }: { step: Step; sample: boolean }) {
+function OriginalEvidence({ step, sample, winter }: { step: Step; sample: boolean; winter?: boolean }) {
   return (
     <section className="feditor__evidence" aria-label="Original evidence">
       <h4 className="feditor__evidence-title">Original evidence</h4>
       <ul className="feditor__evidence-list">
         {step.evidence.map((ev, i) => (
           <li key={`${ev.source}-${ev.at}-${i}`} className="feditor__evidence-item">
-            <SourceBadge source={ev.source} />
+            {winter && ev.source === "speech" ? <span>Hindi summary</span> : <SourceBadge source={ev.source} />}
             <span className="feditor__time">{formatTime(ev.at)}</span>
-            <q dir="auto">{ev.text}</q>
+            {winter ? <span dir="auto">{ev.text}</span> : <q dir="auto">{ev.text}</q>}
           </li>
         ))}
       </ul>

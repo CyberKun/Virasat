@@ -26,6 +26,7 @@ import math
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import uuid
 
 from .selection import HARD_MAX_FRAMES, SelectionConfig, select
@@ -60,6 +61,7 @@ class ExtractConfig:
     jpeg_quality: int = 85
     analysis_width: int = 128    # for sharpness and brightness
     thumb_width: int = 48        # for motion, change and duplicate tests
+    read_labels: bool = False
 
     @classmethod
     def from_env(cls) -> "ExtractConfig":
@@ -128,6 +130,11 @@ class _VideoSampler:
         self.next_t = 0.0
         self.times, self.thumbs, self.sharp, self.eligible, self.files = [], [], [], [], []
         self.rotation = None
+        self.ocr_samples = []
+        self.ocr_binary = None
+        if config.read_labels:
+            from .measurements import executable
+            self.ocr_binary = executable()
         self.decoded = 0
         self.last_time = 0.0
         self.fps = float(stream.average_rate) if stream.average_rate else 30.0
@@ -164,6 +171,19 @@ class _VideoSampler:
             self.out_size, self.an_size, self.th_size = self._sizes(
                 frame.width, frame.height, self.rotation)
         k = self.rotation
+        if self.ocr_binary and len(self.ocr_samples) < 120:
+            from .measurements import text_strip
+            # Inspect lower thirds before frame selection. Brief captions often
+            # occur on static shots discarded by the motion selector.
+            width, height = (frame.height, frame.width) if k % 2 else (frame.width, frame.height)
+            if height <= 2 * width:
+                h = max(80, round(960 * height / width))
+                dims = (h, 960) if k % 2 else (960, h)
+                rgb = frame.reformat(*dims, format="rgb24", interpolation="AREA").to_ndarray()
+                band = self.Image.fromarray(np.rot90(rgb, k)[-h//5:]).convert("L")
+                strip = text_strip(band)
+                if strip is not None:
+                    self.ocr_samples.append((round(t, 2), strip))
         big = frame.reformat(*self.out_size, format="rgb24", interpolation="AREA").to_ndarray()
         small = frame.reformat(*self.an_size, format="rgb24", interpolation="AREA").to_ndarray()
         tiny = frame.reformat(*self.th_size, format="rgb24", interpolation="AREA").to_ndarray()
@@ -368,16 +388,68 @@ def extract(path: Path, workdir: Path, *, transcriber=None, config: ExtractConfi
         segments = _transcribe(np, audio, duration, transcriber)
         picks = select(sampler.times, np.stack(sampler.thumbs), sampler.sharp,
                        sampler.eligible, segments, duration, config.selection)
+        labels = []
+        captions = []
+        if sampler.ocr_samples:
+            from .measurements import scan
+            try:
+                labels = scan(sampler.ocr_binary, sampler.ocr_samples, captions=captions)
+            except (OSError, subprocess.SubprocessError, ValueError, KeyError):
+                log.warning("Local label reading unavailable. Continuing with spoken notes.")
+        indices = _label_picks(sampler, labels, picks, config.selection.budget(), segments)
         frames = []
-        for pick in picks[:HARD_MAX_FRAMES]:
-            src = sampler.files[pick.index]
+        for index in indices:
+            src = sampler.files[index]
             dest = workdir / src.name
             if dest.resolve().parent != workdir:
                 raise RuntimeError("Frame path escaped workdir")
             os.replace(src, dest)
-            frames.append({"at": min(sampler.times[pick.index], duration), "path": src.name})
+            frames.append({"at": min(sampler.times[index], duration), "path": src.name})
         log.info("Extracted %.2fs, %d segments, %d of %d samples kept",
                  duration, len(segments), len(frames), len(sampler.times))
-        return {"duration": duration, "segments": segments, "frames": frames}
+        result = {"duration": duration, "segments": segments, "frames": frames}
+        if labels:
+            result["measurements"] = labels
+        if captions:
+            result["captions"] = captions
+        return result
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def _label_picks(sampler, labels, picks, budget, segments):
+    """Reserve part of the budget for motion after the ingredient is introduced."""
+    reserved = []
+    from .directions import classify
+    from .selection import thumb_distance
+
+    def moving(i):
+        if not i:
+            return False
+        height = max(1, int(len(sampler.thumbs[i]) * .8))
+        return thumb_distance(sampler.thumbs[i][:height], sampler.thumbs[i-1][:height]) >= 2
+    additions = []
+    for segment in segments if labels else ():
+        info = classify(segment["text"])
+        if info["action"] in ("add", "pour") and not info["negated"]:
+            additions.append(segment)
+    # The verifier spends at most one image per speech window. Give distinct
+    # spoken additions first choice before retaining a second label in one.
+    first, remaining, seen = [], [], set()
+    for label in labels:
+        key = next((s["start"] for s in additions if s["start"] <= label["at"] < s["end"]), None)
+        if key is not None and key not in seen:
+            first.append(label)
+            seen.add(key)
+        else:
+            remaining.append(label)
+    for label in first + remaining:
+        if len(reserved) >= max(1, budget // 2):
+            break
+        start = label["at"]
+        choices = [i for i, t in enumerate(sampler.times)
+                   if sampler.eligible[i] and label["confirmedAt"] <= t <= start + 3 and moving(i)]
+        if choices:
+            reserved.append(min(choices, key=lambda i: abs(sampler.times[i] - start - 2)))
+    indices = dict.fromkeys(reserved + [pick.index for pick in picks])
+    return sorted(list(indices)[:min(budget, HARD_MAX_FRAMES)])

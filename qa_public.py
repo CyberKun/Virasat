@@ -1,0 +1,84 @@
+"""Public static build smoke test. Uses disposable Edge profiles and keeps no user data."""
+from pathlib import Path
+import re
+import sys
+from playwright.sync_api import sync_playwright
+
+base = sys.argv[1].rstrip("/") + "/"
+out = Path("private/qa") / sys.argv[2]
+out.mkdir(parents=True, exist_ok=True)
+
+
+def exercise(browser, width, height):
+    mobile = width < 600
+    page = browser.new_page(viewport=dict(width=width, height=height), is_mobile=mobile, has_touch=mobile)
+    errors, clips = [], []
+    page.set_default_timeout(10000)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("response", lambda r: errors.append(r.status) if r.status >= 400 else None)
+    page.on("request", lambda r: clips.append(r.url) if r.url.endswith(".mp4") else None)
+
+    def click(role, name):
+        element = page.get_by_role(role, name=name, exact=isinstance(name, str))
+        element.tap() if mobile else element.click()
+
+    def check(name):
+        page.wait_for_load_state("networkidle")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
+        assert not errors, errors
+        page.screenshot(path=out / f"{width}-{name}.png", animations="disabled")
+        print(width, name, "OK", flush=True)
+
+    page.goto(base, wait_until="networkidle")
+    check("home")
+    click("button", "Reduced")
+    page.get_by_text("The spatula leaves a trail.").wait_for()
+    click("link", "Explore gajar ka halwa")
+    page.get_by_text("Step 6 of 14").wait_for()
+    check("winter")
+    assert page.get_by_role("link", name=re.compile("YouTube · 1:38")).get_attribute("href").endswith("&t=98s")
+    page.locator("summary").first.click()
+    assert page.locator(".label-readings li").count() == 7
+    check("amounts")
+    page.locator("summary").first.click()
+    click("button", "Cook along")
+    if mobile:
+        click("button", "Next →")
+    else:
+        page.keyboard.press("ArrowRight")
+    page.get_by_text("Step 7 of 14").wait_for()
+    click("button", "Leave cook along")
+    click("button", re.compile("^Step 8:"))
+    check("sugar")
+    page.get_by_role("textbox").fill("Family test note")
+    click("button", "Review & save family copy")
+    page.get_by_label("Recipe title", exact=True).fill("QA halwa")
+    click("button", "Save corrections")
+    page.wait_for_url("**?view=vault/*")
+    page.reload(wait_until="networkidle")
+    click("link", "Vault")
+    click("link", "QA halwa")
+    click("button", re.compile("^Step 8:"))
+    page.get_by_text("Family test note", exact=True).wait_for()
+    check("saved")
+    assert not clips, clips
+    click("link", "Try the pan check")
+    click("button", re.compile("Example: too wet"))
+    page.get_by_text("Not yet. Keep going.").wait_for()
+    click("button", re.compile("Example: ready"))
+    click("button", "Go to next step")
+    page.get_by_text("Step 3 of 3").wait_for()
+    check("demo")
+    click("link", "Real clip")
+    page.wait_for_function("document.querySelector('.recipe__media video')?.currentTime > 67")
+    click("button", "← Back")
+    page.wait_for_function("document.querySelector('.recipe__media video').currentTime < 67")
+    check("recording")
+    page.close()
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(channel="msedge", headless=True)
+    for dimensions in [(390, 844), (1366, 768), (320, 680)]:
+        exercise(browser, *dimensions)
+    browser.close()

@@ -266,3 +266,14 @@
     min-width: 16rem;
   }
 }
+
+.upload5__hindi {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  margin: 1rem 0;
+  cursor: pointer;
+  font-weight: 650;
+}
+.upload5__hindi input { accent-color: var(--forest); }
+.upload5__hindi small { display: block; font-weight: 400; font-size: .95rem; }

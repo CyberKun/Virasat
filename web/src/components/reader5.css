@@ -106,3 +106,105 @@
     width: auto;
   }
 }
+
+.andaaza-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .75rem;
+  font: 600 1.4rem/1.25 var(--serif);
+  color: var(--forest);
+  margin: 0;
+}
+.andaaza-title span { font: 500 1rem/1.5 system-ui; color: #91401d; }
+.andaaza-quote { margin: .6rem 0 0; overflow-wrap: anywhere; }
+.andaaza-replay {
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  color: #8a3816;
+  min-height: 44px;
+  padding: 0;
+  cursor: pointer;
+}
+.question .question__label { margin: 1rem 0 .35rem; }
+.andaaza-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .45rem;
+  margin: .7rem 0;
+}
+.andaaza-options button {
+  border: 1px solid #967955;
+  border-radius: var(--radius-sm);
+  min-height: 44px;
+  background: #fffdf8;
+  color: var(--forest);
+  font: inherit;
+  cursor: pointer;
+}
+.andaaza-options button:hover { border-color: var(--forest); }
+.cooking-captions { margin: 1rem 0; border-left: 3px solid #91401d; padding-left: 1rem; }
+.cooking-captions > div { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; }
+.cooking-captions > div span { font-weight: 600; overflow-wrap: anywhere; }
+.cooking-captions time { font-variant-numeric: tabular-nums; }
+.winter-hero { align-items: center; }
+.winter-hero .hero__more { align-self: start; }
+.winter-hero .hero__more > p { margin-bottom: 1rem; }
+.winter-hero .hero__more .fineprint { margin-top: 1rem; }
+.winter-pan { grid-area: moment; text-align: center; margin: 0; color: var(--forest); }
+.winter-pan svg { display: block; width: min(100%, 26rem); margin: auto; filter: drop-shadow(0 14px 11px #49291622); }
+.winter-pan figcaption { font: 550 clamp(1.1rem, 2vw, 1.4rem)/1.4 var(--serif); }
+.winter-pan [role=group] { display: inline-flex; margin: .8rem auto .3rem; border: 1px solid var(--forest); border-radius: 2rem; overflow: hidden; }
+.winter-pan button { background: transparent; color: var(--forest); border: 0; padding: .6rem 1.4rem; min-height: 44px; font: 600 1rem var(--sans); cursor: pointer; }
+.winter-pan button:focus-visible { outline-offset: -5px; }
+.winter-pan button[aria-pressed=true] { color: white; background: var(--forest); }
+.winter-pan small { display: block; color: var(--ink-2); }
+.winter-summary { margin: 1rem 0; color: var(--ink-2); line-height: 1.65; }
+.winter-watch { display: inline-block; color: var(--terracotta-dark); font-weight: 600; font-size: 1rem; padding: .4rem 0; }
+.winter-side svg { display: block; width: min(100%, 14rem); margin: auto; }
+.reader5 .stepper--long { flex-direction: column; align-items: flex-start; gap: .4rem; }
+.reader5 .stepper--long ol { width: 100%; gap: .35rem; }
+.reader5 .stepper--long .stepper__label { white-space: nowrap; }
+.reader5 .stepper--long + .step { animation: none; }
+.reader5 .stepper--long ol:has(> li:nth-child(14):last-child) { max-width: 22rem; }
+.reader5 .step__instruction { scroll-margin-top: 1rem; }
+html:has(.step-nav) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+@media(max-width: 760px) {
+  .reader5 .stepper--long { margin-block: .75rem; }
+  .reader5 .stepper--long ol { gap: .23rem; }
+  .reader5 .stepper--long .stepper__label { position: absolute; clip-path: inset(50%); }
+  .reader5 .label-readings li { grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .4rem; }
+  .reader5 .label-readings .winter-watch { grid-column: 1/-1; justify-self: start; }
+  .winter-pan svg { width: min(74vw, 17rem); }
+  .winter-hero .hero__more .cta-row { margin-top: .5rem; }
+}
+@media(max-width: 365px) {
+  .site-header .site-header__inner { gap: .35rem; }
+  .site-header .site-nav a { padding-inline: .35rem; white-space: nowrap; }
+  .site-header .brand { gap: .3rem; }
+  .reader5:has(.stepper--long) { padding-top: .65rem; }
+  .reader5:has(.stepper--long) .recipe__head { gap: .4rem; }
+  .reader5:has(.stepper--long) .family-actions > a[href*="vault"] { display: none; }
+  .reader5:has(.stepper--long) .draft-note { margin-top: .4rem; padding: .45rem .6rem; }
+  .reader5:has(.stepper--long) .recipe__subtitle { font-size: .95rem; }
+  .reader5:has(.stepper--long) .tag { letter-spacing: .04em; }
+}
+.andaaza-options button[aria-pressed=true] { background: var(--forest); color: white; }
+.andaaza-options button[aria-pressed=true]::before { content: "✓ "; }
+.question .btn { margin: .5rem 0; max-width: 100%; white-space: normal; }
+
+.label-readings details { padding: .85rem 0; border-block: 1px solid var(--line); }
+.label-readings summary { cursor: pointer; font: 600 1.2rem var(--serif); color: var(--forest); }
+.label-readings ul { margin: .6rem 0 0; padding: 0; }
+.label-readings li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) auto;
+  align-items: center;
+  gap: .65rem;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+  padding: .3rem 0;
+}
+.label-readings time { font-variant-numeric: tabular-nums; }

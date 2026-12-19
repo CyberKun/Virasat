@@ -27,9 +27,13 @@ def generate(model, role, system, content):
         images = [c for c in content if "image" in c]
         if len(images) != 1:
             raise ValueError("Brief observation requires one frame")
-        if hasattr(model, "update_config"):
-            model.update_config(max_tokens=BRIEF_TOKENS)
-        description = _run(lambda: answer("What cooking action is visible? Answer in one short sentence. If unclear say unclear.", images))
+        from .ollama_local import MotionModel
+        if isinstance(model, MotionModel):
+            description = model.classify(images[0]["image"]["source"]["bytes"])
+        else:
+            if hasattr(model, "update_config"):
+                model.update_config(max_tokens=BRIEF_TOKENS)
+            description = _run(lambda: answer("What cooking action is visible? Answer in one short sentence. If unclear say unclear.", images))
         if not description:
             raise ValueError("No visual observation")
         quality = "unusable" if _UNSURE.search(description) else "limited"

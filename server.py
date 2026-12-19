@@ -61,8 +61,10 @@ class Handler(BaseHTTPRequestHandler):
                             out.write(chunk)
                             left -= len(chunk)
                     mode = self.headers.get("X-Virasat-Mode", "quick")
-                    core.require(mode in ("quick", "speech", "full"))
-                    result = core.analyze(path, root, mode=mode)
+                    core.require(mode in core.ANALYSIS_MODES)
+                    language = self.headers.get("X-Virasat-Language", "auto")
+                    core.require(language in ("auto", "hi"))
+                    result = core.analyze(path, root, mode=mode, hindi=language == "hi")
                 else:
                     import base64
                     body = json.loads(self.rfile.read(int(size)))

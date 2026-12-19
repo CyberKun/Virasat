@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FamilyEntry } from "../lib/family";
 import { Link } from "../lib/router";
+import { publicDemo } from "../lib/site";
 import { VaultError, readVault, removeEntry, type VaultReport } from "../lib/vault";
 import { SpoonSpot } from "../illustrations/Spot";
 import "./vault.css";
@@ -19,6 +20,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "
 
 /** An honest label for where the recipe came from and how complete it is. */
 function sourceLabel(entry: FamilyEntry): { text: string; tone: "draft" | "recording" | "recipe" } {
+  if (entry.source === "winter") return { text: "Winter recipe", tone: "recording" };
   if (entry.source === "recording") return { text: "Recorded example", tone: "recording" };
   if (entry.original.draft) return { text: "Cooking notes · draft", tone: "draft" };
   return { text: "Recipe from your video", tone: "recipe" };
@@ -80,9 +82,9 @@ export function VaultPage() {
           Your family cookbook
         </h1>
         <p className="vault__privacy">
-          Saved recipes stay <strong>in this browser only</strong>, as text: titles, steps, family corrections and
-          notes. Videos are never kept here, so open the original file again to rewatch. Clearing this site’s data or
-          using private browsing removes the vault.
+          Saved recipes stay <strong>in this browser only</strong>. Videos are never kept here.
+          {publicDemo ? " Winter notes link to YouTube. The pasta clip is included in the demo." :
+            " Reopen your original file to watch an upload again."} Clearing this site’s data removes saved copies.
         </p>
       </header>
 
@@ -109,9 +111,10 @@ export function VaultPage() {
             cook.
           </p>
           <div className="cta-row cta-row--center">
-            <Link to="/upload" className="btn btn--primary">
+            {publicDemo && <Link to="/winter" className="btn btn--primary">Open gajar ka halwa</Link>}
+            {!publicDemo && <Link to="/upload" className="btn btn--primary">
               Upload your video
-            </Link>
+            </Link>}
             <Link to="/recording" className="btn btn--secondary">
               See the real recording
             </Link>

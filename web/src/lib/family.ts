@@ -19,7 +19,7 @@ export interface FamilyEntry {
   version: 1;
   id: string;
   updatedAt: number;
-  source: "upload" | "recording";
+  source: "upload" | "recording" | "winter";
   original: Recipe;
   edits: FamilyEdits;
 }
@@ -45,7 +45,7 @@ function object(value: unknown): Record<string, unknown> {
 /** Whitelist text fields. Never persist attached files, object URLs or extra properties. */
 export function parseFamilyEntry(input: unknown): FamilyEntry {
   const data = object(input);
-  requireValid(data.version === 1 && (data.source === "upload" || data.source === "recording"));
+  requireValid(data.version === 1 && (data.source === "upload" || data.source === "recording" || data.source === "winter"));
   const id = field(data.id, 100);
   requireValid(/^[a-zA-Z0-9_-]+$/.test(id));
   const updatedAt = data.updatedAt;

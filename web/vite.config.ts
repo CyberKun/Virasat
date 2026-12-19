@@ -11,7 +11,8 @@ const api = {
   proxyTimeout: 0,
 };
 
-export default defineConfig({
+export default defineConfig(({mode}) => ({
+  publicDir: mode === "pages" ? false : "public",
   plugins: [react()],
   server: { host: "127.0.0.1", port: 5173, proxy: { "/api": api } },
   preview: { host: "127.0.0.1", port: 4173, proxy: { "/api": api } },
@@ -20,4 +21,4 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     css: false,
   },
-});
+} as import("vite").UserConfig));

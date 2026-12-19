@@ -696,6 +696,39 @@ def _measurement(toks):
     return False
 
 
+_INGREDIENTS = COUNTABLE | S(
+    "ghee", "milk", "doodh", "sugar", "cheeni", "salt", "namak", "gud", "gur", "jaggery",
+    "oil", "tel", "water", "paani", "rice", "chawal", "flour", "atta", "maida", "butter",
+    "besan", "sooji", "suji", "khoya", "mawa", "til", "haldi", "masala", "badam", "kaju",
+    "घी", "दूध", "चीनी", "नमक", "गुड़", "तेल", "पानी", "चावल", "आटा", "मैदा", "मक्खन",
+    "बेसन", "सूजी", "खोया", "मावा", "तिल", "हल्दी", "मसाला", "बादाम", "काजू")
+
+
+def amount_fragment(text):
+    """A short ingredient phrase can point to an amount without naming an action."""
+    words = tokens(text.rstrip(".!। "))
+    if words and words[0] in S("bas", "बस", "sirf", "सिर्फ"):
+        words = words[1:]
+    if len(words) == 3 and words[1] in SA:
+        words.pop(1)
+    return len(words) == 2 and words[0] in VAGUE and words[1] in _INGREDIENTS
+
+
+def named_measurement(text):
+    """Only suppress clarification when the quantity is tied to an ingredient."""
+    words = tokens(text)
+    for i, word in enumerate(words):
+        if not (_is_number(words, i) or word in ARTICLE):
+            continue
+        if _nxt(words, i) in COUNTABLE:
+            return True
+        if _nxt(words, i) in UNITS:
+            offset = 3 if _nxt(words, i, 2) == "of" else 2
+            if _nxt(words, i, offset) in _INGREDIENTS:
+                return True
+    return False
+
+
 def _vague(toks):
     for i, t in enumerate(toks):
         n = _nxt(toks, i)

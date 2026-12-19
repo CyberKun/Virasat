@@ -1,9 +1,10 @@
 import { FamilyBook } from "../components/FamilyBook";
 import observations from "../../../evaluation/pasta-75.json";
-import { RECORDING_NOTES_KEY, RECORDING_SRC, RECORDING_START_STEP, RecordingCredit, recording } from "../lib/recording";
+import { RECORDING_NOTES_KEY, useRecordingUrl, RECORDING_START_STEP, RecordingCredit, recording } from "../lib/recording";
 
 /** /recording: the real pasta excerpt, opened at the matched step (68.43 s). */
 export function RecordingPage() {
+  const clipUrl = useRecordingUrl();
   const evidence = recording.steps.find(s => s.id === RECORDING_START_STEP)?.evidence;
   const spoken = evidence?.find(e => e.source === "speech");
   const seen = evidence?.find(e => e.source === "visual");
@@ -11,7 +12,7 @@ export function RecordingPage() {
     <FamilyBook
       source="recording"
       recipe={recording}
-      videoUrl={RECORDING_SRC}
+      videoUrl={clipUrl}
       initialStepId={RECORDING_START_STEP}
       notesKey={RECORDING_NOTES_KEY}
       subtitle="Homemade pasta · real recording"

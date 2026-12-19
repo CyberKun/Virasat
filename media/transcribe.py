@@ -16,10 +16,12 @@ Configuration (environment variables, all optional):
   VIRASAT_WHISPER_BEAM     beam size, default 5 (1 is faster)
   VIRASAT_WHISPER_PROMPT   optional initial prompt, e.g. Hinglish vocabulary
   VIRASAT_WHISPER_WORDS    "0" disables word timestamps (faster, coarser)
+  VIRASAT_HINDI_MODEL      optional local weights for the Hindi upload option
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+import re
 import os
 from pathlib import Path
 import threading
@@ -106,6 +108,65 @@ def load_model(config: WhisperConfig):
         return model
 
 
+def hindi_config():
+    """Prefer the dedicated offline Hindi weights without changing other uploads."""
+    base = WhisperConfig.from_env()
+    local = MEDIA_DIR / "models" / "hindi-small"
+    model = os.getenv("VIRASAT_HINDI_MODEL") or (
+        str(local) if (local / "model.bin").is_file() else base.model)
+    return replace(base, model=model, language="hi", beam_size=min(base.beam_size, 3),
+                   cpu_threads=min(base.cpu_threads, 4))
+
+
+def _windows(audio):
+    """Cut near a low-energy break, keeping the source clock and every sample."""
+    import numpy as np
+    start = 0
+    hop = SAMPLE_RATE // 20
+    while start < len(audio):
+        end = len(audio)
+        if end - start > 14 * SAMPLE_RATE:
+            lo = start + 8 * SAMPLE_RATE
+            region = audio[lo:start + 12 * SAMPLE_RATE].reshape(-1, hop)
+            energy = np.mean(region ** 2, axis=1)
+            end = lo + (int(np.argmin(energy[:-1] + energy[1:])) + 1) * hop
+        yield start, end
+        start = end
+
+
+def _bad_window(text, prompt):
+    tokens = re.findall(r"[\w\u0900-\u0963]+", text.casefold())
+    vocabulary = re.findall(r"[\w\u0900-\u0963]+", (prompt or "").casefold())
+    if not tokens or not re.search(r"[A-Za-zअ-ह]", text):
+        return True
+    if len(tokens) >= 3 and set(tokens).issubset(vocabulary):
+        return True
+    return bool(re.search(r"(.{1,48}?)\1{3,}", text))
+
+
+def _hindi(model, audio, config):
+    """Decode independently to keep bad timestamps or repetitions local to a window."""
+    import numpy as np
+    out = []
+    for start, end in _windows(audio):
+        chunk = audio[start:end]
+        if np.max(np.abs(chunk)) < 0.001:
+            continue
+        for prompt in (config.initial_prompt or "भारतीय व्यंजन। दूध, घी, चीनी, मेवे, कप, चम्मच।", None):
+            segments, _ = model.transcribe(
+                chunk, language="hi", task="transcribe", beam_size=min(config.beam_size, 3),
+                temperature=0.0, condition_on_previous_text=False, vad_filter=False,
+                without_timestamps=True, word_timestamps=False, initial_prompt=prompt,
+                max_new_tokens=224)
+            parts = [s.text.strip() for s in segments if s.no_speech_prob < 0.6 and s.avg_logprob > -1.0]
+            text = " ".join(parts).strip()
+            if _bad_window(text, prompt):
+                continue
+            out.append(dict(start=start / SAMPLE_RATE, end=end / SAMPLE_RATE, text=text))
+            break
+    return out
+
+
 class FasterWhisperTranscriber:
     """Callable transcriber: 16 kHz mono float32 audio -> raw segment dicts.
 
@@ -120,6 +181,14 @@ class FasterWhisperTranscriber:
         model = load_model(self.config)
         c = self.config
         try:
+            if c.language == "hi":
+                # The larger speech model competes with local vision for RAM.
+                # Release the cache entry before Ollama starts on this upload.
+                try:
+                    return _hindi(model, audio, c)
+                finally:
+                    with _lock:
+                        _models.pop((c.model, c.device, c.compute_type, c.cpu_threads), None)
             segments, _info = model.transcribe(
                 audio,
                 language=c.language,

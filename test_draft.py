@@ -12,6 +12,35 @@ def clip(*lines):
 
 
 class DraftTests(unittest.TestCase):
+    def test_andaaza_preserves_spoken_amounts(self):
+        for line in ("Bas itni si cheeni.", "बस इतनी सी चीनी।", "Itna sa ghee.",
+                     "Ab isme thoda sa ghee daal do.", "थोड़ा सा गुड़।", "Bas itni si chini."):
+            with self.subTest(line=line):
+                obs = clip(line)
+                step, = core.validate(draft.build(obs, Path(".")), obs)["steps"]
+                self.assertEqual(step["instruction"], line)
+                self.assertEqual(step["evidence"], [dict(source="speech", at=0, text=line)])
+                self.assertIn("How much", step["question"])
+        for line in ("Bas itni si baat.", "Itna sa.", "Thodi der.", "Itna sa ghee?"):
+            with self.assertRaises(draft.NoDirections):
+                draft.extract_steps(clip(line))
+
+    def test_after_reduction(self):
+        for line, cue in (
+            ("Doodh sookhne ke baad hi cheeni daalna.", "Doodh sookhne ke baad hi"),
+            ("दूध सूखने के बाद ही चीनी डालना।", "दूध सूखने के बाद ही"),
+            ("Jab doodh sookh jaaye tab cheeni daal dena.", "Jab doodh sookh jaaye"),
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(draft.extract_steps(clip(line))[0]["cue"], cue)
+        self.assertIsNone(draft.spoken_cue("Do minute ke baad cheeni daalna."))
+
+    def test_specific_quantity_needs_no_question(self):
+        for line in ("Add two cups of milk.", "Do cup doodh daalo.", "दो कप दूध डालो।"):
+            self.assertNotIn("question", draft.extract_steps(clip(line))[0])
+        for line in ("Add two cups.", "Two cups of each.", "Add two cups of milk and some sugar."):
+            self.assertIn("question", draft.extract_steps(clip(line))[0])
+
     def test_split_negative_preserves_words_and_timing(self):
         obs = clip("Abhi cheeni", "mat daalna")
         steps = core.validate(draft.build(obs, Path(".")), obs)["steps"]
