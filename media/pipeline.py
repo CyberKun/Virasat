@@ -81,7 +81,7 @@ def _import_runtime():
         from PIL import Image
     except ImportError as exc:
         raise RuntimeError("Media dependencies missing. Install media/requirements.txt "
-                           "(see media/HANDOFF.md).") from exc
+                           "(see docs/dev-log/media/HANDOFF.md).") from exc
     return av, np, Image
 
 

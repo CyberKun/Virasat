@@ -3,6 +3,7 @@ import type { PointerEvent, ReactNode } from "react";
 import type { Recipe } from "../lib/api";
 import type { FamilyEntry } from "../lib/family";
 import { formatTime } from "../lib/media";
+import { Link } from "../lib/router";
 import { Checkpoint } from "./Checkpoint";
 import { EvidenceDrawer, SourceBadge } from "./Evidence";
 import { QuestionNote } from "./QuestionNote";
@@ -268,7 +269,11 @@ export function RecipeView({ recipe, videoUrl, initialStepId, recordingCredit, n
         <div className="wrap family-story">
           {family.edits.cook && <p><strong>From the kitchen of {family.edits.cook}</strong></p>}
           {family.edits.memory && <p className="serif">{family.edits.memory}</p>}
-          {!videoUrl && !winter && <p className="fineprint">Only the text was saved. Timestamps refer to your original video.</p>}
+          {!videoUrl && !winter && <p className="fineprint">Only the text was saved.{" "}
+            {family.source === "recording"
+              ? <Link to="/walkthrough">Replay the walkthrough</Link>
+              : "Timestamps refer to your original video."}
+          </p>}
         </div>
       )}
 

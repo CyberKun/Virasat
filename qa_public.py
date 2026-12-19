@@ -15,17 +15,21 @@ def exercise(browser, width, height):
     page = browser.new_page(viewport=dict(width=width, height=height), is_mobile=mobile, has_touch=mobile,
                             reduced_motion="reduce")
     errors, clips = [], []
-    page.set_default_timeout(10000)
+    page.set_default_timeout(30000)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.status) if r.status >= 400 else None)
     page.on("request", lambda r: clips.append(r.url)
-            if r.resource_type == "media" or "/api/" in r.url else None)
+            if (r.resource_type == "media" and not r.url.startswith("blob:"))
+            or r.url.endswith((".mp4", ".vtt", ".webm")) or "/api/" in r.url else None)
 
     def check(name):
         page.wait_for_load_state("networkidle")
         page.evaluate("document.fonts.ready")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
         assert not errors, errors
+        # The public host can inject a blank 1px frame outside the React app.
+        for frame in page.locator("iframe").all():
+            assert frame.evaluate("f => !f.closest('#root') && !f.src && f.offsetWidth<=1 && f.offsetHeight<=1")
         page.screenshot(path=out / f"{width}-{name}.png", animations="disabled")
         print(width, name, "OK", flush=True)
 
@@ -33,11 +37,14 @@ def exercise(browser, width, height):
     check("home")
     for link in page.get_by_role("link").all():
         assert not re.search(r"(?:view=|/)(?:winter|demo|recording)(?:$|[#?])", link.get_attribute("href"))
-    assert not page.locator("video,iframe").count()
+    assert not page.locator("video").count()
+    assert not clips
+    assert not re.search(r"pasta|Laura|halwa", page.locator("main").inner_text(), re.I)
     credits = page.get_by_role("link", name="Credits and licenses")
     notice = page.request.get(credits.evaluate("link => link.href"))
     assert notice.ok
-    for attribution in ("Virasat contributors", "react-dom", "@fontsource-variable/fraunces"):
+    for attribution in ("Virasat contributors", "react-dom", "@fontsource-variable/fraunces",
+                        "Northampton Community Television", "CC BY 3.0"):
         assert attribution in notice.text(), attribution
     brand = page.get_by_role("banner").get_by_role("link", name="Virasat, home")
     nav = page.get_by_role("navigation", name="Main")
@@ -62,7 +69,7 @@ def exercise(browser, width, height):
     for route in ("winter", "demo", "recording"):
         page.goto(base + "?view=" + route, wait_until="networkidle")
         page.get_by_role("heading", name=re.compile("retired")).wait_for()
-        assert not page.locator("video,iframe").count()
+        assert not page.locator("video,#root iframe").count()
     page.goto(base + "?view=recipe", wait_until="networkidle")
     page.get_by_role("link", name="View setup on GitHub").wait_for()
     assert not page.locator("video,input[type=file]").count()
@@ -93,6 +100,37 @@ def exercise(browser, width, height):
         page.reload(wait_until="networkidle")
         page.get_by_text("Nothing saved yet").wait_for()
     assert not clips, clips
+    nav.get_by_text("Home").click()
+    page.get_by_role("link", name="See how it works").click()
+    page.wait_for_url(base + "?view=walkthrough")
+    page.get_by_role("link", name="CC BY 3.0").wait_for()
+    player = page.locator("video")
+    player.wait_for()
+    page.wait_for_function("""() => {
+        const v = document.querySelector('video');
+        return v.readyState >= 2 && v.textTracks[0]?.cues?.length && Math.abs(v.currentTime-30.88)<.1;
+    }""")
+    page.locator(".tour__times button").first.click()
+    page.wait_for_function("document.querySelector('video').currentTime > 31.1", timeout=8000)
+    page.get_by_role("button", name="Watch the action").click()
+    page.wait_for_function("Math.abs(document.querySelector('video').currentTime-68.43)<.1")
+    page.get_by_text("stirring", exact=True).wait_for()
+    check("walkthrough")
+    page.get_by_role("button", name="Add your note").click()
+    page.get_by_role("button", name="0:45").click()
+    page.wait_for_function("document.querySelector('video').currentTime > 45.7", timeout=8000)
+    player.evaluate("v=>v.pause()")
+    page.get_by_role("textbox").fill("Two cups of each flour")
+    check("answer")
+    page.get_by_role("button", name="Save to My cookbook").click()
+    page.wait_for_url(base + "?view=vault/*")
+    page.reload(wait_until="networkidle")
+    assert not page.locator("video").count()
+    page.get_by_role("button", name=re.compile("^Step 3:")).click()
+    page.get_by_text("Two cups of each flour", exact=True).first.wait_for()
+    check("saved")
+    assert base + "laura-pasta.mp4" in clips
+    assert all(url in (base + "laura-pasta.mp4", base + "laura-en.vtt") for url in clips), clips
     assert not errors, errors
     page.close()
 

@@ -225,14 +225,14 @@
       "cue": "The labels show ½ cup sugar and ½ tsp cardamom. Watch how the moisture changes as the sugar melts.",
       "evidence": [
         {
-          "source": "speech",
-          "at": 128.8,
-          "text": "चीनी डालें। स्क्रीन पर 1/2 कप चीनी और 1/2 छोटा चम्मच इलायची पाउडर।"
-        },
-        {
           "source": "visual",
           "at": 121.45,
           "text": "Pouring"
+        },
+        {
+          "source": "speech",
+          "at": 128.8,
+          "text": "चीनी डालें। स्क्रीन पर 1/2 कप चीनी और 1/2 छोटा चम्मच इलायची पाउडर।"
         }
       ]
     },

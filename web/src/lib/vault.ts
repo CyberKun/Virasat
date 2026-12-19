@@ -15,6 +15,11 @@ import { parseFamilyEntry, type FamilyEntry } from "./family";
 
 export const VAULT_PREFIX = "virasat:family:v1:";
 
+export function entryId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 const ID = /^[a-zA-Z0-9_-]{1,100}$/;
 
 export type VaultErrorKind = "blocked" | "quota" | "invalid" | "unknown";

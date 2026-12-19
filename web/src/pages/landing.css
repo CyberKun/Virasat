@@ -79,16 +79,18 @@
 .lp .lp-actions--center {
   justify-content: center;
 }
-@media (max-width: 380px) {
+@media (max-width: 460px) {
   .lp .lp-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .5rem;
   }
-  .lp .lp-actions .lp-btn { padding-inline: .35rem; text-align: center; }
+  .lp .lp-actions .lp-btn { padding-inline: .35rem; text-align: center; font-size: 1rem; }
+  .lp .lp-btn svg { display: none; }
 }
 .lp .lp-btn {
   display: inline-flex;
+  gap: .5rem;
   align-items: center;
   justify-content: center;
   min-height: 52px;

@@ -102,14 +102,16 @@ export function Landing() {
               <Link to="/upload" className="lp-btn lp-btn--primary">
                 Create recipe
               </Link>
-              <Link to="/vault" className="lp-btn lp-btn--secondary">
-                My cookbook
+              <Link to="/walkthrough" className="lp-btn lp-btn--secondary">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                  <path d="M4 2v12l10-6z" fill="currentColor" />
+                </svg>
+                See how it works
               </Link>
             </div>
             {publicDemo && (
               <p className="lp-note">
-                This online version can’t process videos. The upload page explains how to run Virasat on your own
-                computer.
+                Try the walkthrough here. To process your own videos, run Virasat on your computer.
               </p>
             )}
           </div>
