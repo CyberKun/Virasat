@@ -1,0 +1,36 @@
+{
+  "duration": 67.97,
+  "segments": [
+    {
+      "start": 0.3,
+      "end": 0.86,
+      "text": "Thank you."
+    }
+  ],
+  "frames": [
+    {
+      "at": 0.5,
+      "path": "frame-000500.jpg"
+    },
+    {
+      "at": 5.0,
+      "path": "frame-005000.jpg"
+    },
+    {
+      "at": 25.02,
+      "path": "frame-025020.jpg"
+    },
+    {
+      "at": 41.51,
+      "path": "frame-041510.jpg"
+    },
+    {
+      "at": 42.51,
+      "path": "frame-042510.jpg"
+    },
+    {
+      "at": 43.51,
+      "path": "frame-043510.jpg"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+/* Sprint 5 recipe reader. Scoped to .reader5 (the RecipeView root) so shared
+   styles are untouched. Cook-along keeps its own sizes from styles.css. */
+
+/* The instruction leads; the recipe title steps back. */
+.reader5:not(.recipe--cook) .recipe__title {
+  font-size: clamp(1.6rem, 4.6vw, 2.3rem);
+}
+.reader5:not(.recipe--cook) .step__instruction {
+  font-size: clamp(1.9rem, 6.4vw, 2.7rem);
+  line-height: 1.12;
+  max-width: 22ch;
+}
+.reader5 [dir="auto"] {
+  line-height: 1.35;
+}
+.reader5 .step__instruction[dir="auto"] {
+  font-family: var(--serif), "Nirmala UI", "Noto Serif Devanagari", "Mangal", serif;
+}
+
+/* The stopping cue: the second thing the eye lands on. */
+.reader5 .reader5__cue {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border-left: 5px solid var(--forest);
+}
+.reader5:not(.recipe--cook) .reader5__cue p:last-child {
+  font-family: var(--serif), "Nirmala UI", "Noto Serif Devanagari", "Mangal", serif;
+  font-size: clamp(1.2rem, 3.6vw, 1.4rem);
+  line-height: 1.4;
+}
+.reader5 .reader5__cue--family {
+  background: var(--saffron-soft);
+  border-left-color: var(--saffron);
+}
+.reader5 .reader5__cue--family .kicker,
+.reader5 .reader5__family {
+  color: #7a5410;
+}
+
+/* Original wording under a family edit: quiet but always visible. */
+.reader5 .reader5__was {
+  margin: 0.5rem 0 0;
+  font-size: 0.98rem;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.reader5 .reader5__was-label {
+  font-weight: 650;
+}
+
+/* What the step rests on: spoken (terracotta), seen (forest), family (saffron). */
+.reader5 .reader5__source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.85rem 0 0;
+}
+.reader5 .reader5__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-size: 0.84rem;
+  font-weight: 650;
+  background: var(--paper);
+}
+.reader5 .reader5__chip--said {
+  color: var(--terracotta-dark);
+}
+.reader5 .reader5__chip--seen {
+  color: var(--forest);
+  border-style: dashed;
+}
+.reader5 .reader5__chip--family {
+  color: #6b470c;
+  background: var(--saffron-soft);
+}
+.reader5 .family-answer {
+  border-left-color: var(--saffron);
+}
+
+/* Shorter explanatory notes. */
+.reader5 .draft-note {
+  font-size: 0.95rem;
+}
+.reader5 .recipe__aside .checkpoint p:not(.kicker) {
+  font-size: 1rem;
+}
+
+/* Collapsible moments list. */
+.reader5 .reader5__more {
+  margin-top: 0.75rem;
+  width: 100%;
+}
+.reader5 .player-note:empty { min-height: 0; margin: 0; }
+.reader5 .timeline > .fineprint:first-child { margin: 0 0 1rem; }
+@media (max-width: 520px) {
+  .reader5 .family-actions { gap: .4rem; }
+  .reader5 .family-actions .btn { padding-inline: .5rem; font-size: .9rem; }
+  .reader5 .recipe__layout { gap: 1rem; }
+}
+@media (min-width: 720px) {
+  .reader5 .reader5__more {
+    width: auto;
+  }
+}

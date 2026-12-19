@@ -1,0 +1,189 @@
+/* Family recipe vault. Scoped to .vault; uses the shared cookbook tokens. */
+
+.vault {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+.vault__head {
+  max-width: 44rem;
+}
+.vault__head .h1:focus {
+  outline: none;
+}
+.vault__head .h1:focus-visible {
+  outline: 3px solid var(--forest);
+  outline-offset: 4px;
+}
+.vault__privacy {
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--forest);
+  background: var(--forest-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--ink);
+  font-size: 1rem;
+}
+/* Kept in the layout so screen readers hear the message when it appears. */
+.vault__done:empty {
+  margin: 0;
+}
+.vault__done {
+  margin: 1.25rem 0 0;
+  color: var(--forest);
+  font-weight: 650;
+}
+.vault .alert {
+  margin-top: 1.5rem;
+  max-width: 40rem;
+}
+
+.vault__empty {
+  margin-top: 2rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+  background: var(--paper);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+.vault__empty .lede {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 30rem;
+}
+.vault__art {
+  width: 160px;
+  margin: 0 auto 0.75rem;
+}
+
+.vault__count {
+  margin: 2rem 0 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.vault__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.vault__unreadable {
+  margin-top: 1rem;
+}
+
+.vault-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--terracotta);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.vault-card__body {
+  min-width: 0;
+}
+.vault-card__label {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.vault-card__label--draft {
+  background: var(--saffron-soft);
+  color: #6b470c;
+}
+.vault-card__label--recording {
+  background: var(--paper);
+  border: 1.5px dashed var(--forest);
+  color: var(--forest);
+}
+.vault-card__label--recipe {
+  background: var(--forest);
+  color: #fff;
+}
+.vault-card__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.45rem;
+  /* Room for Devanagari matras above and below the line. */
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.vault-card__title a {
+  display: inline-block;
+  min-height: var(--tap);
+  padding: 0.35rem 0;
+  color: var(--ink);
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 5px;
+}
+.vault-card__title a:hover {
+  color: var(--terracotta);
+  text-decoration-color: currentColor;
+}
+.vault-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.2rem 0 0;
+  color: var(--ink-2);
+  font-size: 1rem;
+}
+.vault-card__memory {
+  margin: 0.6rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--saffron);
+  font-family: var(--serif);
+  font-style: italic;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.vault-card__remove {
+  justify-self: start;
+  min-height: 44px;
+}
+.vault-card__confirm {
+  padding: 0.85rem 1rem;
+  background: var(--terracotta-soft);
+  border-radius: var(--radius-sm);
+}
+.vault-card__confirm p {
+  margin: 0 0 0.6rem;
+}
+.vault-card__error {
+  color: var(--terracotta-dark);
+  font-weight: 650;
+}
+.vault-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (min-width: 720px) {
+  .vault {
+    padding-top: 3rem;
+  }
+  .vault-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .vault-card__confirm {
+    grid-column: 1 / -1;
+  }
+}

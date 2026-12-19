@@ -1,0 +1,23 @@
+.family-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.family-form { padding-block: 1.5rem 4rem; }
+.family-reader { overflow-wrap: anywhere; }
+.family-story p, .family-answer p {
+  white-space: pre-wrap;
+  margin: .5rem 0;
+}
+.family-story .serif {
+  color: var(--forest);
+  font-size: 1.25rem;
+  max-width: 55ch;
+}
+.family-answer {
+  margin-block: 1rem;
+  padding: .5rem 1rem;
+  border-left: 3px solid var(--forest);
+  background: var(--paper);
+}

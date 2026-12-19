@@ -1,0 +1,31 @@
+{
+  "about": "Synthetic sentences. First pass scored 24/25 before the sequence rule fix. Now used for regression testing.",
+  "cases": [
+    {"text": "Pehle pyaz ko lamba lamba kaat lo", "action": "chop", "vague": false, "negated": false, "measurement": false, "tags": ["romanised"]},
+    {"text": "Tamatar gal jaye tab masala daalo", "action": "add", "vague": false, "negated": false, "measurement": false, "tags": ["romanised", "conditional"]},
+    {"text": "Tel thoda kam rakhna", "action": "other", "vague": true, "negated": false, "measurement": false, "tags": ["romanised", "vague"]},
+    {"text": "Ek mutthi kaju daal do", "action": "add", "vague": false, "negated": false, "measurement": true, "tags": ["romanised", "household-unit"]},
+    {"text": "Paani ekdum mat daalna", "action": "add", "vague": false, "negated": true, "measurement": false, "tags": ["romanised", "negative"]},
+    {"text": "Doodh ko halki aanch par ubaalo", "action": "heat", "vague": false, "negated": false, "measurement": false, "tags": ["romanised", "flame"]},
+    {"text": "Masala tel chhodne lage tab tak bhuniye", "action": "heat", "vague": false, "negated": false, "measurement": false, "tags": ["romanised", "until"]},
+    {"text": "Sabzi ko dhak ke paanch minute pakaiye", "action": "heat", "vague": false, "negated": false, "measurement": false, "tags": ["romanised", "duration"]},
+    {"text": "Chai patti zyada mat ubaalna", "action": "heat", "vague": true, "negated": true, "measurement": false, "tags": ["romanised", "negative"]},
+    {"text": "Aata naram hona chahiye", "action": null, "vague": false, "negated": false, "measurement": false, "tags": ["romanised", "state"]},
+    {"text": "घी में सूजी डालकर भूनें", "action": "heat", "vague": false, "negated": false, "measurement": false, "tags": ["devanagari", "conjunctive"]},
+    {"text": "दो कप पानी उबालें", "action": "heat", "vague": false, "negated": false, "measurement": true, "tags": ["devanagari", "unit"]},
+    {"text": "नमक ज़्यादा न डालें", "action": "add", "vague": true, "negated": true, "measurement": false, "tags": ["devanagari", "negative"]},
+    {"text": "इलायची को कूटकर मिलाइए", "action": "mix", "vague": false, "negated": false, "measurement": false, "tags": ["devanagari", "conjunctive"]},
+    {"text": "Beat the eggs with a fork", "action": "mix", "vague": false, "negated": false, "measurement": false, "tags": ["english"]},
+    {"text": "Never pour cold milk into hot ghee", "action": "pour", "vague": false, "negated": true, "measurement": false, "tags": ["english", "negative"]},
+    {"text": "Add salt as per taste", "action": "add", "vague": true, "negated": false, "measurement": false, "tags": ["english", "vague"]},
+    {"text": "Let it simmer until it thickens", "action": "heat", "vague": false, "negated": false, "measurement": false, "tags": ["english", "conditional"]},
+    {"text": "Two tablespoons of besan", "action": null, "vague": false, "negated": false, "measurement": true, "tags": ["english", "verbless"]},
+    {"text": "isme cream add karo but zyada nahi", "action": "add", "vague": true, "negated": true, "measurement": false, "tags": ["mixed", "partial-negative"]},
+    {"text": "ab gas off kar do", "action": "heat", "vague": false, "negated": true, "measurement": false, "tags": ["mixed", "stop"]},
+    {"text": "fridge mein do ghante rakh do", "action": "other", "vague": false, "negated": false, "measurement": false, "tags": ["mixed", "duration", "do-ambiguity"]},
+    {"text": "chana dal ko raat bhar bhigo ke rakhna", "action": "other", "vague": false, "negated": false, "measurement": false, "tags": ["romanised", "lentil"]},
+    {"text": "Jab tak bubbles na aane lage", "action": null, "vague": false, "negated": false, "measurement": false, "tags": ["mixed", "until-not", "fragment"]},
+    {"text": "gud daalne se pehle aanch band kar dena", "action": "heat", "vague": false, "negated": true, "measurement": false, "tags": ["romanised", "stop", "sequence"],
+     "first_pass_action": "add"}
+  ]
+}

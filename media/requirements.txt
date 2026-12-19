@@ -1,0 +1,8 @@
+# Media pipeline (Python 3.12, CPU only). Versions verified on Windows 11 x64.
+# PyAV wheels bundle FFmpeg 8.x; no system FFmpeg is needed.
+av==19.1.0
+numpy==2.5.5
+pillow==13.0.0
+# Pulls ctranslate2 (INT8 CPU inference), onnxruntime (bundled Silero VAD),
+# tokenizers and huggingface-hub (used only for local cache lookups).
+faster-whisper==1.2.1

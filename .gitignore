@@ -1,0 +1,16 @@
+.venv*/
+.uv-cache/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+.env*
+!.env.example
+.aws/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.pem
+private/
+*.log

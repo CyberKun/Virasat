@@ -1,0 +1,67 @@
+{
+  "title": "Cooking notes",
+  "sample": false,
+  "steps": [
+    {
+      "id": "s1",
+      "instruction": "So we're going to start with something called semolina flour.",
+      "cue": "Replay the cook\u2019s words to confirm this instruction.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 20.58,
+          "text": "So we're going to start with something called semolina flour."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "instruction": "We're going to give equal parts of all purpose flour and pasta flour.",
+      "cue": "Replay the cook\u2019s words to confirm this instruction.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 30.88,
+          "text": "We're going to give equal parts of all purpose flour and pasta flour."
+        }
+      ],
+      "question": "Which ingredients and amounts did the cook mean?"
+    },
+    {
+      "id": "s3",
+      "instruction": "We're going to do two cups of each.",
+      "cue": "Replay the cook\u2019s words to confirm this instruction.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 38.02,
+          "text": "We're going to do two cups of"
+        },
+        {
+          "source": "speech",
+          "at": 45.56,
+          "text": "each."
+        }
+      ],
+      "question": "Which ingredients and amounts did the cook mean?"
+    },
+    {
+      "id": "s4",
+      "instruction": "Combine them.",
+      "cue": "A nearby frame also suggests this action. Check the video for the stopping point.",
+      "evidence": [
+        {
+          "source": "speech",
+          "at": 68.43,
+          "text": "Combine them."
+        },
+        {
+          "source": "visual",
+          "at": 68.5,
+          "text": "stirring"
+        }
+      ]
+    }
+  ],
+  "draft": "matched"
+}

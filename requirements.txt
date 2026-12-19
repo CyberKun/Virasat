@@ -1,0 +1,3 @@
+-r media/requirements.txt
+-r agents/requirements.txt
+socksio==1.0.0  # Required by the Ollama SDK when HTTPX detects a SOCKS proxy

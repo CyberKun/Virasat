@@ -1,0 +1,30 @@
+{
+  "duration": 109.89,
+  "segments": [],
+  "frames": [
+    {
+      "at": 19.02,
+      "path": "frame-019020.jpg"
+    },
+    {
+      "at": 20.52,
+      "path": "frame-020520.jpg"
+    },
+    {
+      "at": 21.02,
+      "path": "frame-021020.jpg"
+    },
+    {
+      "at": 22.52,
+      "path": "frame-022520.jpg"
+    },
+    {
+      "at": 57.03,
+      "path": "frame-057030.jpg"
+    },
+    {
+      "at": 109.51,
+      "path": "frame-109510.jpg"
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+/* Sprint 5 upload page. Scoped to .upload5; uses the shared cookbook tokens. */
+
+.upload5 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+}
+.upload5 > * {
+  min-width: 0;
+}
+
+.upload5__intro .h1 {
+  font-size: clamp(1.9rem, 7vw, 2.8rem);
+}
+.upload5__lede {
+  margin: 0.5rem 0 0;
+  color: var(--ink-2);
+}
+.upload5__limits {
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--forest);
+}
+
+.upload5__panel {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.upload5__step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 700;
+}
+.upload5__step span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.9rem;
+}
+
+.upload5__drop {
+  display: grid;
+  gap: 0.85rem;
+  justify-items: start;
+  padding: 1rem;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius);
+  transition:
+    border-color 160ms var(--ease),
+    background-color 160ms var(--ease);
+}
+.upload5__drop.is-dragging {
+  border-color: var(--terracotta);
+  background: var(--terracotta-soft);
+}
+.upload5__drop.has-file {
+  border-style: solid;
+  border-color: var(--line);
+}
+.upload5__empty {
+  margin: 0;
+  color: var(--ink-2);
+}
+.upload5__file {
+  width: 100%;
+}
+.upload5__meta {
+  display: flex;
+  flex-direction: column;
+  margin: 0.6rem 0 0;
+  overflow-wrap: anywhere;
+}
+.upload5__meta span {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+.upload5__choose {
+  width: 100%;
+}
+.upload5__drop input:focus-visible + label {
+  outline: 3px solid var(--forest);
+  outline-offset: 3px;
+}
+
+.upload5__modes {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.upload5__modes legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.upload5__difference {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+.upload5__mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: var(--tap);
+  padding: 0.8rem 0.9rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  cursor: pointer;
+}
+.upload5__mode.is-selected {
+  border-color: var(--forest);
+  background: var(--forest-soft);
+}
+.upload5__mode:focus-within {
+  outline: 3px solid var(--forest);
+  outline-offset: 2px;
+}
+.upload5__mode input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--forest);
+}
+.upload5__modes:disabled .upload5__mode {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.upload5__mode-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.upload5__mode-title {
+  font-weight: 700;
+}
+.upload5__mode-sub {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--forest);
+}
+.upload5__mode-desc {
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+.upload5__kind {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 0.1em;
+}
+.upload5__kind--notes {
+  background: var(--saffron-soft);
+  color: #6b470c;
+}
+.upload5__kind--recipe {
+  background: var(--forest);
+  color: #fff;
+}
+
+.upload5__more summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 650;
+  color: var(--terracotta);
+  cursor: pointer;
+}
+.upload5__more summary:focus-visible {
+  outline: 3px solid var(--forest);
+  outline-offset: 2px;
+}
+.upload5__chosen {
+  margin-left: 0.25rem;
+  color: var(--forest);
+}
+.upload5__more-body {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.upload5__status:empty {
+  display: none;
+}
+
+.upload5__go {
+  display: grid;
+  gap: 0.5rem;
+}
+.upload5__action {
+  width: 100%;
+}
+.upload5__makes {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+.upload5__privacy {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--ink-2);
+}
+
+.upload5__aside {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.upload5__tips {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--ink-2);
+}
+.upload5__tips li {
+  margin-bottom: 0.35rem;
+}
+
+@media (min-width: 900px) {
+  .upload5 {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-areas: "intro panel" "aside panel";
+    grid-template-rows: auto 1fr;
+    column-gap: 3rem;
+    align-items: start;
+    padding-top: 2.5rem;
+  }
+  .upload5__intro {
+    grid-area: intro;
+  }
+  .upload5__panel {
+    grid-area: panel;
+    padding: 1.5rem;
+  }
+  .upload5__aside {
+    grid-area: aside;
+  }
+  .upload5__choose,
+  .upload5__action {
+    width: auto;
+    min-width: 16rem;
+  }
+}
