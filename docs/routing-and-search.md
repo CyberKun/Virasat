@@ -1,4 +1,4 @@
-# Sprint 12 local integration
+# Engine routing, search and local jobs
 
 Based on main at `8d4b241`. AWS cloud inference stayed disabled. No deployment,
 cloud API calls for processing, or credit use. The [AWS budget](aws-demo-budget.md)

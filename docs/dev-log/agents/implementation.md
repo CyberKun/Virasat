@@ -1,4 +1,4 @@
-# Section C · Sprint 2 report
+# Recipe generation and photo review
 
 ## Summary
 
@@ -25,7 +25,7 @@
 | `brief.py` | The one-frame observation is capped at 64 tokens and 400 characters. `<think>` blocks are stripped, and "can't tell", "blurry" or "too dark" answers are marked unusable. The interface used by `draft.py` is unchanged. |
 | `ollama_local.py` | `MAX_TOKENS["rescue"]=120`, rescue `num_ctx` capped at 4096. New settings `deadline` (`VIRASAT_OLLAMA_DEADLINE`, default 300 s) and `rescue_deadline` (`VIRASAT_RESCUE_DEADLINE`, default 120 s). `provider(..., deadline=)`. Loopback, cloud-name, no-pull and vision-capability checks are unchanged. |
 | `local_pipeline.py` | `assess` runs `rescue_with` with the rescue deadline. Signatures are unchanged. |
-| `requirements.txt` | Documents `pillow==13.0.0`, the same pin as `media/`. **Not installed into `agents/.venv`**, following the Sprint 2 "use installed dependencies" rule. |
+| `requirements.txt` | Documents `pillow==13.0.0`, the same pin as `media/`. **Not installed into `agents/.venv`**, following the original dependency restrictions. |
 | `tests/` | New `test_rescue.py` and `test_reliability.py`. Assess tests updated for the abstain policy, and a streaming fake added for the Ollama tests. |
 
 ### Cooking Rescue rules (`rescue.decide`)

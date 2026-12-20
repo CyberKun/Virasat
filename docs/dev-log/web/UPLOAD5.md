@@ -1,4 +1,4 @@
-# Upload page · Sprint 5 (Session 1)
+# Upload page · Guided experience (Session 1)
 
 ## Changed files
 - `src/pages/UploadPage.tsx` (rewritten; same export, same API calls)

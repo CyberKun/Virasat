@@ -1,4 +1,4 @@
-"""Sprint 12 test helpers.
+"""Local job test helpers.
 
 FakeRequest is a MOCKED TRANSPORT: it stands in for http.server's request
 handler without a socket. SyntheticOps is a SYNTHETIC HANDLER: its results are

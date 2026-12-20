@@ -20,10 +20,10 @@ The [public build](public-qa.md) demonstrates playback and editing. Search for �
 
 | Check | Result | Scope |
 | --- | --- | --- |
-| [Hindi speech recognition](sprint14-validation.md) | 37 word errors across 233 reference words (15.9%), unchanged from Sprint 13. | Eight development excerpts across four videos. Full-video accuracy has not been established. |
+| [Hindi speech recognition](recipe-validation.md) | 37 word errors across 233 reference words (15.9%), unchanged from the previous benchmark. | Eight development excerpts across four videos. Full-video accuracy has not been established. |
 | [Paneer butter masala](paneer-quality.md) | All nine reviewed screen readings were retained, including the cashew range and optional honey. | The two oil additions count separately. The Hindi excerpts still had 15 errors in 42 words. |
-| [Full recipe generation](sprint14-validation.md) | Five local uploads produced 59 steps, including an additional paneer passage about butter and heat. All 59 speech citations matched the transcript and timestamp after saving and reopening. | Four Hindi videos and one 75-second English excerpt. Evidence fidelity alone cannot establish recipe completeness. |
-| [Cooking Rescue](sprint14-validation.md) | With manually chosen cues, the checker recognized foamy tea and golden oil and withheld advice on two unrelated dough photos. | All five automatically selected step checks returned “uncertain.” A single image cannot establish food safety. |
+| [Full recipe generation](recipe-validation.md) | Five local uploads produced 59 steps, including an additional paneer passage about butter and heat. All 59 speech citations matched the transcript and timestamp after saving and reopening. | Four Hindi videos and one 75-second English excerpt. Evidence fidelity alone cannot establish recipe completeness. |
+| [Cooking Rescue](recipe-validation.md) | With manually chosen cues, the checker recognized foamy tea and golden oil and withheld advice on two unrelated dough photos. | All five automatically selected step checks returned “uncertain.” A single image cannot establish food safety. |
 
 ## Where AWS fits
 

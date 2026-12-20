@@ -305,7 +305,7 @@ class AssessTests(unittest.TestCase):
         self.assertNotIn("minutes", result["action"])
 
     def test_malformed_assessment_abstains(self):
-        # Sprint 2: malformed, empty or truncated output gives "uncertain" with a retake action.
+        # malformed, empty or truncated output gives "uncertain" with a retake action.
         for change in ({"decision": "maybe"}, {"shows_food_in_pan": "yes"}, {"cue_met": None}, {"problem": "x"},
                        {"quality_issues": "steam"}):
             with self.subTest(change=change):

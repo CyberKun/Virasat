@@ -1,4 +1,4 @@
-"""Sprint 2 recipe reliability: identifiers, empty and truncated output, unsupported steps."""
+"""Recipe reliability: identifiers, empty and truncated output, unsupported steps."""
 import copy
 import tempfile
 import unittest

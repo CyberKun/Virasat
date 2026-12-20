@@ -1,4 +1,4 @@
-// Virasat Sprint 12: authorization for the optional local cookbook search service.
+// Virasat authorization for the optional local cookbook search service.
 //
 // Everything is denied unless a permit below matches and no forbid matches.
 // The server derives every principal and resource from a random session capability.

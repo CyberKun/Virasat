@@ -1,4 +1,4 @@
-# Local Cedar authorization (Sprint 12)
+# Local Cedar authorization for cookbook search
 
 Authorization for the optional local cookbook search service (`integrations/opensearch/s12_api.py`). The policies run in a maintained open-source Cedar runtime on this computer. There is no Amazon Verified Permissions call, no network access and no account system.
 

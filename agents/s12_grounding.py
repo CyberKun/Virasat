@@ -1,4 +1,4 @@
-"""Sprint 12: keep compact Agent drafts to what the recording actually says.
+"""Keep compact Agent drafts to what the recording actually says.
 
 The compact compose prompt summarises one transcript segment per step. Two
 patterns from the licensed pasta excerpt make that risky:

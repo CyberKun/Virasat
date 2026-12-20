@@ -43,7 +43,7 @@ class SamLocalInvoke(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
                 last = [line for line in proc.stdout.splitlines() if line.strip().startswith("{")][-1]
                 self.assertEqual(json.loads(last)["statusCode"], status)
-        # Sprint 12 planner: the event must be fresh because plans expire.
+        # planner: the event must be fresh because plans expire.
         import tempfile
         import time
         now = int(time.time())

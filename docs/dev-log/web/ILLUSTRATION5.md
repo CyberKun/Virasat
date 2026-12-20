@@ -1,4 +1,4 @@
-# Offline illustrated walkthrough (Sprint 5, Section C)
+# Offline illustrated walkthrough
 
 ## Import names
 

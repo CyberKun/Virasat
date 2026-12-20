@@ -1,4 +1,4 @@
-"""Local Cedar authorization for Virasat's optional cookbook search service (Sprint 12).
+"""Local Cedar authorization for Virasat's optional cookbook search service.
 
 The policies (policies.cedar) and schema (schema.cedarschema.json) in this folder are evaluated by
 a maintained open-source Cedar runtime on this computer. Nothing here calls Amazon Verified

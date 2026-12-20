@@ -7,9 +7,9 @@
 - Cooking notes extracts timestamped sentences and asks local Qwen about one visible action when it finds a matching frame. An action match does not verify an amount or establish when cooking is complete.
 - Detailed notes is under **Other options** on the local upload page. It checks up to three different steps, one frame per call. Each step keeps its own spoken and visual timestamps. A gesture can be replayed to ask the family about a quantity. It cannot measure that quantity. [Timing and selection rules](../evaluation/adaptive.md)
 - Spoken notes skips vision. All three notes modes use phrase matching and may omit directions or retain transcription errors. Notes are drafts, with pan checks disabled.
-- Full recipe generates steps, checks them against the recording and enables live photo checks. On supported Windows installs the local Qwen runner keeps Hindi directions in the cook’s transcribed words and selects checkpoints for review. Transcription errors can carry through. Repeated on-screen measurements are retained separately. If generation fails, spoken notes are shown when available. A clip without usable spoken directions may fail. See [current results](sprint14-validation.md) and the [test procedure](full-validation.md).
+- Full recipe generates steps, checks them against the recording and enables live photo checks. On supported Windows installs the local Qwen runner keeps Hindi directions in the cook’s transcribed words and selects checkpoints for review. Transcription errors can carry through. Repeated on-screen measurements are retained separately. If generation fails, spoken notes are shown when available. A clip without usable spoken directions may fail. See [current results](recipe-validation.md) and the [test procedure](full-validation.md).
 
-## Local development
+## Development server and tests
 
 From `web`, use Node.js 24 and run `npm ci` if dependencies are missing. Run `npm run typecheck`, `npm test` and `npm run build` to check the frontend.
 
@@ -31,7 +31,7 @@ Run `node web/prepare-clip.mjs` from the repository root before Python checks th
 
 ## Verify the evidence
 
-For Hindi, Hinglish and English text, run `python -m unittest media.tests.test_directions test_draft`. The parser scored 24/25 on the final synthetic set before tuning. After fixing the order of actions in “gud daalne se pehle aanch band kar dena”, it passes all 153 sentence cases and 18 grouping cases. These tests start with text. The earlier [four-video Hindi benchmark](hindi-benchmark.md) measures word errors on selected audio windows. [Test history](dev-log/media/SPRINT2.md)
+For Hindi, Hinglish and English text, run `python -m unittest media.tests.test_directions test_draft`. The parser scored 24/25 on the final synthetic set before tuning. After fixing the order of actions in “gud daalne se pehle aanch band kar dena”, it passes all 153 sentence cases and 18 grouping cases. These tests start with text. The earlier [four-video Hindi benchmark](hindi-benchmark.md) measures word errors on selected audio windows. [Test history](dev-log/media/implementation.md)
 
 Run `python evaluate.py` with Python 3.12. This replays four saved transcripts in seconds without installing models, contacting a service or using credentials. [Benchmark method and results](../evaluation/README.md) · [Machine-readable extraction run](../evaluation/decode.json) · [Recorded pasta notes](../contracts/pasta.json) · [Hindi recording benchmark](performance.md)
 
@@ -47,7 +47,7 @@ python -m unittest test_integration -v
 
 The integration test uses synthetic video, a fixed transcript and scripted model answers. To exercise actual speech recognition separately, set `VIRASAT_REAL_MODEL_TEST=1` and `VIRASAT_REAL_VIDEO` to your own local clip and run `python -m unittest media.tests.test_real_model -v`. Keep personal recordings out of Git.
 
-Recipe generation and photo checks also require a running local Ollama server with a locally installed vision model (default `qwen3-vl:2b`). The media selector uses the smaller of its own frame budget and the local vision budget so short actions are considered before the final selection. See `docs/dev-log/agents/HANDOFF.md` and `docs/dev-log/media/HANDOFF.md` for configuration.
+Recipe generation and photo checks also require a running local Ollama server with a locally installed vision model (default `qwen3-vl:2b`). The media selector uses the smaller of its own frame budget and the local vision budget so short actions are considered before the final selection. See the [agent configuration](dev-log/agents/HANDOFF.md) and [media configuration](dev-log/media/HANDOFF.md) notes.
 
 ## Motion checks and Strands
 
@@ -80,5 +80,5 @@ Browser search works on its own. On a local installation, the optional
 temporary copies to the session and fields you authorize. The public site has
 no search service connection. The [SAM CLI harness](../integrations/sam/README.md)
 can validate job plans locally. The host still runs the models.
-See [Sprint 11](sprint11-validation.md), [Sprint 12](sprint12-validation.md)
+See [Local integrations](local-integrations.md), [Routing and search](routing-and-search.md)
 and the [proposed AWS demo budget](aws-demo-budget.md).

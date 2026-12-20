@@ -1,4 +1,4 @@
-"""Sprint 12: prefer the compact Strands Agent route where it is verified to run.
+"""Prefer the compact Strands Agent route where it is verified to run.
 
 ``VIRASAT_LOCAL_ENGINE=prefer-strands`` (process-only) asks agents.local_pipeline
 to serve Full recipe and Cooking Rescue with one tool-free Strands Agent turn
@@ -6,7 +6,7 @@ per role on the verified local Windows runner, the same route as
 ``strands-compact``. The decision is made before any generation:
 
 * SDK importable and runner started: the compact Agent route serves the request.
-* SDK missing: the pre-Sprint 12 ``auto`` route serves it (direct compact
+* SDK missing: the original ``auto`` route serves it (direct compact
   runner, else the shared local provider). Reason ``sdk-missing``.
 * Runner unavailable (other platform, configuration or bundle, or startup
   failed within its limit): the shared local provider serves it, exactly as

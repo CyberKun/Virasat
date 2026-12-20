@@ -1,4 +1,4 @@
-/* Sprint 12 local search opt-in. Scoped to .s12-panel; uses the vault page's local tokens with fallbacks. */
+/* local search opt-in. Scoped to .s12-panel; uses the vault page's local tokens with fallbacks. */
 .s12-panel {
   max-width: 52rem;
   margin: 1rem 0 0;

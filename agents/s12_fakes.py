@@ -1,4 +1,4 @@
-"""In-process stand-ins for the compact Windows runner (Sprint 12 offline checks).
+"""In-process stand-ins for the compact Windows runner (offline checks).
 
 Nothing here starts a process, opens a socket or loads weights. The fake
 answers the same OpenAI-style requests that agents.local_compact and

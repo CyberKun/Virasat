@@ -1,4 +1,4 @@
-"""Sprint 13 offline checks: spoken quantities, OCR labels and Hindi windows.
+"""Offline checks: spoken quantities, OCR labels and Hindi windows.
 
 All inputs are invented sentences, synthetic arrays and fake decoders. No
 model, network, media file or recording is used. Passing these checks says

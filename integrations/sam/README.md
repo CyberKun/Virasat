@@ -8,8 +8,8 @@ A self-contained AWS SAM project that runs the Virasat API adapter as a Python 3
 |---|---|
 | `template.yaml` | One function, five `HttpApi` routes, `PayloadFormatVersion: "2.0"`, `CodeUri: build/package/` |
 | `src/app.py` | Lambda entry point `app.handler`. Sends `/api/local-jobs/plan` to the planner, everything else to the adapter |
-| `src/virasat_sam/planner.py` | Sprint 12. Validates job metadata and issues a bound execution plan. Never sees media |
-| `s12_jobs.py` | Sprint 12. Host-side job manager loaded by `server.py`. Not part of the Lambda package |
+| `src/virasat_sam/planner.py` | Validates job metadata and issues a bound execution plan. Never sees media |
+| `s12_jobs.py` | Host-side job manager loaded by `server.py`. Not part of the Lambda package |
 | `src/virasat_sam/adapter.py` | Event parsing, routing, limits, errors. No inference logic |
 | `src/virasat_sam/operations.py` | Lazy calls into `core.analyze`, `core.check`, `core.validate` |
 | `prepare.py` | Copies an explicit allowlist (`core.py` plus the files above) into `build/package/` and verifies hashes |
@@ -27,7 +27,7 @@ A self-contained AWS SAM project that runs the Virasat API adapter as a Python 3
 | `POST /api/analyze` | Same headers, modes (`speech`, `quick`, `detailed`, `full`), languages (`auto`, `hi`) and media types as `server.py`. Body capped at 3 MiB decoded |
 | `POST /api/check` | JSON `{"step":…, "jpeg":"<base64>"}`, JPEG start/end markers and a non-empty cue, as in `server.py`. Capped at 1 MiB |
 | `POST /api/validate-evidence` | SAM-only. JSON `{"recipe":…, "observations":…}` checked by the real `core.validate`. Returns `consistent` (200) or `inconsistent` (422) and never echoes the input. Capped at 256 KiB |
-| `POST /api/local-jobs/plan` | Sprint 12, SAM-only. Job metadata in, bound execution plan out (200) or `{"decision":"deny"}` (4xx). Capped at 4 KiB. See below |
+| `POST /api/local-jobs/plan` | SAM only. Job metadata in, bound execution plan out (200) or `{"decision":"deny"}` (4xx). Capped at 4 KiB. See below |
 
 `validate-evidence` is a **structural consistency check**. It confirms that each quote sits inside a transcript segment at the cited time, that visual evidence points at a listed frame, that IDs are unique and that times fall within the duration. It cannot tell whether the observations or the recipe are true.
 
@@ -68,7 +68,7 @@ $env:VIRASAT_SAM_CONTAINER = '1'; .\local.ps1 -m unittest discover -s integratio
 
 Do not run `sam validate` (it may contact AWS), `sam deploy`, `sam sync` or `sam pipeline`.
 
-## Sprint 12 local jobs (opt-in)
+## Optional local jobs
 
 With `VIRASAT_SAM_JOBS=1` in the `server.py` process, four host routes accept Full generation and photo checks asynchronously. Media never leaves the host and models never enter Lambda.
 
@@ -110,6 +110,6 @@ A local container run says nothing about deployment readiness: IAM, networking, 
 
 ## Rollback
 
-Sprint 12 only: unset `VIRASAT_SAM_JOBS`, remove the `server.py` and `api.ts` wiring, then delete `s12_jobs.py`, `src/virasat_sam/planner.py`, `tests/_s12.py`, `tests/test_s12_*.py`, `web/src/lib/s12Jobs.ts`, `web/src/test/s12Jobs.test.ts` and `docs/dev-log/sprint12-sam.md`, and revert the Sprint 12 edits to `app.py`, `prepare.py`, `template.yaml`, `sam-local.ps1`, `test_package.py`, `test_template.py` and `test_sam_cli.py`.
+Local jobs only: unset `VIRASAT_SAM_JOBS`, remove the `server.py` and `api.ts` wiring, then delete `s12_jobs.py`, `src/virasat_sam/planner.py`, `tests/_s12.py`, `tests/test_s12_*.py`, `web/src/lib/s12Jobs.ts`, `web/src/test/s12Jobs.test.ts` and `docs/dev-log/local-jobs.md`, and revert the job planner edits to `app.py`, `prepare.py`, `template.yaml`, `sam-local.ps1`, `test_package.py`, `test_template.py` and `test_sam_cli.py`.
 
-Everything: delete `integrations/sam/` and `docs/dev-log/sprint11-sam.md`. No other file depends on them.
+Everything: delete `integrations/sam/` and `docs/dev-log/sam-portability.md`. No other file depends on them.

@@ -1,8 +1,8 @@
-# Sprint 11 · Session 1 — Opt-in local Strands engine
+# Opt-in local Strands engine
 
 Scope: an explicit, process-only `VIRASAT_LOCAL_ENGINE=strands` path for Full recipe and Cooking Rescue that runs the installed Strands SDK `OllamaModel` against the validated local `qwen3-vl:2b` on loopback. The default compact Windows path, Quick and Detailed notes, the public walkthrough and saved recipes are unchanged.
 
-Base: `main` at `53ef692`. `RecordedMoment.tsx` and `SPRINT-7-WINTER.md` were untracked at the root and were left alone. Other sessions' files (`web/src/pages/VaultPage.tsx`, `integrations/`, `web/src/lib/s11Search.ts`, `web/src/test/s11Search*.ts*`, `docs/dev-log/sprint11-sam.md`) appeared during this session and were not touched. No git state changes, installs, downloads, server or model restarts.
+Base revision: 53ef692.
 
 ## Changed paths
 
@@ -12,7 +12,7 @@ Base: `main` at `53ef692`. `RecordedMoment.tsx` and `SPRINT-7-WINTER.md` were un
 | `agents/s11_strands.py` | New. Engine selection, one-model-per-request `OllamaFactory`, `TracedStrandsProvider` (subclass of the shared `StrandsProvider`), per-call trace logging. |
 | `agents/s11_strands_check.py` | New. Diagnostic CLI: `--offline` (mocked transport, labelled MOCK) and a live smoke run for Codex. |
 | `agents/tests/test_s11_strands.py` | New. 31 offline tests. |
-| `docs/dev-log/sprint11-strands.md` | This report. |
+| `docs/dev-log/strands-engine.md` | This report. |
 
 ## How selection works
 
@@ -120,7 +120,7 @@ The CLI sets `VIRASAT_LOCAL_ENGINE=strands` and the local-only variables in its 
 
 ## Remaining gaps
 
-- No live verification of either strands sub-path. Whether qwen3-vl:2b returns schema-valid observe, compose and verify output in time on this CPU is unknown. Earlier sprints saw empty or invalid JSON from multi-frame structured output, so a live failure would surface as the documented `vision-unavailable` fallback.
+- No live verification of either strands sub-path. Whether qwen3-vl:2b returns schema-valid observe, compose and verify output in time on this CPU is unknown. Earlier tests saw empty or invalid JSON from multi-frame structured output, so a live failure would surface as the documented `vision-unavailable` fallback.
 - Agent mode depends on the 2B model's tool calling, which is unmeasured on this path.
 - If the shared budget runs out before a call starts, `_shared_budget` raises before the traced provider is reached, so no trace line appears for that role. The error message still says the time budget was exceeded.
 - The default path is labelled by provider, not by the SDK method used inside it.

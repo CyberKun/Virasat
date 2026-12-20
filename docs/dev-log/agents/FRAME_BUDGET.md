@@ -1,4 +1,4 @@
-# Frame budget (Sprint 3, Section C)
+# Frame budget
 
 `agents/frame_budget.py` chooses which existing frames a small local vision model should see. The choice is guided by timestamped speech. It uses only the standard library plus `media.directions.classify`. It makes no model calls and does no image I/O.
 

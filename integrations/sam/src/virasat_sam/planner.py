@@ -1,4 +1,4 @@
-"""SAM-side execution planner for Sprint 12 local jobs.
+"""SAM-side execution planner for local jobs.
 
 POST /api/local-jobs/plan receives only bounded job metadata from the Windows
 host: operation, mode, language, declared size and seconds, a job ID, a random

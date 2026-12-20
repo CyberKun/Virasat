@@ -1,5 +1,5 @@
 {
-  "about": "The ten Sprint 2 example instructions in Romanised Hindi, Devanagari and English, plus punctuation-free ASR forms and dal/daal pairs. Synthetic; labelled before scoring. First pass 28/29 (miss: 'one to one and a half' range not vague); fixed afterwards.",
+  "about": "The ten example instructions in Romanised Hindi, Devanagari and English, plus punctuation-free ASR forms and dal/daal pairs. Synthetic; labelled before scoring. First pass 28/29 (miss: 'one to one and a half' range not vague); fixed afterwards.",
   "cases": [
     {"text": "Thoda sa ghee daal do.", "action": "add", "vague": true, "negated": false, "measurement": false, "tags": ["romanised", "vague"]},
     {"text": "थोड़ा सा घी डाल दो।", "action": "add", "vague": true, "negated": false, "measurement": false, "tags": ["devanagari", "vague"]},

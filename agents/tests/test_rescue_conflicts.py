@@ -1,4 +1,4 @@
-"""Sprint 4: contradictions between Cooking Rescue fields and the SEEN description.
+"""Contradictions between Cooking Rescue fields and the SEEN description.
 
 Synthetic, hand-written replies only. They test the decision rules, not how
 often a real model produces such answers.

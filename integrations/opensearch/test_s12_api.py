@@ -1,4 +1,4 @@
-"""Tests for the Sprint 12 local search service (s12_api.py).
+"""Tests for the local search service (s12_api.py).
 
 Evidence levels, kept apart on purpose:
 - Most classes run the real dispatch() code in-process against SimEngine, the in-memory

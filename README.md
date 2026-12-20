@@ -45,9 +45,9 @@ We ran the **AWS open-source Strands Agents SDK** with **Qwen3-VL 2B** on a Wind
 
 These are individual model calls from a [recorded SDK run](docs/demo-runbook.md#show-aws-strands-running-locally). Full generation took 30.58 seconds overall. The photo check took 13.56 seconds. The default app uses `auto` and can call the local model directly. Neither path requires paid cloud inference.
 
-## Sprint 14 results
+## Validation results
 
-The [five-recording comparison](docs/sprint14-validation.md) used the default local engine. It covered pasta, paneer, chai, dal and paratha.
+The [five-recording comparison](docs/recipe-validation.md) used the default local engine. It covered pasta, paneer, chai, dal and paratha.
 
 | What we checked | What happened |
 | --- | --- |
@@ -57,7 +57,7 @@ The [five-recording comparison](docs/sprint14-validation.md) used the default lo
 | On-screen quantities | **9/9** reviewed paneer readings matched the reference. |
 | Photo guidance | All five automatically selected checks returned **uncertain**. Four separate controls with fixed cues matched expectations. A photo cannot establish food safety. |
 
-[Benchmark methods and memory use](docs/sprint14-validation.md) · [Sprint 13 baseline](docs/sprint13-validation.md) · [27 public browser checks](docs/public-qa.md)
+[Benchmark methods and memory use](docs/recipe-validation.md) · [Baseline results](docs/baseline-validation.md) · [27 public browser checks](docs/public-qa.md)
 
 ## Create your first recipe
 
@@ -85,24 +85,7 @@ The [media pipeline](media/pipeline.py) timestamps speech with Whisper or Hindi 
 <details>
 <summary>View the processing diagram and optional integrations</summary>
 
-```mermaid
-flowchart TD
-  A[Cooking video] --> B[Local Python API]
-  B --> C[Whisper or Hindi IndicConformer transcript]
-  B --> D[Candidate frames]
-  C --> E[Speech-guided selection]
-  D --> E
-  D --> K[Tesseract screen readings]
-  E -->|Optional| F[AWS Strands Agents]
-  F --> G[Local Qwen3-VL 2B]
-  E -->|Default local adapter| G
-  C --> H[Evidence checks]
-  G --> H
-  K --> H
-  H --> I[React recipe viewer]
-  I -->|Optional text only| J[My cookbook]
-  style F fill:#ffb547,color:#241b12,stroke:#8d4800
-```
+[![Local recipe processing from video through speech, frames, Qwen and evidence checks to a saved family note](docs/recipe-flow.svg)](docs/recipe-flow.svg)
 
 Cookbook search works in the browser. For local use, [OpenSearch](integrations/opensearch/README.md) and [Cedar](integrations/cedar/README.md) support permission-scoped search. The [SAM CLI harness](integrations/sam/README.md) checks job plans locally. The host runs the models.
 
@@ -128,7 +111,7 @@ For Hindi and screen readings, also follow the [IndicConformer and Tesseract set
 | Python API | `.\local.ps1` |
 | React app | `npm.cmd --prefix web run dev` |
 
-Keep both terminals open and visit [Create recipe](http://127.0.0.1:5173/upload). Keep the development server on loopback. For a first test, select `web/public/laura-pasta-75.webm`, the licensed excerpt assembled during setup.
+With both terminals running, visit `http://127.0.0.1:5173/upload`. Keep the server on loopback. For a first test, select `web/public/laura-pasta-75.webm`, the licensed excerpt assembled during setup.
 
 ## Explore the repository
 

@@ -1,4 +1,4 @@
-# Family corrections editor (Sprint 4, Section B)
+# Family corrections editor
 
 ## Files
 

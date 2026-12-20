@@ -1,4 +1,4 @@
-"""Sprint 14 offline checks: Hindi retry selection and split quantities.
+"""Offline checks: Hindi retry selection and split quantities.
 
 All inputs are invented sentences, synthetic arrays and fake decoders. No
 model, network, media file or recording is used. Passing these checks says

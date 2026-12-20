@@ -1,6 +1,6 @@
 # Hindi transcription on four cooking videos
 
-For the latest five-recording results, see [Sprint 14 validation](sprint14-validation.md).
+For the latest five-recording results, see [the validation report](recipe-validation.md).
 
 The [follow-up benchmark](paneer-quality.md) uses the combined results below as its baseline. It covers the adaptive speech retry, multi-line OCR and visual checks.
 

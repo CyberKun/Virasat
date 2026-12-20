@@ -1,4 +1,4 @@
-"""Sprint 12: prefer-strands policy, compact Agent reliability and grounding.
+"""prefer-strands policy, compact Agent reliability and grounding.
 
 Offline. The real Strands Agent, CompactLocal, AgentCompact, engine and
 rescue code run. The compact Windows runner is replaced by the in-process

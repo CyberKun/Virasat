@@ -4,7 +4,7 @@
 
 [Public site](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/) · [Walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) · [Deployed revision](https://github.com/CyberKun/Virasat/commit/b745117c258ac9d22b4ece696f082c17633e7f48)
 
-On 20 December 2026, the Sprint 14 build passed all 27 checkpoints locally and again over public HTTPS. All 16 deployed assets checked separately matched the build byte for byte. The host added a script to the HTML.
+On 20 December 2026, the published build passed all 27 checkpoints locally and again over public HTTPS. All 16 deployed assets checked separately matched the build byte for byte. The host added a script to the HTML.
 
 | Edge viewport | Input | Local build | Public version 8 |
 | --- | --- | --- | --- |

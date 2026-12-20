@@ -1,5 +1,5 @@
 /**
- * Sprint 12 opt-in client for host-side local jobs gated by a SAM local plan.
+ * opt-in client for host-side local jobs gated by a SAM local plan.
  *
  *   POST   /api/local-jobs/analyze  (raw video, XHR for upload progress)
  *   POST   /api/local-jobs/check    (JSON {step, jpeg})

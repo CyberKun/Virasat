@@ -1,4 +1,4 @@
-"""Sprint 14 session 2: spoken visual cues and the photo decisions they allow.
+"""Spoken visual cues and the photo decisions they allow.
 
 Every sentence, ingredient and model row here is invented. No photos,
 recordings or model calls: the local model's JSON row is mocked, and the real
@@ -28,7 +28,7 @@ VISUAL = [
     ("Ghee daal ke bhuno jab tak ghee alag na ho jaye.", "jab tak ghee alag na ho jaye"),
     ("प्याज़ को हल्का सुनहरा होने तक भूनें।", "हल्का सुनहरा होने तक"),
     ("जब तक चाय में उबाल न आ जाए तब तक पकाएं।", "जब तक चाय में उबाल न आ जाए"),
-    # Sprint 13 vocabulary had no word for foam or translucence in Hindi.
+    # The earlier vocabulary had no word for foam or translucence in Hindi.
     ("chai mein jhaag aane tak ubalne do", "jhaag aane tak"),
     ("चाय में झाग आने तक उबालें।", "झाग आने तक"),
     ("प्याज़ पारदर्शी होने तक भूनें।", "प्याज़ पारदर्शी होने तक"),

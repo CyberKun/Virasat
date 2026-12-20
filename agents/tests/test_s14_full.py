@@ -1,4 +1,4 @@
-"""Sprint 14: default Full recipe completeness and request-scoped runner cleanup.
+"""Default Full recipe completeness and request-scoped runner cleanup.
 
 Recipe tests run engine.build_recipe_with through CompactLocal with a fake
 _ask and the real engine validator. Reliability tests replace every process,
@@ -56,7 +56,7 @@ class Grounding(unittest.TestCase):
         self.assertNotIn("sugar", review)
 
     def test_summary_using_the_same_food_or_an_alias_is_kept(self):
-        # Unpunctuated, so the Sprint 13 fragment rule does not apply to the Hinglish line.
+        # Unpunctuated, so the existing fragment rule does not apply to the Hinglish line.
         lines = ["Stir the onions", "pyaz ko bhoon lo", "Mix well"]
         compose = dict(title="Onions", S1="Stir onions", S2="Fry the onions", S3="Mix well")
         recipe, _, _ = build(lines, compose)
@@ -175,7 +175,7 @@ class Grounding(unittest.TestCase):
         self.assertEqual(recipe["steps"][0]["instruction"], text)
         self.assertNotIn("question", recipe["steps"][0])
 
-    def test_romanized_incomplete_ending_keeps_sprint13_question(self):
+    def test_romanized_incomplete_ending_keeps_clarification_question(self):
         recipe, _, _ = build(["pyaaz bhoon lo", "phir masala daal do aur"],
                              dict(title="X", S1="Fry the onions", S2="Add masala and cook"))
         self.assertEqual(recipe["steps"][1]["instruction"], "phir masala daal do aur")

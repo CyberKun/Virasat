@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="772" viewBox="0 0 760 772" role="img" aria-labelledby="title description">
+  <title id="title">How Virasat turns a recording into a family recipe</title>
+  <desc id="description">The local Python API extracts speech, screen text and frames. Spoken actions guide frame selection. Qwen runs directly or through Strands. Evidence checks connect the result to a recipe step. Families can save text and timestamps in their browser.</desc>
+  <rect width="760" height="772" rx="24" fill="#faf6eb"/>
+  <g fill="none" stroke="#a44820" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M380 98v24H196v24m184-24h184v24M186 136l10 10 10-10m348 0 10 10 10-10"/>
+    <path d="M196 258v24h368v-24M380 282v24m-10-10 10 10 10-10"/>
+    <path d="M380 444v34m-10-10 10 10 10-10M380 586v33m-10-10 10 10 10-10"/>
+  </g>
+  <g fill="#163d33">
+    <rect x="76" y="22" width="608" height="76" rx="16"/>
+    <rect x="76" y="624" width="608" height="124" rx="16"/>
+  </g>
+  <g fill="#ffffff" stroke="#cec6b0" stroke-width="2">
+    <rect x="26" y="151" width="340" height="107" rx="14"/>
+    <rect x="394" y="151" width="340" height="107" rx="14"/>
+    <rect x="76" y="483" width="608" height="103" rx="14"/>
+    <rect x="76" y="311" width="608" height="133" rx="14" fill="#ffe3c4" stroke="#d09260"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#153c33" font-size="26" text-anchor="middle">
+    <g font-size="31" font-weight="700">
+      <text x="380" y="71" fill="#fff9ed">Video · Local Python API</text>
+      <text x="196" y="193">Speech</text>
+      <text x="564" y="193">Frames and text</text>
+      <text x="380" y="352">Check the action</text>
+      <text x="380" y="525">Verify evidence</text>
+      <text x="380" y="670" fill="#fff9ed">Replay and edit</text>
+    </g>
+    <text x="196" y="233" font-size="23">Whisper / IndicConformer</text>
+    <text x="564" y="233">PyAV / Tesseract</text>
+    <text x="380" y="391">Speech guides frame selection.</text>
+    <text x="380" y="425">Local Qwen · Optional AWS Strands</text>
+    <text x="380" y="563">Match quotes and frames to timestamps.</text>
+    <text x="380" y="706" fill="#fff9ed">Save family notes and timestamps</text>
+    <text x="380" y="735" fill="#fff9ed">in this browser.</text>
+  </g>
+</svg>

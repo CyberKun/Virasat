@@ -1,4 +1,4 @@
-"""Sprint 12 opt-in asynchronous local jobs, gated by a SAM local execution plan.
+"""Opt-in asynchronous local jobs, gated by a SAM local execution plan.
 
 Runs inside the Windows development server (server.py). Standard library only.
 

@@ -1,4 +1,4 @@
-# Sprint 11 · Session 3 · AWS SAM local API portability
+# AWS SAM local API portability
 
 Date 20 December 2026. Base `main` at `53ef692`, unchanged. No commits, stashes, deployments, installs, image pulls or AWS calls were made.
 
@@ -7,7 +7,7 @@ Date 20 December 2026. Base `main` at `53ef692`, unchanged. No commits, stashes,
 All new, all inside the assigned scope.
 
 - `integrations/sam/` — `template.yaml`, `README.md`, `.gitignore`, `prepare.py`, `sam-local.ps1`, `src/app.py`, `src/virasat_sam/{__init__,adapter,operations}.py`, `events/` (13 synthetic events, `expected.json`, `generate.py`), `tests/` (`_support.py` plus five test modules)
-- `docs/dev-log/sprint11-sam.md` — this report
+- `docs/dev-log/sam-portability.md` — this report
 
 Ignored output created by test and prepare runs: `integrations/sam/build/package/` (5 staged files and a manifest) and `integrations/sam/build/aws-isolation/` (two empty AWS config files used by `sam-local.ps1`).
 
@@ -115,7 +115,7 @@ $env:VIRASAT_SAM_CONTAINER = '1'; .\local.ps1 -m unittest discover -s integratio
 
 Reproduction: run the commands above from the repo root with `.venv` present. Tests use only the standard library, the existing PyYAML and the repo's `core.py`. They create and remove temp folders under the system temp directory.
 
-Rollback: delete `integrations/sam/` and `docs/dev-log/sprint11-sam.md`. No other file references them.
+Rollback: delete `integrations/sam/` and `docs/dev-log/sam-portability.md`. No other file references them.
 
 ## Handoff
 

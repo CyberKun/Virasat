@@ -1,4 +1,4 @@
-"""Sprint 13: recipe completeness, Dadi's Andaaza questions and sensory cues.
+"""Recipe completeness, Dadi's Andaaza questions and sensory cues.
 
 Synthetic, invented lines only. No model, network or media calls.
 """
