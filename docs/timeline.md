@@ -1,5 +1,19 @@
 # Virasat development timeline
 
+## Published milestones
+
+| Revision | What changed |
+| --- | --- |
+| [PR #7](https://github.com/CyberKun/Virasat/pull/7) | The public walkthrough connected the licensed recording to a family note. |
+| [PR #8](https://github.com/CyberKun/Virasat/pull/8) | Documented the local Strands execution and Winter Kitchen demo. |
+| [Sprint 11](sprint11-validation.md) | Checked local Strands, OpenSearch and SAM CLI integrations. |
+| [Sprint 12](sprint12-validation.md) | Added engine selection, Cedar authorization and optional local job handling. |
+| [Sprint 13](sprint13-validation.md) | Established the comparison run for five recordings and their photo checks. |
+| [Sprint 14](sprint14-validation.md) | Retained a previously missed paneer instruction and tested Hindi and visual evidence checks. |
+| [Winter Kitchen version 8](public-qa.md) | Published [b745117](https://github.com/CyberKun/Virasat/commit/b745117c258ac9d22b4ece696f082c17633e7f48) on 20 December 2026. All 27 public browser checks passed. |
+
+## Before the first source publication
+
 All times are IST (UTC+05:30), December 2026. The team developed in a shared
 working directory. Git contained only the ownership commit before the first
 source publication. The application commits group the resulting work by

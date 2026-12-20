@@ -10,12 +10,24 @@ Use an original or explicitly licensed narrated video. Confirm permission for an
 
 ## Show AWS Strands running locally
 
+On 20 December 2026, we ran the command below on [Sprint 14](sprint14-validation.md) using Strands Agents SDK 1.70.0, Whisper Tiny and local Qwen3-VL 2B. Full generation returned two steps in 30.58 seconds. The photo check returned uncertain in 13.56 seconds. These elapsed times include work outside the model calls.
+
+| Role | Task | Recorded model call | Execution path |
+| --- | --- | ---: | --- |
+| Observe | Read the frame | 6.30 s | `strands-compact-agent` |
+| Compose | Draft the steps | 2.98 s | `strands-compact-agent` |
+| Verify | Check the draft against the evidence | 3.64 s | `strands-compact-agent` |
+| Rescue | Review a photo | 7.33 s | `strands-compact-agent` |
+
+All four calls reported `LIVE` and `status=ok`. This confirms routing through the SDK. It does not measure recognition accuracy. The [five-recording comparison](sprint14-validation.md) used the default local engine.
+
 For a live Full recipe and photo check on Windows with the verified Qwen3-VL
 bundle, use the following from a fresh shell with the local dependencies and
-Whisper Tiny installed. The diagnostic selects the engine for that process only.
+Whisper Tiny installed. To install Tiny once, run `.\local.ps1 -m media.setup_model --yes --size tiny` from the repository root. The diagnostic selects the engine for that process only.
 
 ```powershell
 node web/prepare-clip.mjs
+$env:VIRASAT_WHISPER_MODEL = (Resolve-Path media/models/faster-whisper-tiny).Path
 .\local.ps1 -m agents.s11_strands_check --compact
 ```
 
@@ -75,16 +87,17 @@ Timing and wording vary. If the trace line is absent, check the model and enviro
 
 **Suggested narration.** “AWS’s open-source Strands Agents SDK sends a selected frame to Qwen running locally through Ollama. We can replay the whisking just after the cook says ‘Combine them.’ That helps us locate the action. The amount is still a question for the cook.”
 
-## Recording plan
+## Sprint 14 demo chapters
 
 | Time | Show |
 | --- | --- |
-| 0:00–0:20 | Open [Winter Kitchen](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/). Ask how a first-time cook can follow a winter recipe when a relative says “thoda sa”. |
-| 0:20–1:00 | Switch to the local app. Upload a licensed clip, label any time cut and replay a generated step. |
-| 1:00–1:30 | Show the separate Strands run above, then replay the matching moment. |
-| 1:30–2:10 | Compare speech and visual evidence. Show a local photo check and explain any uncertainty. |
-| 2:10–2:35 | Add a family answer, save and reopen it. Show how the original evidence stays visible. |
-| 2:35–2:45 | End with the [interactive walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) and credits. |
+| 0:00–0:34 | Hear “Combine them,” see the fork turn and ask what Laura means by “two cups of each.” |
+| 0:34–1:05 | Upload the licensed clip locally. Select Full recipe, replay the first step and show why the photo check asks for another look. |
+| 1:05–1:33 | Use the [interactive walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) to identify both flours. Add a note and reopen it. |
+| 1:33–1:46 | Compare speech at 68.43 seconds with the stirring frame at 68.50 seconds. |
+| 1:46–2:08 | Show the separate local Strands run and all four roles. |
+| 2:08–2:39 | Explain the halwa timeline, the additional paneer step and the five-recording results. |
+| 2:39–2:58 | Return to Laura’s original words and credit the recording, Kokoro-82M narration and original score. |
 
 The public walkthrough uses saved evidence. Uploads and photo checks run locally. Credit [Cooking with Laura Homemade Pasta](https://commons.wikimedia.org/wiki/File:Cooking_with_Laura_Homemade_Pasta.webm) by Northampton Community Television, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), first 75 seconds remuxed. List any further edits and [other media credits](media-validation.md).
 
