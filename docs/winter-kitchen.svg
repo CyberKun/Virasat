@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 346" width="1200" height="346" role="img" aria-labelledby="title desc">
+  <title id="title">Virasat — Family recipes, kept.</title>
+  <desc id="desc">A steaming bowl of carrot halwa and an open recipe book beside a snowy window.</desc>
+  <defs>
+    <linearGradient id="wall">
+      <stop stop-color="#10362e"/><stop offset="1" stop-color="#235347"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#102d39"/><stop offset="1" stop-color="#659389"/>
+    </linearGradient>
+    <linearGradient id="copper">
+      <stop stop-color="#a34725"/><stop offset=".33" stop-color="#e68542"/><stop offset=".72" stop-color="#c85b2a"/><stop offset="1" stop-color="#7d371e"/>
+    </linearGradient>
+    <pattern id="weave" width="32" height="16" patternUnits="userSpaceOnUse">
+      <rect width="32" height="16" fill="#a43c1e"/>
+      <path d="M0 8 16 0 32 8 16 16Z" fill="#e99049"/>
+      <path d="M9 8 16 4 23 8 16 12Z" fill="#ffe4a9"/>
+    </pattern>
+    <g id="pine"><path d="M0 0 -21 41H-12L-32 73H-19L-43 110H43L19 73H32L12 41H21Z" fill="#214943"/>
+      <path d="M0 0 -21 41 -3 32 9 38 21 41ZM-12 41 -32 73 -7 59Z" fill="#cfddd1"/></g>
+  </defs>
+  <rect width="1200" height="346" fill="url(#wall)"/>
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#fff7e5">
+    <text x="65" y="81" font-family="Arial, sans-serif" font-size="19" letter-spacing="4" fill="#ffbf85">WINTER HACKS  /  ANDAAZ SE</text>
+    <text x="55" y="203" font-size="138" letter-spacing="-5">Virasat</text>
+    <text x="66" y="272" font-size="46" font-style="italic" fill="#ffcc96">Family recipes, kept.</text>
+  </g>
+  <rect x="792" y="23" width="347" height="255" rx="9" fill="#ad754a"/>
+  <rect x="804" y="35" width="323" height="231" fill="url(#sky)"/>
+  <circle cx="1046" cy="93" r="33" fill="#ffecbd"/>
+  <path d="M804 189Q876 132 967 169T1127 157V269H804" fill="#91b3af"/>
+  <path d="M804 211Q912 175 1009 186T1127 176V267H804" fill="#deebe4"/>
+  <use href="#pine" transform="translate(868 100) scale(.9)"/>
+  <use href="#pine" transform="translate(1090 112) scale(.81)"/>
+  <use href="#pine" transform="translate(1011 154) scale(.56)"/>
+  <path d="M820 70h1m41 7h1m-32 50h1m61-30h1m45-25h1m-34 79h1m29-22h1m57-71h1m-4 52h1m24 16h1m44 19h1m38-91h1m7 44h1" stroke="#fff9ed" stroke-width="5" stroke-linecap="round"/>
+  <path d="M959 34V260M805 137H1128" stroke="#916040" stroke-width="10"/>
+  <path d="M542 330 669 239H1200V330" fill="#965333"/>
+  <path d="M580 313 908 273M857 329 1200 276" stroke="#76381c" stroke-width="3" opacity=".55"/>
+  <g transform="translate(941 223) rotate(6)">
+    <path d="M0 0H220L238 76H-23Z" fill="#55251c"/>
+    <path d="M2 0Q54 -12 110 6Q167 -12 218 0L234 66Q166 55 110 75Q51 55 -18 66Z" fill="#ffedcc"/>
+    <path d="M110 6V74" stroke="#cea478" stroke-width="5"/>
+    <path d="M13 14Q59 9 92 19M11 28Q49 22 90 33M8 42Q48 37 65 42M139 18Q176 8 201 14M137 32Q170 23 209 28M140 46Q172 37 192 41" stroke="#a57953" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M120 3 124 83 134 74 141 80 135 0" fill="#ba4626"/>
+  </g>
+  <ellipse cx="763" cy="295" rx="153" ry="17" fill="#492416" opacity=".58"/>
+  <path d="M687 269H840L829 294Q764 308 698 294Z" fill="#9a4226" stroke="#f4b368" stroke-width="4"/>
+  <path d="M605 183Q618 290 762 290T920 183" fill="url(#copper)"/>
+  <path d="M616 218Q763 266 909 218M628 239Q761 281 896 239" fill="none" stroke="#ffd591" stroke-width="4"/>
+  <ellipse cx="762" cy="183" rx="157" ry="33" fill="#80311a" stroke="#ffc883" stroke-width="7"/>
+  <path d="M619 191Q638 164 671 164Q703 141 734 150Q774 124 807 152Q852 142 870 170Q892 167 904 192Q765 231 619 191" fill="#ec712b"/>
+  <path d="M654 181l16 5m18-19 17-5m12 30 15-8m51-18 12 7m47 9 18-3m-71 16 8-7" stroke="#ffe7a7" stroke-width="8" stroke-linecap="round"/>
+  <path d="M688 192l9-6m53-16 13-5m49 23 15-7" stroke="#557036" stroke-width="7" stroke-linecap="round"/>
+  <path d="M701 133C721 105 658 97 688 65M751 123C780 85 712 78 743 37M797 125C818 107 771 82 794 61" fill="none" stroke="#ffebc4" stroke-width="9" stroke-linecap="round" opacity=".78"/>
+  <rect y="330" width="1200" height="16" fill="url(#weave)"/>
+</svg>
