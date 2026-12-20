@@ -1,5 +1,7 @@
 # Static frontend checks
 
+The [public walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) lets you replay a licensed recording, add a note and find it again in **My cookbook**. Use the same site and browser profile to reopen it. [Run the app locally](../README.md#running-the-real-pipeline-locally) to analyze a new video or photo.
+
 ## Winter Kitchen version 8
 
 [Public site](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/) · [Walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) · [Deployed revision](https://github.com/CyberKun/Virasat/commit/b745117c258ac9d22b4ece696f082c17633e7f48)
@@ -19,8 +21,6 @@ The checks covered Home, setup, the empty cookbook, two legacy saved recipes, ac
 ## Repeat the checks
 
 From the repository root with Python Playwright and Edge installed, run `python qa_public.py https://virasat-winter-kitchen.aditya-2896.chatgpt.site/ kitchen-live` to check the public deployment.
-
-The static build offers an interactive walkthrough, setup instructions and a cookbook for entries saved in that browser on that origin. The walkthrough uses the licensed excerpt and its previously extracted evidence. It has no inference service.
 
 From `web` with Node.js 24 and dependencies installed, run `npm run build:sites` for root hosting or `npm run build:pages` for the `/Virasat/` base. Both replace `dist-pages`. Serve the output at the matching base. For the root build run `python -m http.server 4188 --bind 127.0.0.1 --directory dist-pages`.
 

@@ -10,10 +10,11 @@
 | Process a recording on your computer | [Install and run](../README.md#running-the-real-pipeline-locally) · [Modes and tests](development.md) · [Hindi speech and screen readings](hindi-ocr.md) |
 | Verify the four Strands calls | [Local execution and demo runbook](demo-runbook.md#show-aws-strands-running-locally) |
 | Review what a saved recipe contains | [Example responses](../contracts) · [Browser storage and public checks](public-qa.md) |
+| Interpret a photo result | [Guidance for cooks](../README.md#reliability-and-safeguards) · [Photo controls](full-validation.md#photo-controls-after-the-first-pass) |
 
 ## Check the results
 
-Start with [Recipe validation](recipe-validation.md) for the latest five-recording comparison. The [earlier baseline](baseline-validation.md) and [Full recipe test procedure](full-validation.md) explain the earlier results and how to repeat the runs.
+Start with the [five-recording comparison](recipe-validation.md). Review the [baseline results](baseline-validation.md) or [repeat the Full recipe tests](full-validation.md).
 
 - **Speech and measurements** · [Original Hindi comparison](hindi-benchmark.md) · [Paneer follow-up](paneer-quality.md)
 - **Timing and evidence** · [Performance](performance.md) · [Frame selection](../evaluation/adaptive.md) · [Saved transcript evaluation](../evaluation/README.md)
