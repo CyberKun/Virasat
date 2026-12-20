@@ -1,6 +1,6 @@
 # Virasat documentation
 
-[Project overview](../README.md) · [Interactive walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) · [Winter Hacks submission](submission.md)
+[Project overview](../README.md) · [Watch the demo on YouTube (2:54)](https://youtu.be/KZwVDPrAPpI) · [Interactive walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) · [Winter Hacks submission](submission.md)
 
 ## Try the project
 

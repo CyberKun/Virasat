@@ -3,6 +3,7 @@
 </a>
 
 <p align="center">
+  <strong><a href="https://youtu.be/KZwVDPrAPpI">Watch the demo on YouTube (2:54)</a></strong> ·
   <strong><a href="https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough">Try the interactive walkthrough</a></strong> ·
   <a href="https://virasat-winter-kitchen.aditya-2896.chatgpt.site/">Winter Kitchen</a> ·
   <a href="docs/submission.md">Submission</a> ·
@@ -35,6 +36,8 @@ In our [reviewed halwa example](docs/submission.md#what-the-camera-adds), a suga
 **Your cookbook stays in this browser.** Saved copies contain text and timestamps only. The public site and local app keep separate cookbooks. Anyone using the same browser profile can read the unencrypted text. Clearing site data removes it.
 
 ## Where AWS fits
+
+[Jump to the local Strands run at 1:46](https://youtu.be/KZwVDPrAPpI?t=106)
 
 We used the **AWS open-source Strands Agents SDK** with **Qwen3-VL 2B** on a Windows laptop. Three calls turned the licensed clip into two recipe steps. A fourth reviewed a photo and found too little evidence to recommend moving on.
 
