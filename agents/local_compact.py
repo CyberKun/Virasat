@@ -34,6 +34,55 @@ def _choice(options):
     return dict(type="string", enum=list(options))
 
 
+# Details a supported step leaves open. Each gap gets its own question, so a
+# stated measurement cannot stand in for a missing duration or heat.
+_VAGUE_TIME = re.compile(
+    r"\bfor (?:a |some )?(?:little )?(?:while|bit|time)\b|\bfor sometime\b"
+    r"|\b(?:a few|few|some|a couple of|couple of) (?:minutes?|mins?|seconds?)\b"
+    r"|\b(?:thodi|thoda|thodi si|kuch) (?:der|dair|time|minute|minat)\b"
+    "|(?:\u0925\u094b(?:\u0921\u093c|\u095c)[\u0940\u093e]|\u0915\u0941\u091b)\\s+"
+    "(?:\u0926\u0947\u0930|\u0938\u092e\u092f|\u092e\u093f\u0928\u091f)", re.I)
+_HEAT = re.compile(r"\b(?:heat|flame|gas|stove|aanch|anch)\b", re.I)
+_HEAT_SET = re.compile(r"\b(?:low|medium|high|full|slow|gentle|simmer|off|band|bandh|dheemi|dheema|tez|madhyam)\b",
+                       re.I)
+_OBJECT_PRONOUN = re.compile(r"\b(?:it|them|isko|inko|usko|unko)\b", re.I)
+AMOUNT = "The amount here was shown or implied but not stated. How much do you use?"
+CUT_AMOUNT = "The amount for this step was cut off in the recording. How much do you use?"
+TIMING = "How long does this take, or what change tells you to move on?"
+HEAT = "What heat do you use for this step?"
+REFERENT = "Which ingredient does this step use? It is not named here."
+ENDPOINT = "What should this look like before moving on?"
+
+
+def _gaps(text, cue, *, cut_amount=False):
+    """Questions for one supported, cut-free English or Hinglish source line."""
+    from media.directions import classify
+
+    info = classify(text)
+    if info["negated"]:
+        return []
+    amount_text = _VAGUE_TIME.sub(" ", text)
+    asks = []
+    if cut_amount:
+        asks.append(CUT_AMOUNT)
+    elif classify(amount_text)["vague"] or engine._VAGUE.search(amount_text):
+        asks.append(AMOUNT)
+    if not cue and _VAGUE_TIME.search(text):
+        asks.append(TIMING)
+    if _HEAT.search(text) and not _HEAT_SET.search(text):
+        asks.append(HEAT)
+    if info["action"] in ("add", "pour") and _OBJECT_PRONOUN.search(text) and not foods(text):
+        asks.append(REFERENT)
+    return asks
+
+
+# Hindi often ends a complete direction with a duration or a location.
+_COMPLETE_END = re.compile(
+    r"(?:मिनट|सेकंड|सेकण्ड|घंटे|घंटों)\s+तक$|"
+    r"(?:हूँ|हूं|है|हैं|दिया|दिये|दिए|लिया|दें|डालें)\s+(?:इसमें|उसमें)$"
+)
+
+
 # Only explicit appearance cues qualify for matching. A generic question about
 # heat, quantity, or timing cannot be resolved from pixels.
 def _checkpoint(text, category):
@@ -48,6 +97,11 @@ def _checkpoint(text, category):
             return "Bubbling · उबाल आने दें।", ""
         if "सॉफ्ट हो गए" in text:
             return "Soft · सॉफ्ट हो गए", ""
+    if _VAGUE_TIME.search(text) and not info["negated"]:
+        # A stated measurement says how much, never how long.
+        if classify(_VAGUE_TIME.sub(" ", text))["vague"]:
+            return CHECKS["amount"][0], CHECKS["amount"][1] + " " + CHECKS["timing"][1]
+        return CHECKS["timing"]
     if info["vague"] and not info["negated"]:
         return CHECKS["amount"]
     if category == "amount" and not info["measurement"]:
@@ -165,7 +219,7 @@ class CompactLocal:
                 continue
             info = classify(text)
             if info["action"] or info["measurement"] or re.search(
-                    r"जब तक|\buntil\b|उबाल|मिक्स कर|पीस ले|ग्रांड कर|दाल (?:दें|रही)|छान ले", text, re.I):
+                    r"जब तक|\buntil\b|उबाल|मिक्स कर|पीस ले|ग्रांड कर|(?:दाल|डाल) (?:दें|रही)|छान ले", text, re.I):
                 self.sources[seg["id"]] = seg
         if not self.sources or len(self.sources) > engine.MAX_STEPS:
             raise ValueError("No bounded list of cooking directions")
@@ -188,7 +242,9 @@ class CompactLocal:
         # engine. Keep original segments intact for citation and verification.
         if not self.extractive:
             shown, fragments, dropped = s12_grounding.prepare(segments)
-            fragment_text = {s["id"]: s["text"].strip() for s in shown if s["id"] in fragments}
+            shown_text = {s["id"]: s["text"].strip() for s in shown}
+            whole = s12_grounding.punctuated(segments)
+            before = {seg["id"]: prev for prev, seg in zip(segments, segments[1:])}
         steps = []
         for key, seg in self.sources.items():
             text, value = seg["text"].strip(), answer[key].strip()
@@ -198,18 +254,37 @@ class CompactLocal:
                     continue
                 command = text
                 cue, question = _checkpoint(text, value)
+                if s12_grounding.is_fragment(text) and not _COMPLETE_END.search(text):
+                    if key != segments[-1]["id"] and re.search("[अ-ह]", text):
+                        question = "इस हिस्से में बात अधूरी है। अगला हिस्सा सुनकर बताएँ कि यहाँ क्या करना है?"
+                    else:
+                        question = s12_grounding.review_question(text)
             else:
                 if key in dropped:
                     continue
-                command = fragment_text.get(key, value)
+                command = shown_text[key] if key in fragments else value
                 cue = spoken_cue(text)
                 if len(command) < 4 or re.search(r"\d|https?:|<|>", command):
                     continue
+                if key not in fragments and (command in self.refs or not foods(command) <= foods(text)):
+                    # A summary that adds a food or repeats an earlier step is not
+                    # this line's own claim. Use the cook's words for this line.
+                    command = shown_text[key]
+                    if re.search(r"\d|https?:|<|>", command):
+                        continue
+                prev = before.get(key)
+                cut = bool(prev and 0 <= seg["start"] - prev["end"] <= 2
+                           and prev["id"] in dropped and whole and text[:1].islower()
+                           and classify(prev["text"])["measurement"])
+                asks = _gaps(text, cue, cut_amount=cut)
+                question = " ".join(asks)
                 if not cue:
-                    cue, question = ASK, "What should this look like before moving on?"
+                    cue, question = ASK, question or ENDPOINT
                 if key in fragments:
                     cue, question = ASK, s12_grounding.review_question(command)
-            if command in self.refs or len(command) > 300:
+            if command in self.refs and seg["start"] - self.sources[self.refs[command]]["end"] <= 2:
+                continue  # neighbouring decoder windows can repeat a line
+            if len(command) > 300:
                 continue
             verb = draft._spoken_action(seg["text"])
             visual = [n["id"] for n in notes if verb and n["quality"] != "unusable"
@@ -225,11 +300,18 @@ class CompactLocal:
     def _verify(self, content):
         rows = brief.unpack(content[-1])
         review = {}
+        keys = {}
+        # The same instruction can be spoken twice. Each occurrence gets its
+        # own review against the original quote and timestamp, not the last one.
+        sources = {(s["start"], s["text"].strip()): k for k, s in self.sources.items()}
         for r in rows:
-            key = self.refs[r["instruction"]]
-            if not any(e["source"] == "speech" and e["text"] == self.sources[key]["text"].strip()
-                       for e in r["evidence"]):
+            speech = [e for e in r["evidence"] if e["source"] == "speech"]
+            if len(speech) != 1:
+                raise ValueError("Expected one source for review")
+            key = sources.get((speech[0]["at"], speech[0]["text"]))
+            if not key or key in review or r["instruction"] not in self.refs:
                 raise ValueError("Missing source for review")
+            keys[r["step"]] = key
             review[key] = (r["cue"] if self.extractive else r["instruction"])
         prompt = self._prefix() + engine.data_block("draft_steps", review) + (
             "\nCheck each direction or review checkpoint against its same-ID source. Reply yes only for cooking steps where the action, "
@@ -237,7 +319,7 @@ class CompactLocal:
         fields = {key: _choice(["no", "yes"]) for key in review}
         answer = self._ask("verify", prompt, fields, 24 + 12 * len(fields))
         return {"steps": [dict(step=r["step"], verdict="supported" if
-                               answer[self.refs[r["instruction"]]] == "yes" else "unsupported")
+                               answer[keys[r["step"]]] == "yes" else "unsupported")
                           for r in rows]}
 
     def _motion_runner(self):
@@ -285,12 +367,18 @@ def open_model(cfg, stack, *, startup_limit=None):
     paths = installation(ollama_local.preflight(dict(cfg, timeout=min(10, cfg["timeout"]))))
     if paths:
         runner = CompactVision()
+        started = False
         try:
             options = {} if startup_limit is None else {"startup_limit": startup_limit}
-            if runner.start(*paths, cfg["timeout"], context=min(4096, cfg["num_ctx"]), **options):
-                stack.callback(runner.close)
-                return CompactLocal(runner, cfg)
+            started = bool(runner.start(*paths, cfg["timeout"], context=min(4096, cfg["num_ctx"]), **options))
         except (OSError, KeyError, IndexError, TypeError, ValueError, httpx.HTTPError):
             pass
-        runner.close()
+        finally:
+            # Any other error (memory, interrupt) still propagates, but never
+            # leaves this request's runner process behind.
+            if not started:
+                runner.close()
+        if started:
+            stack.callback(runner.close)
+            return CompactLocal(runner, cfg)
     return None

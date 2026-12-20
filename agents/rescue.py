@@ -100,8 +100,27 @@ _FREE_LIQUID = re.compile(r"\b(pool\w*|puddle\w*|liquid|runny|watery|soupy|swimm
 _DRYNESS = re.compile(r"\b(dry|dried|no liquid|no moisture|parched)\b", re.I)
 # A cue that describes something stopping or being absent ("until it stops
 # sticking", "jab tak ghee alag na ho"). CUE yes/no is unreliable for these.
+# Devanagari negators must stand alone: a vowel sign is not a word character
+# for \b, so "\bन\b" matched the न inside "होने".
 _CUE_NEG = re.compile(r"\b(no|not|without|never|none|nothing|stops?|stopped|no longer|isn't|aren't|doesn't|"
-                      r"don't|na|nahi|nahin|mat)\b|नहीं|मत|\bन\b", re.I)
+                      r"don't|na|nahi|nahin|mat)\b|(?<![\u0900-\u097F])(?:नहीं|मत|न|ना)(?![\u0900-\u097F])", re.I)
+# Hindi "jab tak X na ho jaye" means "until X happens": the single "na" before
+# the closing verb belongs to the construction. Words for stopping or absence
+# keep the cue negative ("jab tak chipakna band na ho").
+_EXPLETIVE_NA = re.compile(
+    r"^\s*(?:jab\s+tak|जब\s+तक)\s.*?(?<![\w\u0900-\u097F])(?:na|न|ना)\s+(?:\S+\s+)?"
+    r"(?:jaye|jaaye|jae|jaen|jayen|jaayen|de|dein|जाए|जाये|जाएं|जाएँ|दे|दें)[\s.!\u0964]*$", re.I | re.S)
+_NA = re.compile(r"(?<![\w\u0900-\u097F])(?:na|न|ना)(?![\w\u0900-\u097F])", re.I)
+_ABSENCE = re.compile(r"\b(?:band|khatam|khatm|ruk\w*|bina|without|stop\w*|longer|nahi|nahin|mat|not|no|never)\b"
+                      r"|बंद|खत्म|ख़त्म|रुक|बिना|नहीं|मत", re.I)
+
+
+def _cue_is_negative(cue: str) -> bool:
+    if _EXPLETIVE_NA.match(cue) and len(_NA.findall(cue)) == 1 and not _ABSENCE.search(cue):
+        return False
+    return bool(_CUE_NEG.search(cue))
+
+
 _CUE_STOP = frozenset((
     "the", "and", "with", "when", "until", "till", "look", "looks", "looking", "easily", "should", "will", "them",
     "they", "this", "that", "these", "those", "into", "onto", "from", "your", "food", "photo", "step", "very",
@@ -130,6 +149,59 @@ _VISUAL_STATES = {_stem(word) for word in (
     "bubbling separated foamy frothy melted wilted stiff pale raw opaque firm "
     "shimmering charred लाल नरम चमकदार सुनहरा सुनहरी गाढ़ा अलग naram sunehra"
 ).split()}
+
+
+# Visual states named the same way in English inflections, Romanized Hindi and
+# Devanagari. Only for comparing a cue with the model's English description;
+# displayed text is never rewritten. A word may name several states, which are
+# alternatives ("ubal" is seen as boiling or bubbling). English "boil" stays
+# separate from "bubbling".
+_STATE_GROUPS = (
+    ("golden", "golden gold sunehra sunehri sunehre sunahra sunahri sunahre सुनहरा सुनहरी सुनहरे"),
+    ("brown", "brown browned browning brownish bhura bhure bhuri भूरा भूरे भूरी"),
+    ("translucent", "translucent transparent pardarshi paardarshi पारदर्शी"),
+    ("soft", "soft softer softened softening naram narm नरम सॉफ्ट साफ्ट"),
+    ("mushy", "mushy mush mushed"),
+    ("red", "red reddish lal laal लाल"),
+    ("foam", "foam foams foamy foaming froth froths frothy frothing jhaag jhag झाग"),
+    ("bubbling", "bubble bubbles bubbled bubbling bubbly"),
+    ("boil", "boil boils boiled boiling"),
+    ("separated", "separate separates separated separating separation alag अलग"),
+    ("crisp", "crisp crispy crisper karara karari karare kurkura kurkuri कुरकुरा कुरकुरी करारा करारी"),
+    ("melted", "melt melts melted melting pighal pighla pighli pighle pighalne पिघल पिघला पिघली पिघले पिघलने"),
+    ("puffed", "puff puffs puffed puffing puffy"),
+    ("wilted", "wilt wilts wilted wilting"),
+    ("boil bubbling", "ubal ubaal ubalne ubalna ubalta ubalti ubale उबाल उबल उबलने उबलना उबलता उबलती उबले"),
+    ("soft mushy", "gal gale gali galne galna गल गले गली गलने गलना"),
+)
+_STATE_OF = {word: frozenset(states.split()) for states, words in _STATE_GROUPS for word in words.split()}
+_ALTERNATIVE = re.compile(r"\b(?:or|either|ya)\b|(?<![\u0900-\u097F])या(?![\u0900-\u097F])", re.I)
+
+
+def _state_terms(text: str) -> list[frozenset]:
+    """The visual states each word of ``text`` names, one set per state word, in order."""
+    terms = []
+    for word in _words(unicodedata.normalize("NFC", text or "")):
+        states = _STATE_OF.get(word)
+        if not states and _stem(word) in _VISUAL_STATES:
+            states = frozenset((_stem(word),))
+        if states and states not in terms:
+            terms.append(states)
+    return terms
+
+
+def _state_mentions(seen: str, states) -> tuple[bool, bool]:
+    """Like _cue_mentions, for canonical visual states."""
+    affirmed = negated = False
+    words = _words(unicodedata.normalize("NFC", seen or ""))
+    for i, word in enumerate(words):
+        if not _STATE_OF.get(word, frozenset((_stem(word),))) & states:
+            continue
+        if any(_NEG.fullmatch(w) for w in words[max(0, i - 3):i]):
+            negated = True
+        else:
+            affirmed = True
+    return affirmed, negated
 
 
 def _cue_mentions(seen: str, stems: set[str]) -> tuple[bool, bool]:
@@ -366,7 +438,8 @@ def decide(step: dict, fields: dict, *, observe_only=False) -> dict:
 
     reduction = bool(_REDUCTION.search(f"{step.get('cue', '')} {step.get('instruction', '')}"))
     # A request to see bubbles or foam in milk is not a dryness test.
-    if (re.search(r"\b(?:bubbling|foamy|frothy)\b", cue_text, re.I)
+    cue_terms = _state_terms(cue_text)
+    if (({"foam", "bubbling"} & set().union(*cue_terms))
             and not _REDUCTION.search(re.sub(r"\b(?:milk|doodh)\b|दूध", "", cue_text, flags=re.I))):
         reduction = False
     if not reduction:
@@ -374,10 +447,14 @@ def decide(step: dict, fields: dict, *, observe_only=False) -> dict:
         # mention the cue, and a cue about something stopping or being absent
         # cannot be confirmed from a yes/no answer.
         compare = f"Compare your pan with the cue yourself: {cue_text}" if cue_text else RETAKE
-        if _CUE_NEG.search(step.get("cue", "")):
+        if _cue_is_negative(step.get("cue", "")):
             return uncertain("This step's cue is about something stopping or being absent, which the photo "
                              "check cannot confirm on its own.", compare)
+        # Hindi or inflected state words in the cue are compared with the
+        # English description through _STATE_GROUPS.
+        state_seen, state_denied = _state_mentions(seen, set().union(*cue_terms))
         affirmed, negated = _cue_mentions(seen, _cue_stems(step.get("cue", "")))
+        affirmed, negated = affirmed or state_seen, negated or state_denied
         if cue == "yes" and negated:
             return uncertain("The answer says the cue is met, but the description says it is not.", compare)
         if not affirmed and not negated:
@@ -385,10 +462,16 @@ def decide(step: dict, fields: dict, *, observe_only=False) -> dict:
                              f"Retake the photo so it shows the cue: {cue_text}" if cue_text else RETAKE)
         states = {_stem(word) for word in _words(cue_text)} & _VISUAL_STATES
         visible, denied = _cue_mentions(seen, states)
+        visible, denied = visible or state_seen, denied or state_denied
         if cue == "yes" and (not visible or denied):
             return uncertain("The description does not confirm the appearance in the cue.", compare)
+        # "soft and golden" needs both; "golden or brown" needs either.
+        alternatives = len(cue_terms) == 2 and _ALTERNATIVE.search(cue_text)
+        if (cue == "yes" and len(cue_terms) > 1 and not alternatives
+                and not all(_state_mentions(seen, term)[0] for term in cue_terms)):
+            return uncertain("The description confirms only part of the appearance in the cue.", compare)
         if cue == "no" and not denied:
-            observed = {_stem(word) for word in _words(seen)} & _VISUAL_STATES
+            observed = ({_stem(word) for word in _words(seen)} & _VISUAL_STATES) or _state_terms(seen)
             if visible or not observed:
                 return uncertain("The description does not explain why the cue is missing.", compare)
     wet_seen, dry_seen = affirms(_WET_WORDS, seen), affirms(_DRY_WORDS, seen)

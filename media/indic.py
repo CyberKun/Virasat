@@ -70,9 +70,22 @@ def _adaptive_decode(session, chunk, tokens):
     # Count orphan marks and incompatible pairs of dependent vowels.
     def broken(value):
         return len(re.findall(r"(?:^|\s)[ा-्]|[ा-ौ][ा-ौ]|[अ-औ]्", value))
+    # A higher score is not evidence for a different amount, unit or
+    # prohibition. Keep the first reading when the retry would remove one.
+    if _facts(text) - _facts(other):
+        return text
     if quality > score or (quality >= score - .03 and broken(other) < broken(text)):
         return other
     return text
+
+
+def _facts(text):
+    """Counted numbers, units and negators. "डाल दो" is not the number two."""
+    from collections import Counter
+    from .directions import NEG_WORDS, UNITS, _is_number, _time_after, _unit_after, tokens
+    words = tokens(text)
+    return Counter(w for i, w in enumerate(words) if w in UNITS or w in NEG_WORDS or (
+        _is_number(words, i) and (w[0].isdigit() or _unit_after(words, i) or _time_after(words, i))))
 
 
 class HindiCTC:
