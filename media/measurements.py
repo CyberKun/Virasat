@@ -15,17 +15,57 @@ import subprocess
 
 _UNIT = (r"cups?|tbsp|tsp|tablespoons?|teaspoons?|grams?|gms?|kg|g|ml|litres?|"
          r"liters?|milliliters?|ounces?|oz|pinch(?:es)?|pieces?")
-_NUM = r"(?:\d{1,4} +)?\d{1,3}/[1-9]\d?|\d{1,4}(?:\.\d{1,2})?|[½¼¾⅓⅔]"
-_AMOUNT = rf"(?P<amount>{_NUM}) *(?P<unit>{_UNIT})"
+_NUM = r"\d{1,2} ?[½¼¾⅓⅔]|(?:\d{1,4} +)?\d{1,3}/[1-9]\d?|\d{1,4}(?:\.\d{1,2})?|[½¼¾⅓⅔]"
+_AMOUNT = rf"(?P<amount>(?:{_NUM})(?: *[-–] *(?:{_NUM}))?) *(?P<unit>{_UNIT})"
 _FOOD = r"(?P<food>[A-Za-z][A-Za-z ()/'-]{1,52})"
 _PATTERNS = [re.compile(pattern, re.I) for pattern in (
     rf"{_FOOD}\s*[-:–]\s*{_AMOUNT}",
     rf"(?:add |use )?{_AMOUNT}\s+(?:of )?{_FOOD}",
 )]
+_VULGAR = {"½": .5, "¼": .25, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3}
+# Nutrition cards, prices and channel overlays also pair a number with g or cups.
+_NOT_FOOD = re.compile(
+    r"\b(?:proteins?|fats?|carbs?|carbohydrates?|fib(?:re|er)|sodium|calories?|kcal|cholesterol|"
+    r"energy|total|net|wt|weight|price|rs|mrp|subscribe|like|share|episode|day|step|part|"
+    r"serves|servings?|video|views|no|not|never|without|avoid|skip|don['’]?t|if|unless)\b", re.I)
+
+
+def _value(amount):
+    total = 0.0
+    for part in amount.split():
+        if part[-1] in _VULGAR:
+            total += _VULGAR[part[-1]]
+            part = part[:-1]
+        if "/" in part:
+            top, bottom = part.split("/")
+            total += int(top) / int(bottom)
+        elif part:
+            total += float(part)
+    return total
+
+
+def _amount(raw):
+    """Normalise spacing only: "1 ½" -> "1½", "1 – 2" -> "1-2". None if invalid."""
+    amount = re.sub(r"(\d) ([½¼¾⅓⅔])", r"\1\2", re.sub(r" *[-–] *", "-", raw))
+    parts = [_value(part) for part in amount.split("-")]
+    if min(parts) <= 0 or (len(parts) == 2 and parts[0] >= parts[1]):
+        return None
+    return amount
 
 
 def parse_label(line):
     line = " ".join(line.strip(" .|:–—_\\~;").split())
+    # Keep an optional marker with the ingredient it qualifies.
+    optional = re.fullmatch(r"(.+?)(?:[ ,]*\(optional\)|[ ,]+optional)", line, re.I)
+    if optional and "optional" not in optional[1].casefold():
+        item = _parse_label(optional[1])
+        if item:
+            item["ingredient"] += " (optional)"
+            return item
+    return _parse_label(line)
+
+
+def _parse_label(line):
     span = re.fullmatch(r"(?:grinding |add )?([1-9]\d?)\s*[-–]\s*([1-9]\d?) (kaju|cashews|almonds|raisins|walnuts|dates)", line, re.I)
     if span and int(span[1]) < int(span[2]):
         return dict(ingredient=span[3], amount=f"{span[1]}-{span[2]}", unit="count")
@@ -40,9 +80,9 @@ def parse_label(line):
         if not match:
             continue
         food = match['food'].strip()
-        amount = match['amount']
-        if (food.count("(") != food.count(")") or not amount.split("/")[0].strip("0. ") or len(food.split()) > 6
-                or re.search(r"\b(?:and|or|plus|each)\b", food, re.I)):
+        amount = _amount(match['amount'])
+        if (food.count("(") != food.count(")") or amount is None or len(food.split()) > 6
+                or re.search(r"\b(?:and|or|plus|each)\b", food, re.I) or _NOT_FOOD.search(food)):
             continue
         if re.search(r"\b(?:for|cook|heat|minutes?|stir|seconds?|wait|mix|serve|to|pan|the|of)\b", food, re.I):
             continue

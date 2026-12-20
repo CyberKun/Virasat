@@ -90,6 +90,9 @@ def clarify(recipe, observations):
                   if any(e["at"] <= x["at"] < ends.get(e["at"], 0) for e in quotes)]
         # A noisy transcript may combine separate sentences or negate an action.
         # In that case show a neutral listening prompt, never reverse the advice.
+        screen = (" स्क्रीन पर " + " और ".join(map(_amount, labels)) + "।") if labels else ""
+        if screen and text.endswith(screen):
+            continue  # already clarified; do not repeat the screen reading
         summary = _summary(text)
         if not summary and re.search(r"चलाते रहना है ताक[िी] दूध.{0,12}जले नहीं", text) and not re.search(r"मत |नहीं चलाते", text):
             summary = "दूध जलने से बचाने के लिए बीच-बीच में चलाते रहें।"
@@ -106,6 +109,5 @@ def clarify(recipe, observations):
                 summary = "इस चरण का तरीका दोबारा सुनें।"
             else:
                 summary = text.rstrip("।. ") + "।"
-        if labels:
-            summary += " स्क्रीन पर " + " और ".join(map(_amount, labels)) + "।"
+        summary += screen
         step["instruction"] = summary

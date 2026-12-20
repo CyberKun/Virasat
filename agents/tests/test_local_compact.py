@@ -26,6 +26,20 @@ class CompactTests(unittest.TestCase):
         self.assertEqual(recipe["steps"][0]["evidence"],
                          [dict(source="speech", text="Stir the onions.", at=1)])
 
+    def test_partial_quantity_does_not_turn_chatter_into_an_instruction(self):
+        from agents.s12_grounding import REVIEW
+        lines = ["This is delicious. Use two cups of", "Stir the onions.",
+                 "Mix the spices and then..."]
+        obs = dict(duration=8, frames=[], segments=[
+            dict(start=i*2, end=i*2+1, text=line) for i, line in enumerate(lines)])
+        replies = [dict(title="Vegetables", S1="This is delicious", S2="Stir the onions",
+                        S3="Mix the spices and then fry them"), dict(S1="yes", S2="yes", S3="yes")]
+        with patch.object(self.model, "_ask", side_effect=replies):
+            recipe = engine.build_recipe_with(obs, Path("."), self.model)
+        self.assertEqual([s["instruction"] for s in recipe["steps"]], ["Stir the onions", lines[2]])
+        self.assertEqual(recipe["steps"][-1]["question"], REVIEW["en"])
+        self.assertEqual(recipe["steps"][-1]["evidence"][0]["text"], lines[2])
+
     def test_duplicate_or_missing_values_cannot_be_accepted(self):
         for raw in ('{}', '{"S1":"no","S1":"yes"}', '{"S1":true}', '{"S1":"maybe"}'):
             with self.subTest(raw=raw), self.assertRaises(ValueError):

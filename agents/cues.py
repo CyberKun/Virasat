@@ -126,7 +126,8 @@ _BACK_STOP = _set("ko", "me", "mein", "main", "se", "par", "pe", "ka", "ki", "ke
                   "fir", "aur", "pehle", "then", "and", "so", "now", "को", "में", "से", "पर",
                   "का", "की", "के", "अब", "फिर", "और", "पहले")
 # English words that end a forward cue: a new command, a reason or a duration.
-_EN_STOP = _set("then", "before", "because", "so", "otherwise", "phir", "fir", "tab")
+_EN_STOP = _set("then", "before", "because", "so", "otherwise", "phir", "fir", "tab",
+                "if", "unless")
 # Commands that start a new clause in unpunctuated speech. Verbs that also
 # describe the food ("turns golden", "seeds start to pop", "curd sets") are
 # only treated as commands after "and"/"or".

@@ -18,11 +18,17 @@ Ranking, per frame:
    Heat and other verbs (cook, wait, serve) do not qualify on their own. Negated directions ("mat daalna",
    "don't add"), questions, unrelated chatter and purely spoken measurements
    ("do chammach cheeni") never support a frame. A frame inside a negated
-   segment is excluded, because it would show what not to do.
+   segment is excluded, because it would show what not to do. So is a frame
+   in the lead or lag window of a negated segment when that segment is
+   strictly closer than any supporting one. A question still counts as a
+   question when closing quotes or brackets follow the question mark.
 3. Score = action weight + shortness + gesture bonus - distance penalty -
-   cut-off penalty. Short segments pin the action to the frame's moment; a
-   pointing gesture outranks an equally good ordinary action, because the
-   image is the only record of an amount shown rather than said.
+   cut-off penalty - retrospective penalty. Short segments pin the action to
+   the frame's moment; a pointing gesture outranks an equally good ordinary
+   action, because the image is the only record of an amount shown rather
+   than said. Commentary on an action already done ("I just poured the oil",
+   "maine doodh daala") stays a candidate but ranks below a current
+   instruction, because its frame tends to show the result, not the action.
 4. Take the best frames, at most one per segment while other segments still
    have candidates, and return the original dicts in chronological order.
 
@@ -47,6 +53,7 @@ LONG = 9.0              # segments this long or longer get none
 WORDS_SHORT, WORDS_LONG = 6, 30
 GESTURE_BONUS = 1.0
 CUTOFF_PENALTY = 1.0
+RETRO_PENALTY = 2.0     # commentary on a finished action ranks below a current one
 
 # Actions a single frame can show as a hand, utensil or ingredient movement.
 # "heat" ("cook it", "gas on", also intro chatter like "I'm cooking today") and
@@ -65,6 +72,16 @@ _GESTURE = re.compile(
 # negation is left to classify(), which knows that "jab tak doodh sukh nahi
 # jaata" is a stopping condition, not a prohibition.
 _NEGATION = re.compile(r"\b(not|never|don't|do not|cannot|can't|without|avoid|stop|unclear)\b", re.I)
+# Completed-action commentary. Only clear perfective markers: "just/already",
+# "I/we" or "I've/we've" before the past form of a visible action, and the
+# Hindi ergative subject (maine, humne), which marks a finished action.
+# "put" and "cut" are left out: their past and present forms are the same.
+_DONE = (r"(?:added|poured|mixed|stirred|chopped|kneaded|rolled|combined|reduced|sliced|diced|"
+         r"whisked|folded|sprinkled|tossed|blended|grated)")
+_RETRO = re.compile(
+    rf"\b(?:just|already|i|we|i've|we've|i have|we have|i had|we had)\s+(?:just\s+|already\s+)?{_DONE}\b|"
+    r"\b(?:maine|humne|hamne)\b|मैंने|हमने", re.I)
+_CLOSERS = "\"'”’»)]） \t"
 
 
 def _finite(value) -> bool:
@@ -105,7 +122,7 @@ def _segment_value(seg: dict) -> tuple[float | None, bool]:
         return None, False
     info = classify(text)
     negated = info["negated"] or bool(_NEGATION.search(text))
-    if negated or text.endswith("?"):
+    if negated or text.rstrip(_CLOSERS).endswith("?"):
         return None, negated
     gesture = bool(_GESTURE.search(text))
     if info["action"] in ACTION_WEIGHT:
@@ -119,6 +136,8 @@ def _segment_value(seg: dict) -> tuple[float | None, bool]:
         score += GESTURE_BONUS
     if text.endswith(("...", "…")):
         score -= CUTOFF_PENALTY  # speech cut off mid-instruction
+    if _RETRO.search(text):
+        score -= RETRO_PENALTY
     return score, False
 
 
@@ -147,16 +166,21 @@ def _ranked(observations: dict, limit: int, *, inside_only=False) -> list[tuple]
         seen_at.add(at)
         if any(neg and s["start"] <= at <= s["end"] for s, (_, neg) in zip(segments, values)):
             continue  # the frame would show what the cook says not to do
-        best = None
-        for index, (seg, (value, _)) in enumerate(zip(segments, values)):
+        best, nearest, negated_gap = None, None, None
+        for index, (seg, (value, neg)) in enumerate(zip(segments, values)):
+            gap = _gap(at, seg)
+            if neg and gap is not None and (negated_gap is None or gap < negated_gap):
+                negated_gap = gap
             if value is None:
                 continue
-            gap = _gap(at, seg)
             if gap is None or (inside_only and gap != 0):
                 continue
+            nearest = gap if nearest is None else min(nearest, gap)
             key = (value - GAP_PENALTY * gap, -gap, -(seg["end"] - seg["start"]), -at, index)
             if best is None or key > best:
                 best = key
+        if best is not None and negated_gap is not None and negated_gap < nearest:
+            continue  # closer to a prohibition than to any supporting line
         if best is not None:
             candidates.append((*best, frame))
     candidates.sort(key=lambda c: c[:5], reverse=True)

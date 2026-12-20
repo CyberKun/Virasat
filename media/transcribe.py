@@ -141,7 +141,11 @@ def _bad_window(text, prompt):
         return True
     if len(tokens) >= 3 and set(tokens).issubset(vocabulary):
         return True
-    return bool(re.search(r"(.{1,48}?)\1{3,}", text))
+    # A decoding loop repeats words. Runs of spaces, dots or digits do not
+    # ("डालें....", "<unk>" gaps from CTC, "10000"), so they keep the window.
+    compact = re.sub(r"[^\w\u0900-\u0963]+", " ", text)
+    return any(re.search(r"[A-Za-z\u0900-\u0963]", m[1])
+               for m in re.finditer(r"(.{1,48}?)\1{3,}", compact))
 
 
 def _hindi(model, audio, config):

@@ -87,7 +87,10 @@ def skel(token: str) -> str:
 
 
 def tokens(text: str) -> list[str]:
-    return [skel(t) for t in _TOKEN.findall(normalise(text[:MAX_CHARS]))]
+    # "1½" would become "11/2" under NFKC. Keep the whole number separate, and
+    # never fold digits as spelling ("200" is not "20").
+    text = re.sub(r"(?<=[0-9\u0966-\u096f])(?=[½¼¾⅓⅔])", " ", text[:MAX_CHARS])
+    return [t if t[0].isdigit() else skel(t) for t in _TOKEN.findall(normalise(text))]
 
 
 def S(*words: str) -> frozenset:
@@ -191,7 +194,11 @@ COUNTABLE = S("onion", "onions", "tomato", "tomatoes", "potato", "potatoes", "eg
               "anda", "ande", "gajar", "nimbu", "mirch", "mirchi", "mirchiyan", "elaichi",
               "ilaichi", "laung", "lehsun", "patta", "patte", "kali",
               "प्याज", "टमाटर", "आलू", "अंडा", "अंडे", "गाजर", "मिर्च", "मिर्चें", "इलायची",
-              "लौंग", "नींबू", "कली", "पत्ते")
+              "लौंग", "नींबू", "कली", "पत्ते",
+              # Nuts are counted ("8-10 kaju").
+              "kaju", "badam", "kishmish", "akhrot", "pista", "khajur", "cashew", "cashews",
+              "almond", "almonds", "raisin", "raisins", "walnut", "walnuts", "pistachio",
+              "pistachios", "काजू", "बादाम", "किशमिश", "अखरोट", "पिस्ता", "खजूर")
 BHAR = S("bhar", "भर")
 ARTICLE = S("a", "an")
 NUMBERS = {**{skel(k): v for k, v in {
@@ -203,6 +210,18 @@ NUMBERS = {**{skel(k): v for k, v in {
     "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "छह": 6, "सात": 7, "आठ": 8, "नौ": 9,
     "दस": 10, "आधा": .5, "आधी": .5, "आधे": .5, "डेढ": 1.5, "ढाई": 2.5, "सवा": 1.25,
     "पौना": .75, "पौने": .75, "½": .5, "¼": .25, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3}
+# Larger counts and weights ("das se barah kaju", "dhai sau gram"). Romanised
+# "bara" is left out: it usually means big ("bara chammach").
+NUMBERS.update({skel(k): v for k, v in {
+    "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "fifty": 50,
+    "hundred": 100, "gyarah": 11, "barah": 12, "pandrah": 15, "bees": 20, "pachchis": 25,
+    "tees": 30, "chalis": 40, "pachas": 50, "sau": 100}.items()})
+NUMBERS.update({normalise(k): v for k, v in {
+    "ग्यारह": 11, "बारह": 12, "तेरह": 13, "चौदह": 14, "पंद्रह": 15, "सोलह": 16, "सत्रह": 17,
+    "अठारह": 18, "उन्नीस": 19, "बीस": 20, "पच्चीस": 25, "तीस": 30, "चालीस": 40, "पचास": 50,
+    "सौ": 100}.items()})
+# "do sau" is 200, not a range from two to a hundred.
+MULTIPLIER = S("sau", "hundred", "thousand", "hajar", "सौ", "हजार")
 RANGE_SEP = S("-", "\u2013", "se", "ya", "or", "to", "से", "या")
 
 STEP_OPEN = P("ab", "fir", "uske bad", "iske bad", "sabse pehle", "pehle", "first", "then",
@@ -708,7 +727,27 @@ _INGREDIENTS = COUNTABLE | S(
     "oil", "tel", "water", "paani", "rice", "chawal", "flour", "atta", "maida", "butter",
     "besan", "sooji", "suji", "khoya", "mawa", "til", "haldi", "masala", "badam", "kaju",
     "घी", "दूध", "चीनी", "नमक", "गुड़", "तेल", "पानी", "चावल", "आटा", "मैदा", "मक्खन",
-    "बेसन", "सूजी", "खोया", "मावा", "तिल", "हल्दी", "मसाला", "बादाम", "काजू")
+    "बेसन", "सूजी", "खोया", "मावा", "तिल", "हल्दी", "मसाला", "बादाम", "काजू",
+    "honey", "shahad", "cream", "malai", "turmeric", "jeera", "cumin", "rai", "sarson",
+    "mustard", "ajwain", "hing", "dhaniya", "coriander", "adrak", "ginger", "garlic", "saunf",
+    "methi", "nariyal", "coconut", "cheese", "makhan", "kesar", "saffron", "dalchini",
+    "cinnamon", "imli", "tamarind", "rava", "poha", "vinegar", "sirka", "soda", "cornflour",
+    "शहद", "मलाई", "क्रीम", "जीरा", "राई", "सरसों", "अजवाइन", "हींग", "धनिया", "अदरक", "लहसुन",
+    "सौंफ", "मेथी", "नारियल", "चीज़", "केसर", "दालचीनी", "इमली", "रवा", "पोहा", "सिरका", "सोडा",
+    "बटर", "ऑयल", "शुगर", "मिल्क", "वाटर", "हनी")
+# One word allowed between an amount and its ingredient ("lal mirch", "moong dal").
+_MODIFIER = LENTILS | S(
+    "lal", "hari", "hara", "hare", "kali", "kala", "safed", "sukhi", "sukha", "kasuri",
+    "kashmiri", "desi", "fresh", "dry", "red", "green", "black", "white", "chopped", "kati",
+    "kata", "kate", "kuti", "pisi", "grated", "sliced", "whole", "bhuna", "bhuni",
+    "लाल", "हरी", "हरा", "हरे", "काली", "काला", "सफेद", "सूखी", "सूखा", "कसूरी", "कश्मीरी",
+    "देसी", "कटी", "कटा", "कटे", "कुटी", "पिसी", "भुना", "भुनी", "साबुत",
+    "मूंग", "मसूर", "चना", "तूर", "अरहर", "उड़द")
+# Spoon sizes between the number and the unit ("ek bada chammach").
+_SIZE = S("bada", "badi", "bade", "bara", "chhota", "chhoti", "chhote", "bhara", "bhari",
+          "level", "heaped", "heaping", "big", "small", "large", "tea", "table",
+          "बड़ा", "बड़ी", "बड़े", "छोटा", "छोटी", "छोटे", "भरा", "भरी")
+_DAL = S("dal", "दाल")
 
 
 def amount_fragment(text):
@@ -721,19 +760,58 @@ def amount_fragment(text):
     return len(words) == 2 and words[0] in VAGUE and words[1] in _INGREDIENTS
 
 
+def _verb_dal(words, k):
+    """दाल / dal used as the add verb: "ek chammach daal do", ASR "दाल देंगे"."""
+    if words[k] not in _DAL:
+        return False
+    if _verb(words, k):
+        return True
+    return _nxt(words, k) in ACTION_AUX and _prv(words, k) not in _MODIFIER
+
+
+def _ingredient_at(words, k):
+    """Index of the ingredient named at k, allowing one modifier first."""
+    for j in (k, k + 1):
+        if j >= len(words):
+            return None
+        if words[j] in _INGREDIENTS and not _verb_dal(words, j):
+            return j
+        if words[j] not in _MODIFIER:
+            return None
+    return None
+
+
 def named_measurement(text):
-    """A clear first amount must not hide a later unnamed measurement."""
+    """A clear first amount must not hide a later unnamed measurement.
+
+    The ingredient follows the unit ("do chammach ghee") or, in Hindi word
+    order, directly precedes the amount ("cheeni ek cup"). An ingredient
+    already named by an earlier amount is never reused for a second one, so
+    "do cup doodh ek chammach daalo" stays unresolved.
+    """
     words = tokens(text)
     found = False
+    claimed = set()
     for i, word in enumerate(words):
         if not (_is_number(words, i) or word in ARTICLE):
             continue
-        if _nxt(words, i) in COUNTABLE:
+        k = i + 1
+        if _nxt(words, i) in _SIZE and _nxt(words, i, 2) in UNITS:
+            k += 1                                     # "ek bada chammach"
+        unit = words[k] if k < len(words) else None
+        if unit in COUNTABLE:
+            claimed.add(k)
             found = True
-        elif _nxt(words, i) in UNITS:
-            offset = 3 if _nxt(words, i, 2) == "of" else 2
-            if _nxt(words, i, offset) not in _INGREDIENTS:
-                return False
+        elif unit in UNITS:
+            j = _ingredient_at(words, k + (2 if _nxt(words, k) == "of" else 1))
+            if j is None:
+                p = i - 1
+                while p >= 0 and (_number(words[p]) is not None or words[p] in RANGE_SEP):
+                    p -= 1                             # start of "2 se 3", "1 1/2"
+                if p < 0 or p in claimed or words[p] not in _INGREDIENTS or _verb_dal(words, p):
+                    return False
+                j = p
+            claimed.add(j)
             found = True
     return found
 
@@ -771,6 +849,8 @@ def _vague(toks):
         if a is None:
             continue
         j = i + 1
+        if j < len(toks) and toks[j] in MULTIPLIER:
+            continue                       # "dhai sau gram" is one amount
         if j < len(toks) and toks[j] in RANGE_SEP:
             j += 1
         b = _number(toks[j]) if j < len(toks) else None
