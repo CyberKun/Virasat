@@ -1,4 +1,4 @@
-# Recipe reader focus (Sprint 5, Section B)
+# Recipe reader focus
 
 ## Changed files
 

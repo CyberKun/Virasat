@@ -1,4 +1,4 @@
-# ASR scoring helper (Sprint 3, Section B)
+# ASR scoring helper
 
 `media/asr_score.py` compares a hand-made reference transcript with Whisper output. It is an offline evaluation helper only: nothing in the app pipeline calls it, and it never filters or changes transcripts. It needs only the Python standard library and `media/directions.py`, so it runs in the root `.venv`.
 

@@ -1,6 +1,6 @@
-# Sprint 13 local validation
+# Recipe generation baseline
 
-**20 December 2026 · Windows · Sprint 12 baseline `09da040`**
+**20 December 2026 · Windows · Baseline revision `09da040`**
 
 The three local changes cover speech and OCR, frame selection and photo checks, and recipe drafts and questions. The benchmark used the default local `auto` route with cloud permission off. No AWS services were provisioned, no AWS processing was requested and no deployment was made. The opt-in cloud integration was outside the change set.
 
@@ -13,7 +13,7 @@ The three local changes cover speech and OCR, frame selection and photo checks, 
 
 ## Matched real runs
 
-Each pair below is **Sprint 12 → Sprint 13**. Times in seconds include browser upload or gallery input through the corresponding UI result. One clean run per version and clip. The step nearest the specified frame was selected by evidence time. Every photo used a real local model and returned `uncertain` in both versions.
+Each pair below is **Earlier build → Updated build**. Times in seconds include browser upload or gallery input through the corresponding UI result. One clean run per version and clip. The step nearest the specified frame was selected by evidence time. Every photo used a real local model and returned `uncertain` in both versions.
 
 | Recording | Photo time | Full | Photo | Steps | Sampled Hindi errors / words |
 |---|---:|---:|---:|---:|---:|
@@ -50,14 +50,14 @@ The generated-step checks were inconclusive even though all ten inference reques
 
 Four additional calls per version used the original JPEGs and fixed cues from [the earlier controls](full-validation.md#photo-controls-after-the-first-pass), bypassing automatic step selection. Each expected outcome is a test expectation, not a food safety judgment.
 
-| Image and requested appearance | Sprint 12 first pass | Sprint 12 isolated retry | Sprint 13 first pass |
+| Image and requested appearance | Earlier first pass | Earlier isolated retry | Updated first pass |
 |---|---|---|---|
 | Chai, foamy tea | proceed | — | proceed |
 | Paratha dough, foamy tea | uncertain | — | uncertain |
 | Paneer preparation, golden oil | no answer | proceed | proceed |
 | Paratha dough, smooth lentils | no answer | uncertain | uncertain |
 
-Two baseline calls returned the no-answer fallback after 101.5 and 96.3 seconds. Count those as failed inferences, even though the UI decision field was uncertain. Memory pressure and a resident local model were observed during the control batch. This does not isolate the cause. Repeating just those two calls after the resident runner exited gave the expected outcomes in 19.1 and 19.3 seconds. Sprint 13 matched 4/4 first time, Sprint 12 matched 2/4 first time and 4/4 after retries. These small samples do not establish higher photo accuracy or reliability. Keep the uncertain state and the existing call limits.
+Two baseline calls returned the no-answer fallback after 101.5 and 96.3 seconds. Count those as failed inferences, even though the UI decision field was uncertain. Memory pressure and a resident local model were observed during the control batch. This does not isolate the cause. Repeating just those two calls after the resident runner exited gave the expected outcomes in 19.1 and 19.3 seconds. The updated build matched 4/4 first time, the earlier build matched 2/4 first time and 4/4 after retries. These small samples do not establish higher photo accuracy or reliability. Keep the uncertain state and the existing call limits.
 
 ## Regression checks
 
@@ -73,7 +73,7 @@ The 80 targeted tests include 26 speech/OCR, 26 recipe, 27 vision and one compac
 
 ## Reproduction and limits
 
-- Compare an isolated copy of the baseline with the same code plus local Sprint 13 changes. Use the same front end, existing Windows Python environment, verified local Qwen3-VL 2B bundle, Tesseract, IndicConformer Hindi and Whisper Tiny for the English clip. Keep `VIRASAT_ALLOW_CLOUD=0`, `HF_HUB_OFFLINE=1`, `VIRASAT_LOCAL_ENGINE=auto` and optional job/search services off. Set `VIRASAT_WHISPER_MODEL` to the existing local Tiny directory. Use one API and Vite server at a time.
+- Compare an isolated copy of the baseline with the same code plus the recipe reliability changes. Use the same front end, existing Windows Python environment, verified local Qwen3-VL 2B bundle, Tesseract, IndicConformer Hindi and Whisper Tiny for the English clip. Keep `VIRASAT_ALLOW_CLOUD=0`, `HF_HUB_OFFLINE=1`, `VIRASAT_LOCAL_ENGINE=auto` and optional job/search services off. Set `VIRASAT_WHISPER_MODEL` to the existing local Tiny directory. Use one API and Vite server at a time.
 - Follow [Full validation](full-validation.md) using `qa_full.py` at 390 × 844, the frame times above and `--hindi` on the four Hindi inputs. The private videos were SHA-256 checked against the saved manifest. A second server started too early during the baseline batch. The affected dal and paratha attempts and aborted candidate launch were excluded and rerun sequentially. No failed model control was discarded.
 - The local comparison harness, metrics and per-run logs are under ignored `private/s13/` on the test machine. Private media and reference transcripts are excluded from Git. The timing and memory observations apply only to this machine.
 - For offline tests, use `.\local.ps1 -m unittest discover -v` with `VIRASAT_REAL_MODEL_TEST=1` and `VIRASAT_REAL_VIDEO` pointing to the licensed excerpt. Run `.\.venv\Scripts\python.exe -S -m unittest agents.tests.test_rescue.WithoutPillow` and, separately, set `VIRASAT_S12_LIVE=1` for `.\local.ps1 -m unittest agents.tests.test_s12_strands.LiveComparisonTests`. In `web`, run `npm.cmd run typecheck` and `npm.cmd test -- --maxWorkers=1`.

@@ -1,6 +1,6 @@
 # Local full-recipe validation
 
-For the latest five-recording results, see [Sprint 14 validation](sprint14-validation.md).
+For the latest five-recording results, see [the validation report](recipe-validation.md).
 
 Run the [local API and web app](../README.md#running-the-real-pipeline-locally) with the installed offline models. Use a Python environment with Playwright and Chromium available for the browser test. Supply a local recording and a JPEG taken from it. Set `--at` to the frame time in seconds. Omit `--hindi` for the default speech recognizer.
 

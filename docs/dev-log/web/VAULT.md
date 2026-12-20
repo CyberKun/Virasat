@@ -1,4 +1,4 @@
-# Family recipe vault (Sprint 4 · Session 1)
+# Family recipe vault
 
 ## Files
 - `src/lib/vault.ts`: storage module.

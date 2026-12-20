@@ -13,11 +13,11 @@
 
 ## Check the results
 
-Start with [Sprint 14](sprint14-validation.md) for the latest five-recording comparison. The [Sprint 13 baseline](sprint13-validation.md) and [Full recipe test procedure](full-validation.md) explain the earlier results and how to repeat the runs.
+Start with [Recipe validation](recipe-validation.md) for the latest five-recording comparison. The [earlier baseline](baseline-validation.md) and [Full recipe test procedure](full-validation.md) explain the earlier results and how to repeat the runs.
 
 - **Speech and measurements** · [Original Hindi comparison](hindi-benchmark.md) · [Paneer follow-up](paneer-quality.md)
 - **Timing and evidence** · [Performance](performance.md) · [Frame selection](../evaluation/adaptive.md) · [Saved transcript evaluation](../evaluation/README.md)
-- **Optional integrations** · [Sprint 11](sprint11-validation.md) · [Sprint 12](sprint12-validation.md) · [Proposed cloud budget](aws-demo-budget.md)
+- **Optional integrations** · [Local integrations](local-integrations.md) · [Routing and search](routing-and-search.md) · [Proposed cloud budget](aws-demo-budget.md)
 
 ## Provenance
 

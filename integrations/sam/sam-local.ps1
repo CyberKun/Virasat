@@ -4,7 +4,7 @@
 #   .\integrations\sam\sam-local.ps1 build
 #   .\integrations\sam\sam-local.ps1 invoke health
 #   .\integrations\sam\sam-local.ps1 start
-#   .\integrations\sam\sam-local.ps1 probe      (Sprint 12: ask the running local API for a synthetic plan)
+#   .\integrations\sam\sam-local.ps1 probe      (ask the running local API for a synthetic plan)
 # Local only. SAM skips image refreshes but may build its emulation image.
 param(
     [Parameter(Position = 0)][ValidateSet('check', 'prepare', 'build', 'invoke', 'start', 'probe')][string]$Action = 'check',

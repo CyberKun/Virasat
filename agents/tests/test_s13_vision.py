@@ -1,4 +1,4 @@
-"""Sprint 13 session 2: frame alignment and Cooking Rescue decisions.
+"""Frame alignment and Cooking Rescue decisions.
 
 Synthetic transcripts, frame times and hand-written model rows only. No
 photos, recordings or model calls. These tests check selection and decision

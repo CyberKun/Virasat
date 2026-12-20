@@ -9,7 +9,7 @@ _adapter = Adapter(operations.load)
 
 
 def handler(event, context):
-    # Sprint 12 job planner. Metadata only; it never touches media or core.
+    # job planner. Metadata only; it never touches media or core.
     if isinstance(event, dict) and event.get("rawPath") == planner.ROUTE:
         return planner.handle(event, context)
     return _adapter(event, context)

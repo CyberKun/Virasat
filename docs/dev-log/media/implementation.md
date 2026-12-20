@@ -1,6 +1,6 @@
-# Sprint 2 · Section B: Hindi and Hinglish directions
+# Hindi and Hinglish directions
 
-This sprint adds `media/directions.py`, a rule-based reader for spoken cooking instructions in Romanised Hindi, Devanagari, English and mixed text. It is pure Python with no dependencies. No model was loaded, nothing was installed or downloaded, and no external service was called.
+This change adds `media/directions.py`, a rule-based reader for spoken cooking instructions in Romanised Hindi, Devanagari, English and mixed text. It is pure Python with no dependencies. No model was loaded, nothing was installed or downloaded, and no external service was called.
 
 ## Changed files
 
@@ -10,9 +10,9 @@ This sprint adds `media/directions.py`, a rule-based reader for spoken cooking i
 | `media/tests/test_directions.py` | **New.** 20 tests: fixture labels, negation safety, dal/daal, Unicode, grouping invariants, speed |
 | `media/tests/fixtures/directions_*.json` | **New.** 153 labelled sentences in five sets (see below) |
 | `media/tests/fixtures/grouping.json` | **New.** 18 Whisper-style segment sequences with the expected groups |
-| `media/SPRINT2.md` | This report |
+| `media/implementation.md` | This report |
 
-`extract()`, `pipeline.py`, `selection.py` and the existing tests are unchanged. Someone else edited `media/transcribe.py` between sprints so that it falls back to `faster-whisper-tiny` when `small` is missing. I left that edit as it was.
+`extract()`, `pipeline.py`, `selection.py` and the existing tests are unchanged. Someone else edited `media/transcribe.py` during development so that it falls back to `faster-whisper-tiny` when `small` is missing. I left that edit as it was.
 
 ## Interfaces
 
@@ -100,7 +100,7 @@ All sentences are synthetic: I wrote them and labelled them myself. They are not
 | Set | Cases | When written | First-pass exact match | Now |
 |---|---|---|---|---|
 | `directions_holdout` | 36 | Before the code (same author, so not independent) | 36/36 | 36/36 |
-| `directions_core` | 29 | After the code; the ten Sprint 2 examples × 3 scripts, plus dal/daal pairs | 28/29 | 29/29 |
+| `directions_core` | 29 | After the code; the ten original examples × 3 scripts, plus dal/daal pairs | 28/29 | 29/29 |
 | `directions_challenge` | 31 | After the code | 27/31 | 31/31 |
 | `directions_blind` | 32 | After the challenge fixes | 27/32 | 32/32 |
 | `directions_final` | 25 | Frozen for first scoring, then used for regression | **24/25** | 25/25 after sequence fix |
@@ -129,7 +129,7 @@ media\.venv\Scripts\python.exe -m unittest media.tests.test_directions -v
 #   Ran 20 tests in 1.2s  OK
 media\.venv\Scripts\python.exe -m unittest discover -s media/tests -t .
 #   Ran 58 tests in 20.5s  OK (skipped=3)
-#   (38 Sprint 1 pipeline tests + 20 new; the 3 skips are the opt-in real-model tests, not run)
+#   (38 original pipeline tests + 20 new; the 3 skips are the opt-in real-model tests, not run)
 .\.venv\Scripts\python.exe -m unittest media.tests.test_directions
 #   Ran 20 tests  OK   (root env; directions.py needs only the standard library)
 agents\.venv\Scripts\python.exe -c "import media.directions as d; print(d.classify('Abhi cheeni mat daalna'))"

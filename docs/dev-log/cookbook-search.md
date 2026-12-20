@@ -1,6 +1,6 @@
-# Sprint 11, session 2: cookbook search and optional local OpenSearch
+# Cookbook search and optional local OpenSearch
 
-Base: `main` at `53ef692`. I made no git state changes. `RecordedMoment.tsx`, `SPRINT-7-WINTER.md` and the other sessions' files (`agents/…`, `integrations/sam/`, `docs/dev-log/sprint11-sam.md`) were left alone.
+Base revision: 53ef692.
 
 ## Changed paths
 
@@ -11,7 +11,7 @@ Base: `main` at `53ef692`. I made no git state changes. `RecordedMoment.tsx`, `S
 | `web/src/test/s11Search.test.ts` | New. Fixture parity, projection, normalization and negation tests. |
 | `web/src/test/s11Search.page.test.tsx` | New. Vault page search, sort, clear, focus, removal while filtered and index-once tests. |
 | `integrations/opensearch/` | New. `virasat_search.py`, `smoke.py`, `fixtures/synthetic_cookbook.json`, `test_virasat_search.py`, `test_live_local.py`, `README.md` (runbook). |
-| `docs/dev-log/sprint11-opensearch.md` | This report. |
+| `docs/dev-log/cookbook-search.md` | This report. |
 
 Storage keys (`virasat:family:v1:<id>`), the `FamilyEntry` schema, `family.ts`, `vault.ts`, CSS, manifests and lockfiles are unchanged.
 
@@ -154,7 +154,7 @@ Run the three commands in the results table, from `web` and from the repo root a
 git checkout -- web/src/pages/VaultPage.tsx
 Remove-Item web/src/lib/s11Search.ts, web/src/test/s11Search.test.ts, web/src/test/s11Search.page.test.tsx
 Remove-Item -Recurse integrations/opensearch
-Remove-Item docs/dev-log/sprint11-opensearch.md
+Remove-Item docs/dev-log/cookbook-search.md
 ```
 
 Rollback does not touch stored recipes, because search never writes to storage.

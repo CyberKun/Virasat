@@ -1,4 +1,4 @@
-# Sprint 11 local validation
+# Local integration benchmarks
 
 Compared with commit `53ef692` on Windows. All inference used local weights.
 No AWS deployments, remote inference or billable service calls were needed.
@@ -15,9 +15,9 @@ The run order was compact Agent, baseline, then auto.
 
 | Path | Full | Photo | Python peak MiB | Runner peak MiB, Full / photo |
 |---|---:|---:|---:|---:|
-| Pre-sprint | 40.36 s | 18.12 s | 244.7 | 2422 / 2584 |
-| Sprint 11 auto | 36.68 s | 17.90 s | 244.1 | 2594 / 2555 |
-| Sprint 11 strands-compact | 61.13 s | 31.42 s | 276.7 | 1696 / 2233 |
+| Original engine | 40.36 s | 18.12 s | 244.7 | 2422 / 2584 |
+| Default engine | 36.68 s | 17.90 s | 244.1 | 2594 / 2555 |
+| Compact Strands engine | 61.13 s | 31.42 s | 276.7 | 1696 / 2233 |
 
 Windows peak working sets came from GetProcessMemoryInfo, separately for
 Python and each temporary llama-server process. Peaks can occur at different

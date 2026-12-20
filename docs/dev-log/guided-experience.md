@@ -1,17 +1,17 @@
-# Sprint 5 • Make Virasat easier to try
+# Guided upload and offline walkthrough
 
 ## Shared rules
 
 Read your section, inspect the current files and implement now. Three sessions share this checkout. Only edit your listed paths. Keep the bilingual landing page, real media, sample labels, evidence and vault intact. No git writes, subagents, credentials, cloud, downloads, installs, deployment, external assets, browser launches, model calls or spending. Use existing packages and offline fixtures. No new global styling. In web run npm.cmd test -- followed by your focused test paths. Codex owns all other files, final build, live inference, browser checks and integration. Leave a short handoff with tests, changed files, limitations and remaining issues. Stop after reporting.
 
-## A — Session 1. Simplify the upload page
+## Simplify the upload page
 
 Own only web/src/pages/UploadPage.tsx, web/src/pages/upload5.css, web/src/test/upload5.test.tsx and web/UPLOAD5.md. Read lib/api.ts and test/flows.test.tsx. Keep the three modes but default to Cooking notes with a short explanation. Put alternative modes behind an accessible disclosure. Make choosing a file and starting the analysis obvious at 390px and 1366px. Keep size, duration, accepted formats, genuine upload progress, cancel, retry and privacy information. Clearly distinguish notes from a complete recipe. The model now receives at most one frame in quick or full mode. Speech uses no vision. Avoid any speed promises, invented progress or cloud services. Preserve existing accessible names where tests use them. Handle replacing a clip during metadata reading without stale errors or accidental submission. Test modes and replacement with mocks, plus existing flows.test.tsx. Leave the dashboard alone.
 
-## B — Session 2. Focus the recipe reader
+## Focus the recipe reader
 
 Own only web/src/components/RecipeView.tsx, web/src/components/reader5.css, web/src/test/reader5.test.tsx and web/READER5.md. Read FamilyBook.tsx, Evidence.tsx and existing tests. Make the instruction and the cue the most prominent content. Reduce repeated explanations. Keep all four real recording notes, playback, visible credit, tab notes, edits, answers and the halwa interactions. Preserve the initial matched step and open evidence on the saved recording. The long list of moments may collapse behind a clearly labelled keyboard-accessible control. Prioritise 390px and 1366px screens. Distinguish what was spoken, what the model saw and what family changed. Keep all props, CSS classes and focus behaviour used by other components. No edits to shared styles or existing tests. Test keyboard navigation, saved uploads with no video, unedited and corrected steps. Run recording.test.tsx and family-flow.test.tsx alongside your tests.
 
-## C — Session 3. Make the illustrated walkthrough available offline
+## Make the illustrated walkthrough available offline
 
 Own only web/src/lib/illustration.ts, web/src/test/illustration.test.ts and web/ILLUSTRATION5.md. Codex wires this module into the application. Inspect contracts/demo.json, contracts/checks.json and web/src/lib/api.ts. Export async functions illustratedRecipe(signal?: AbortSignal): Promise<Recipe> and illustratedCheck(kind: SampleCheck, signal?: AbortSignal): Promise<CheckResult>. Import the existing JSON locally. Parse through current validators, ensure sample is true, reject unknown keys including inherited properties, return fresh copies and respect aborts. Use no HTTP calls or model calls. Do not change real uploads, API functions or live photo checks. Test all four cases, invalid keys, mutation isolation, abort, and no network. Provide the import names in your report. Do not create or alter example evidence. No deployment.

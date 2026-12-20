@@ -1,4 +1,4 @@
-"""Optional local OpenSearch adapter for Virasat cookbook search (Sprint 11 proof).
+"""Optional local OpenSearch adapter for Virasat cookbook search (local prototype).
 
 This is a local proof of integration, not part of the product. Production search runs only in
 the browser (web/src/lib/s11Search.ts). Nothing here is imported by the web bundle, started by

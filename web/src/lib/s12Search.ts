@@ -1,5 +1,5 @@
 /**
- * Sprint 12: optional local search service for My cookbook.
+ * optional local search service for My cookbook.
  *
  * Browser storage stays the source of truth. This client may copy a consented projection of
  * saved recipes to the local Virasat server (same origin), which keeps it in a per-tab

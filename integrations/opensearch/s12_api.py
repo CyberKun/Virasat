@@ -1,4 +1,4 @@
-"""Sprint 12: optional local search service for the local cookbook page.
+"""Optional local search service for the local cookbook page.
 
 Codex mounts this in server.py. The browser never talks to OpenSearch. Five same-origin routes:
 

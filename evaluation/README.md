@@ -22,7 +22,7 @@ These are single sequential CPU measurements using Whisper Tiny and six selected
 Five quoted fragments support four pasta notes. The quantity spans two segments. The checks cover semolina, one flour ratio, the joined quantity, combining, and excluding the cut-off final sentence. The other three transcripts contained either silence or only “Thank you.” They test whether the extractor invents spoken instructions. They do not test if Whisper missed real speech.
 
 The samples informed development. They are regression fixtures, not a held-out accuracy study. The included JSON files contain only timestamps, frame names and transcribed words from the credited clips. The pasta excerpt ends before a complete recipe. Live Hindi/Hinglish speech, pan rescue and complete recipe generation need separate evaluation.
-# Sprint 3 checks
+# Evidence and frame selection checks
 
 On 19 December 2026, a fresh local quick analysis of the bundled 75-second pasta
 excerpt took 87.22 seconds with other tests running. Whisper Tiny and the
@@ -35,7 +35,7 @@ speech. The full path now sends at most one speech-selected frame and rejects
 visual citations to other frames. Live full recipe generation and photo rescue
 remain experimental. The public recording uses saved notes.
 
-Run `python -m unittest test_sprint3 agents.tests.test_cues agents.tests.test_frame_budget media.tests.test_asr_score`
+Run `python -m unittest test_recipe_evidence agents.tests.test_cues agents.tests.test_frame_budget media.tests.test_asr_score`
 in the project environment for synthetic checks and saved observations.
 For a recording you can use, run
 `python score_clip.py private/input.mp4 private/reference.json`.

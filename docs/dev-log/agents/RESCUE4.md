@@ -1,4 +1,4 @@
-# Cooking Rescue · Sprint 4 (Section C)
+# Cooking Rescue · Family cookbook (Section C)
 
 ## Integration update
 

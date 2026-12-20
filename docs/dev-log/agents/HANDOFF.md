@@ -1,6 +1,6 @@
 # Section C handoff: agents/
 
-> **Sprint 2 update:** `local_pipeline.assess` now uses the plain-text Cooking Rescue path in `rescue.py`, and malformed photo checks abstain instead of raising. See `SPRINT2.md`, which supersedes the `assess` notes below.
+> **Recipe analysis update:** `local_pipeline.assess` now uses the plain-text Cooking Rescue path in `rescue.py`, and malformed photo checks abstain instead of raising. See `implementation.md`, which supersedes the `assess` notes below.
 
 ## Status
 

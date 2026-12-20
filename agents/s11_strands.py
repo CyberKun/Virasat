@@ -1,4 +1,4 @@
-"""Opt-in local Strands SDK engine for Full recipe and Cooking Rescue (Sprint 11).
+"""Opt-in local Strands SDK engine for Full recipe and Cooking Rescue.
 
 ``VIRASAT_LOCAL_ENGINE`` selects how agents.local_pipeline serves a request:
 
@@ -11,7 +11,7 @@
 * ``strands-compact``: one tool-free Strands Agent turn per role with the
   verified local Windows runner, single-frame motion and constrained JSON.
   Fails closed when the SDK or runner is unavailable.
-* ``prefer-strands`` (Sprint 12): the ``strands-compact`` route when its
+* ``prefer-strands``: the ``strands-compact`` route when its
   prerequisites are met before generation, otherwise the ``auto`` route with
   a logged reason. See agents.s12_engine.
 

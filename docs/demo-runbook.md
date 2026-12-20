@@ -10,7 +10,7 @@ Use an original or explicitly licensed narrated video. Confirm permission for an
 
 ## Show AWS Strands running locally
 
-On 20 December 2026, we ran the command below on [Sprint 14](sprint14-validation.md) using Strands Agents SDK 1.70.0, Whisper Tiny and local Qwen3-VL 2B. Full generation returned two steps in 30.58 seconds. The photo check returned uncertain in 13.56 seconds. These elapsed times include work outside the model calls.
+On 20 December 2026, we ran the command below on the [validated build](recipe-validation.md) with Strands Agents SDK 1.70.0, Whisper Tiny and local Qwen3-VL 2B. Full generation returned two steps in 30.58 seconds. The photo check returned uncertain in 13.56 seconds. These elapsed times include work outside the model calls.
 
 | Role | Task | Recorded model call | Execution path |
 | --- | --- | ---: | --- |
@@ -19,7 +19,7 @@ On 20 December 2026, we ran the command below on [Sprint 14](sprint14-validation
 | Verify | Check the draft against the evidence | 3.64 s | `strands-compact-agent` |
 | Rescue | Review a photo | 7.33 s | `strands-compact-agent` |
 
-All four calls reported `LIVE` and `status=ok`. This confirms routing through the SDK. It does not measure recognition accuracy. The [five-recording comparison](sprint14-validation.md) used the default local engine.
+All four calls reported `LIVE` and `status=ok`. This confirms routing through the SDK. It does not measure recognition accuracy. The [five-recording comparison](recipe-validation.md) used the default local engine.
 
 For a live Full recipe and photo check on Windows with the verified Qwen3-VL
 bundle, use the following from a fresh shell with the local dependencies and
@@ -35,7 +35,7 @@ Look for four successful `LIVE` roles on `strands-compact-agent` and a zero
 exit code. Use `--photo <path-to-jpeg>` to supply a specific comparison photo.
 An uncertain decision means the cook still needs to check the cue.
 The `--offline` option exercises mocked replies. Keep it out of the live demo.
-See the [validation report](sprint11-validation.md) for scope and timings.
+See the [validation report](local-integrations.md) for scope and timings.
 
 ### Earlier SDK stream demonstration
 
@@ -87,7 +87,7 @@ Timing and wording vary. If the trace line is absent, check the model and enviro
 
 **Suggested narration.** “AWS’s open-source Strands Agents SDK sends a selected frame to Qwen running locally through Ollama. We can replay the whisking just after the cook says ‘Combine them.’ That helps us locate the action. The amount is still a question for the cook.”
 
-## Sprint 14 demo chapters
+## Demo chapters
 
 | Time | Show |
 | --- | --- |

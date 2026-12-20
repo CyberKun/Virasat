@@ -1,4 +1,4 @@
-"""Compare local engines for Full recipe and Cooking Rescue (Sprint 12).
+"""Compare local engines for Full recipe and Cooking Rescue.
 
 From the repository root:
 

@@ -1,8 +1,8 @@
 # Optional local OpenSearch adapter
 
-The default search runs in the browser (`web/src/lib/s11Search.ts`). The standalone smoke test only uses synthetic data. Sprint 12 adds an opt-in session service for the local app. It can receive selected text and queries after consent. It never reads browser storage directly.
+The default search runs in the browser (`web/src/lib/s11Search.ts`). The standalone smoke test only uses synthetic data. The integration includes an optional session service for the local app. It can receive selected text and queries after consent. It never reads browser storage directly.
 
-Run `node --expose-gc integrations/opensearch/benchmark.mjs` from the project root with Node 24 to compare the old filter and browser index. The [integration report](../../docs/sprint11-validation.md) also covers the live node.
+Run `node --expose-gc integrations/opensearch/benchmark.mjs` from the project root with Node 24 to compare the old filter and browser index. The [integration report](../../docs/local-integrations.md) also covers the live node.
 
 ## Files
 
@@ -26,7 +26,7 @@ The simulator evaluates only `match_all`, `bool`, `terms` and `wildcard` in memo
 
 ## Live check (for Codex, after integration)
 
-Prerequisite: an OpenSearch instance that is already running, bound to loopback, with its security plugin enabled. This sprint does not install, pull or start one.
+Prerequisite: an OpenSearch instance that is already running, bound to loopback, with its security plugin enabled. The benchmark does not install, pull or start one.
 
 ```powershell
 $env:VIRASAT_OPENSEARCH_URL = "https://127.0.0.1:9200"
@@ -43,7 +43,7 @@ $env:VIRASAT_OPENSEARCH_LIVE = "1"
 
 Remove the variables afterwards with `Remove-Item Env:VIRASAT_OPENSEARCH_*`.
 
-## Sprint 12: per-session search service (`s12_api.py`)
+## Per-session search service (`s12_api.py`)
 
 `server.py` mounts `POST /api/local-search/{session,sync,query,remove,revoke}` for the local cookbook. It needs `VIRASAT_LOCAL_SEARCH=1`, a genuine local Cedar runtime (see [`../cedar/README.md`](../cedar/README.md)) and the same `VIRASAT_OPENSEARCH_*` settings as the smoke test. Missing any of them, the service is unavailable and nothing is indexed.
 

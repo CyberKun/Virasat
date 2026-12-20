@@ -1,5 +1,5 @@
 /**
- * Sprint 12 job client. MOCKED TRANSPORT: fetch and XMLHttpRequest are test
+ * job client. MOCKED TRANSPORT: fetch and XMLHttpRequest are test
  * doubles and every server answer below is a synthetic fixture. The real
  * api.ts parsers and ApiError are injected to prove compatibility.
  */

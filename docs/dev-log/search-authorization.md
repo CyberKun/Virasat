@@ -1,6 +1,6 @@
-# Sprint 12, session 2: optional local OpenSearch with Cedar for My cookbook
+# Optional local OpenSearch with Cedar for My cookbook
 
-Base: `main` at `8d4b241` (checked with `git rev-parse HEAD`). I made no Git writes. `RecordedMoment.tsx`, `SPRINT-7-WINTER.md` and the other sessions' uncommitted files (`agents/…`, `integrations/sam/…`, `web/src/lib/s12Jobs.ts`, their tests and dev logs) were not touched. No server, container, model or OpenSearch node was started. Nothing was installed or downloaded.
+Base revision: 8d4b241.
 
 ## Changed files
 
@@ -8,7 +8,7 @@ Base: `main` at `8d4b241` (checked with `git rev-parse HEAD`). I made no Git wri
 | --- | --- |
 | `integrations/opensearch/s12_api.py` | New. `dispatch()`, `LocalSearchService`, `SessionIndex`, `from_env()`. |
 | `integrations/opensearch/test_s12_api.py` | New. 44 tests (25 run offline, 19 opt-in). |
-| `integrations/opensearch/README.md` | Added a Sprint 12 section. |
+| `integrations/opensearch/README.md` | Added a local service section. |
 | `integrations/cedar/policies.cedar` | New. Three policies, deny by default. |
 | `integrations/cedar/schema.cedarschema.json` | New. Cedar JSON schema. |
 | `integrations/cedar/virasat_cedar.py` | New. cedarpy and cedar-policy-cli evaluators, `load_evaluator()`, fail-closed `Authorizer`. |
@@ -20,7 +20,7 @@ Base: `main` at `8d4b241` (checked with `git rev-parse HEAD`). I made no Git wri
 | `web/src/components/S12SearchPanel.tsx`, `S12SearchPanel.css` | New. Opt-in panel with scoped styles (`.s12-panel`). |
 | `web/src/pages/VaultPage.tsx` | Renders the panel on the local app, adds service matches to browser matches, `all` is memoized, the search box has `enterKeyHint="search"`. |
 | `web/src/test/s12Search.test.ts`, `s12Search.page.test.tsx`, `s12Search.public.test.tsx`, `s12SearchFake.ts` | New. 65 tests and a mocked service. |
-| `docs/dev-log/sprint12-search.md` | This report. |
+| `docs/dev-log/search-authorization.md` | This report. |
 
 `web/src/lib/vault.ts` is unchanged. I did not need it. The `virasat:family:v1:<id>` schema, `family.ts`, `s11Search.ts`, `virasat_search.py` (including `CookbookIndex` and its `virasat-s11-test-*` rule), shared CSS, Vite config and `server.py` are unchanged.
 
@@ -112,7 +112,7 @@ The process environment had `VIRASAT_ALLOW_CLOUD=0`, `AWS_EC2_METADATA_DISABLED=
 
 | Command (from the stated directory) | Result |
 | --- | --- |
-| repo root: `.\local.ps1 -m unittest discover -s integrations/opensearch` | **63 run, 43 passed, 20 skipped**, 0 failed. Sprint 11: 18 passed, 1 skipped. Sprint 12: 25 passed, 19 skipped. |
+| repo root: `.\local.ps1 -m unittest discover -s integrations/opensearch` | **63 run, 43 passed, 20 skipped**, 0 failed. Original checks: 18 passed, 1 skipped. Additional checks: 25 passed, 19 skipped. |
 | repo root: `.\local.ps1 -m unittest discover -s integrations/cedar -v` (Cedar test command) | **13 run, 8 passed, 5 skipped**, 0 failed |
 | repo root: same two commands with `$env:VIRASAT_CEDAR_LIVE = "1"` | Same counts. The skips now say "No local Cedar runtime: The cedarpy package is not installed. VIRASAT_CEDAR_CLI is not set." |
 | `web`: `npm.cmd test -- s11Search s12Search --maxWorkers=1` | **5 files, 112 passed** (47 s11, 65 s12), 0 skipped |
@@ -128,7 +128,7 @@ When run through `local.ps1` in Windows PowerShell 5.1, unittest's stderr output
 | `test_virasat_cedar.GenuineCedar` | 5 | Genuine Cedar not requested (`VIRASAT_CEDAR_LIVE=1`), or no runtime present. Real Cedar authorization remains unverified. |
 | `test_s12_api.GenuineCedarService` (shared cases, isolation, lifecycle and consent with real Cedar) | 17 | Same reason. |
 | `test_s12_api.LiveOpenSearch` (real node, session index and full service) | 2 | No disposable local OpenSearch configured (`VIRASAT_OPENSEARCH_LIVE=1` and `VIRASAT_OPENSEARCH_URL`). Real per-session indexing remains unverified. The full-service test also needs genuine Cedar. |
-| `test_live_local` (Sprint 11) | 1 | No local OpenSearch configured. |
+| `test_live_local` (Local integrations) | 1 | No local OpenSearch configured. |
 
 ### What each layer shows
 
@@ -187,7 +187,7 @@ Remove-Item integrations/opensearch/s12_api.py, integrations/opensearch/test_s12
 Remove-Item -Recurse integrations/cedar
 Remove-Item web/src/lib/s12Search.ts, web/src/lib/s12SearchReact.ts, web/src/components/S12SearchPanel.tsx, web/src/components/S12SearchPanel.css
 Remove-Item web/src/test/s12Search.test.ts, web/src/test/s12Search.page.test.tsx, web/src/test/s12Search.public.test.tsx, web/src/test/s12SearchFake.ts
-Remove-Item docs/dev-log/sprint12-search.md
+Remove-Item docs/dev-log/search-authorization.md
 ```
 
 Stored recipes are unaffected. People who opted in keep two harmless keys, `virasat:search-consent:v1` and `virasat:search-cleanup:v1`. If a node was used, delete leftover `virasat-s12-session-*` indices, or let them expire under a server that still has the sweep.

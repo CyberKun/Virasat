@@ -53,7 +53,7 @@ Resources:
             Path: /api/validate-evidence
             Method: POST
             PayloadFormatVersion: "2.0"
-        # Sprint 12: metadata-only execution plans for host-side local jobs.
+        # metadata-only execution plans for host-side local jobs.
         PlanLocalJob:
           Type: HttpApi
           Properties:

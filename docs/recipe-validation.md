@@ -1,19 +1,19 @@
-# Sprint 14 local validation
+# Recipe generation and evidence validation
 
-20 December 2026 · Sprint 13 baseline [d3100df](https://github.com/CyberKun/Virasat/commit/d3100dfd4193159345b9198e149126852056ab66)
+20 December 2026 · Baseline revision [d3100df](https://github.com/CyberKun/Virasat/commit/d3100dfd4193159345b9198e149126852056ab66)
 
 **What changed for a cook.** Full generation retained all 58 previously cited speech windows and added the paneer passage at 126.95 s about butter and heat. Its quantity still needs the cook’s confirmation. Three incomplete Hindi passages now ask for context without claiming the entire recording ended. Speech recognition and the number of specific sensory checkpoints were unchanged on these five recordings.
 
 ## Scope and method
 
-- The baseline is the retained [Sprint 13 validation](sprint13-validation.md) run. Its local Python sources in agents and media, core and server matched the merged archive after line-ending normalization. This is a historical comparison, not randomized timing trials.
+- We compared the new results with the [previous validation run](baseline-validation.md). Its local Python sources in agents and media, core and server matched the merged archive after line-ending normalization. This is a historical comparison, not randomized timing trials.
 - Ran the final local code in fresh Python processes with the same Chromium flow, inputs, gallery JPEGs, step selection and models. The four original Hindi videos passed the saved SHA-256 checks. Used the 75-second licensed pasta clip, Whisper Tiny, IndicConformer Hindi, Tesseract and local Qwen3-VL 2B. Cloud inference was disabled. No deployed infrastructure, cloud processing or new AWS resources.
 - Ran one browser and local inference job at a time with the default auto engine. Repeated paneer, pasta and chai after refining the Hindi fragment logic. All final measurements below use the final code. The other two runs already used those changes. Verified the six changed production source files against the tested copy. The data and logs remain outside version control.
 - [Browser procedure](full-validation.md) at 390 × 844 using qa_full.py with Full, the listed photo times and Hindi enabled for the four Hindi inputs. The browser asserts actual API results, a non-sample recipe without a draft flag, the displayed photo decision and bilingual edits. Each run saved and reopened original evidence, searched, sorted, cancelled deletion, removed the entry and verified persistence. Gallery input was tested. No physical camera test.
 
 ## Measured results
 
-Each pair reads Sprint 13 → Sprint 14. Timings in seconds are from the browser. Runner and API working sets are recorded separately.
+Each pair reads Baseline → Current. Timings in seconds are from the browser. Runner and API working sets are recorded separately.
 
 | Recording | Photo time | Steps | Full | Photo | Sample word errors in both |
 |---|---:|---:|---:|---:|---:|
@@ -26,7 +26,7 @@ Each pair reads Sprint 13 → Sprint 14. Timings in seconds are from the browser
 
 Both versions completed 5/5 Full workflows. Combined measured time was 650.9 → 597.9 seconds, 53.0 seconds lower in this pass. Paneer generation and paratha photo latency increased. Startup, Windows memory pressure, process scheduling and cache warmth vary. These data do not establish a sustained speedup.
 
-| Peak working set in MiB | Sprint 13 | Sprint 14 |
+| Peak working set in MiB | Baseline | Current |
 |---|---:|---:|
 | Python API through both requests | 873.5 | 873.1 |
 | Temporary Full model runner | 2566.0 | 2616.6 |
@@ -36,7 +36,7 @@ Measured with Windows GetProcessMemoryInfo. Peaks can occur at different times. 
 
 ## Accuracy and coverage
 
-- **Speech.** All five final transcripts, including segment times, matched the saved Sprint 13 transcripts. Hindi WER stayed at 15.9% on eight development excerpts. These references have not been independently human-verified. Paneer remained weakest at 35.7%.
+- **Speech.** All five final transcripts, including segment times, matched the saved baseline transcripts. Hindi WER stayed at 15.9% on eight development excerpts. These references have not been independently human-verified. Paneer remained weakest at 35.7%.
 - **Quantities.** The same baseline scorer found two explicit number-and-unit pairs in the eight excerpts. Both matched in their respective windows in both versions. This sample is too small for a general quantity accuracy estimate. All nine reviewed paneer OCR events matched the prior reference, including amounts, units, repeated confirmations, cashew range and optional honey. The pasta excerpt still does not establish the split quantity in Full.
 - **Completeness.** All 59 speech citations matched transcript text at their timestamps. Of 87 speech windows, 58 → 59 were cited. The same baseline rules flagged 40 affirmative action windows and both versions cited all 40. Those rules cannot identify all cooking instructions. Existing instructions, cues and evidence remained intact when compared by speech time. Question count rose from 28 to 30. Questions changed at 66.80 s in paneer, 74.35 s in dal and 105.35 s in paratha. A count of steps or questions is not a measure of whether a beginner could recreate a dish.
 - **Sensory cues.** Both versions produced six specific checkpoints after excluding generic review prompts. These comprised four bubbling cues in chai, one softening cue in paneer and one crackling cue in dal. A sound cue alone cannot be judged from a photo. Accepted action frames remained pasta 68.50 s, chai 142.97 s and paratha 92.53 s. There was no additional visual match for paneer or dal.

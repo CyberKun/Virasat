@@ -1,4 +1,4 @@
-"""Sprint 11: opt-in Strands engine for Full recipe and Cooking Rescue.
+"""Opt-in Strands engine for Full recipe and Cooking Rescue.
 
 Offline only. The real Strands SDK classes run; the Ollama transport
 (ollama.AsyncClient) and the model metadata request (httpx.Client) are
@@ -68,7 +68,7 @@ class EngineChoiceTests(unittest.TestCase):
 
 
 class DefaultRoutingTests(unittest.TestCase):
-    """Unset or auto must take exactly the pre-Sprint 11 route."""
+    """Unset or auto must take exactly the original route."""
 
     def _route(self, env, rescue):
         sentinel = FakeProvider()

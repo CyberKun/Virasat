@@ -1,5 +1,5 @@
 /**
- * Sprint 11 cookbook search, entirely in the browser.
+ * cookbook search, entirely in the browser.
  *
  * - projectEntry turns one valid FamilyEntry into the minimal text that search may see:
  *   titles, cook, memory, measurements, the family's current instructions and cues, and

@@ -1,6 +1,6 @@
-# Sprint 12 · Session 3 · SAM-gated asynchronous local inference
+# SAM-gated asynchronous local inference
 
-Date 20 December 2026. Base `main` at `8d4b241`, still HEAD. I made no Git writes, installs, image pulls, model downloads, deployments, AWS calls or server, container or model starts. `RecordedMoment.tsx`, `SPRINT-7-WINTER.md` and other sessions' uncommitted work (`agents/*`, `integrations/opensearch/s12_*`, `integrations/cedar/`, `web/src/lib/s12Search.ts`) are untouched.
+Base revision: 8d4b241.
 
 One slip happened and was fixed. A PowerShell edit ran in the wrong working directory and created an empty `s12_jobs.py` at the repo root. I confirmed it was 0 bytes and created by me, then removed it.
 
@@ -11,14 +11,14 @@ New:
 - `integrations/sam/src/virasat_sam/planner.py`: the SAM-side planner handler.
 - `integrations/sam/tests/_s12.py`, `test_s12_jobs.py`, `test_s12_planner.py` and `test_s12_live.py`.
 - `web/src/lib/s12Jobs.ts` and `web/src/test/s12Jobs.test.ts`.
-- `docs/dev-log/sprint12-sam.md` (this file).
+- `docs/dev-log/local-jobs.md` (this file).
 
 Modified (all inside `integrations/sam/`):
 - `src/app.py`: routes `rawPath == /api/local-jobs/plan` to the planner. Everything else still goes to the unchanged `Adapter`.
 - `template.yaml`: adds a fifth `HttpApi` event, `POST /api/local-jobs/plan`. It is still one function, with no new environment variables and no policies, storage or outputs.
 - `prepare.py`: adds `virasat_sam/planner.py` to the allowlist (now 6 files).
 - `sam-local.ps1`: adds a `probe` action. It sends synthetic metadata to the running planner and never starts anything.
-- `README.md`: adds the Sprint 12 section, runbook and rollback.
+- `README.md`: adds the local service section, runbook and rollback.
 - `tests/test_template.py`: the route set now includes the planner route, and the original four are still asserted.
 - `tests/test_package.py`: checks the six-file allowlist. The clean `-I -S` probe now also gets a real plan from the staged package.
 - `tests/test_sam_cli.py`: the opt-in container test also invokes a freshly generated plan event.
@@ -141,7 +141,7 @@ I ran the Python suite with process-only `VIRASAT_ALLOW_CLOUD=0`, `AWS_EC2_METAD
 | Suite | Tests | Pass | Skip | Fail |
 |---|---:|---:|---:|---:|
 | `integrations/sam/tests` discovery | 102 | 95 | 7 | 0 |
-| ↳ Sprint 11 (`adapter` 32, `evidence` 7, `package` 6, `template` 6, `sam_cli` 1) | 52 | 51 | 1 | 0 |
+| ↳ Initial checks (`adapter` 32, `evidence` 7, `package` 6, `template` 6, `sam_cli` 1) | 52 | 51 | 1 | 0 |
 | ↳ `test_s12_jobs` | 36 | 36 | 0 | 0 |
 | ↳ `test_s12_planner` | 8 | 8 | 0 | 0 |
 | ↳ `test_s12_live` (opt-in) | 6 | 0 | 6 | 0 |
@@ -149,7 +149,7 @@ I ran the Python suite with process-only `VIRASAT_ALLOW_CLOUD=0`, `AWS_EC2_METAD
 | `tsc -b --noEmit` (whole web project) | n/a | passed | | |
 
 Skip reasons:
-- Default runs: "set VIRASAT_S12_SAM_LIVE=1 with sam-local.ps1 start already running", and "SAM CLI not found on PATH" for the Sprint 11 container test.
+- Default runs: "set VIRASAT_S12_SAM_LIVE=1 with sam-local.ps1 start already running", and "SAM CLI not found on PATH" for the original container test.
 - With `VIRASAT_S12_SAM_LIVE=1` and nothing listening: all 6 live tests skip with "SAM local API not reachable on 127.0.0.1:3001". I observed this.
 
 ### Kinds of evidence
@@ -191,7 +191,7 @@ Offline cases covered include:
 ## Dependencies
 
 - **Host and planner:** standard library only. The live photo test uses the Pillow already in `.venv`.
-- **SAM CLI:** missing from PATH on this laptop today, although Sprint 11 validation used SAM CLI 1.175.0. I did not install it.
+- **SAM CLI:** missing from PATH on this laptop today, although the initial validation used SAM CLI 1.175.0. I did not install it.
 - **Container runtime:** the Docker CLI is present. I did not contact the daemon or check images.
 - **Live runs need:** SAM CLI, a cached `public.ecr.aws/lambda/python:3.12` x86-64 image, `sam-local.ps1 build` and `start`, and for inference the installed local models.
 
@@ -250,11 +250,11 @@ After the wiring, a browser run with both flags should show `POST /api/local-job
 
 ## Rollback
 
-- **Sprint 12 only:**
+- **Local jobs only:**
   1. Unset both flags.
   2. Remove the `server.py` and `api.ts` wiring.
   3. Delete the new files listed above.
-  4. Revert the Sprint 12 hunks in `app.py`, `prepare.py`, `template.yaml`, `sam-local.ps1`, `README.md`, `test_package.py`, `test_template.py` and `test_sam_cli.py`.
+  4. Revert the job planner changes in `app.py`, `prepare.py`, `template.yaml`, `sam-local.ps1`, `README.md`, `test_package.py`, `test_template.py` and `test_sam_cli.py`.
 - **Without the wiring:** nothing imports these files, so deleting them is enough.
 
 ## Status

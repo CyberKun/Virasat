@@ -1,8 +1,8 @@
-# Sprint 12 · Session 1 — Strands Agents and inference reliability
+# Strands Agents and inference reliability
 
-Scope: a process-only `VIRASAT_LOCAL_ENGINE=prefer-strands` policy that serves Full recipe and Cooking Rescue through the Sprint 11 `strands-compact` route when its prerequisites are met before generation, and otherwise keeps the prior local route with a logged reason. The work also covers SDK failure mapping, per-role Agent turn accounting, grounding for cut-off sentences and descriptive chatter in the compact Agent compose step, and a repeatable sequential comparison command.
+Scope: a process-only `VIRASAT_LOCAL_ENGINE=prefer-strands` policy that serves Full recipe and Cooking Rescue through the existing `strands-compact` route when its prerequisites are met before generation, and otherwise keeps the prior local route with a logged reason. The work also covers SDK failure mapping, per-role Agent turn accounting, grounding for cut-off sentences and descriptive chatter in the compact Agent compose step, and a repeatable sequential comparison command.
 
-Base: merged `main` at `8d4b241`, checked before editing. `RecordedMoment.tsx`, `SPRINT-7-WINTER.md` and other sessions' work (`integrations/`, `web/`) were left alone. I made no Git writes, installs, downloads, model runs, server or container starts. Unset and `auto` behave as before. Quick, Detailed, Speech, `strands` and injected providers are unchanged.
+Base revision: 8d4b241.
 
 ## Evidence categories
 
@@ -24,7 +24,7 @@ Base: merged `main` at `8d4b241`, checked before editing. `RecordedMoment.tsx`, 
 | `agents/s12_fakes.py` | New. In-process fake runner and `open_model` replacement. Used by tests and `s12_compare --offline` only. |
 | `agents/s12_compare.py` | New. `--offline` (MOCK) and `--live` (sequential child processes) comparison of auto, prefer-strands and strands-compact. |
 | `agents/tests/test_s12_strands.py` | New. 37 tests (36 offline, 1 opt-in live). |
-| `docs/dev-log/sprint12-strands.md` | This report. |
+| `docs/dev-log/agent-reliability.md` | This report. |
 
 `agents/s11_strands_check.py` and `agents/tests/test_s11_strands.py` did not need changes. Their existing tests pass.
 
@@ -37,7 +37,7 @@ Base: merged `main` at `8d4b241`, checked before editing. `RecordedMoment.tsx`, 
 | unset, empty, `auto` | Unchanged. Direct compact runner (startup limit 24 s) if `open_model` accepts the install, else `ollama_local.provider`. Never consults the new policy (tested). |
 | `prefer-strands` | Decided before generation. **SDK present and runner started:** compact Agent route, the same as `strands-compact`. **SDK missing:** the auto route, reason `sdk-missing`. **Runner unavailable** (other platform, configuration, bundle missing or startup failed): `ollama_local.provider` with the auto deadlines and frame limit, reason `unsupported-platform` or `verified-runner-unavailable`. The runner is not started a second time. A preflight failure (Ollama unreachable, model missing or remote) raises as it does under auto. |
 | `strands-compact` | Strict. A missing SDK raises `RuntimeError` naming `strands-agents`. A missing runner raises `RuntimeError` "requires the verified local Windows model bundle". There is no fallback. |
-| `strands` | Unchanged Sprint 11 OllamaModel route. |
+| `strands` | Original OllamaModel route. |
 | anything else | `RuntimeError: Local model configuration error: VIRASAT_LOCAL_ENGINE must be unset, auto, strands, strands-compact or prefer-strands`. |
 
 An injected `provider=` still wins for every value.
@@ -119,7 +119,7 @@ The step counts come from fake model answers. They show that the grounding step 
 Prerequisites: Ollama serving `qwen3-vl:2b` on `127.0.0.1:11434` with the verified Windows bundle, `web/public/laura-pasta-75.webm`, `media/models/faster-whisper-tiny`, the repo `.venv` with strands-agents 1.70.0. No other session running inference.
 
 ```powershell
-# Guards as above. Same licensed clip and the same 68.5 s JPEG used in Sprint 11:
+# Guards as above. Same licensed clip and the same 68.5 s JPEG used in the initial benchmark:
 .\local.ps1 -m agents.s12_compare --live --photo <path-to-68.5s.jpg> --out private\s12-compare-pasta.json
 
 # Repeat for latency and reliability (each engine in its own fresh process per run):
@@ -152,15 +152,15 @@ No new dependencies. The compact Agent route needs `strands-agents` (installed 1
 
 ## Rollback
 
-Unset `VIRASAT_LOCAL_ENGINE`, or set it to `auto`, to restore pre-Sprint 12 routing at runtime. To remove the code, delete `agents/s12_engine.py`, `agents/s12_grounding.py`, `agents/s12_fakes.py`, `agents/s12_compare.py`, `agents/tests/test_s12_strands.py` and this report, then run `git restore agents/local_pipeline.py agents/s11_strands.py agents/strands_compact.py`. Restoring `strands_compact.py` also removes the compose grounding and error mapping from strict strands-compact.
+Unset `VIRASAT_LOCAL_ENGINE`, or set it to `auto`, to restore original routing at runtime. To remove the code, delete `agents/s12_engine.py`, `agents/s12_grounding.py`, `agents/s12_fakes.py`, `agents/s12_compare.py`, `agents/tests/test_s12_strands.py` and this report, then run `git restore agents/local_pipeline.py agents/s11_strands.py agents/strands_compact.py`. Restoring `strands_compact.py` also removes the compose grounding and error mapping from strict strands-compact.
 
 ## Required Codex wiring
 
 1. **None required in `server.py`.** The policy is read per request from the process environment. To try it in the local app, start the server with `$env:VIRASAT_LOCAL_ENGINE='prefer-strands'` in that process only.
 2. **Docs** (`README.md`, `docs/demo-runbook.md`): document `prefer-strands` next to `strands-compact`, the WARNING fallback line and the `s12_compare` commands above.
-3. **Live review:** run the commands above alone and sequentially, and paste the `LIVE` lines into `docs/sprint11-validation.md` or a Sprint 12 validation note. Compare speech starts, step and question counts, the photo decision, `sdk_turns`, timings and memory.
+3. **Live review:** run the commands above alone and sequentially, and paste the `LIVE` lines into `docs/local-integrations.md` or a Routing and search validation note. Compare speech starts, step and question counts, the photo decision, `sdk_turns`, timings and memory.
 4. **Default promotion (Codex decision, after live review):** the smallest change is to map unset/empty to `prefer-strands` in `s11_strands.engine_choice` while keeping `auto` as the explicit old route. Then update `ChoiceTests.test_unset_and_auto_never_consult_the_new_policy` and `DefaultRoutingTests` accordingly. Ask this session to do it if preferred.
-5. **Optional, `core.py`:** a `log.warning("Full recipe fell back to speech notes: %s", type(exc).__name__)` in the `analyze` fallback would put the draft fallback in server logs as well. This was also requested in Sprint 11.
+5. **Optional, `core.py`:** a `log.warning("Full recipe fell back to speech notes: %s", type(exc).__name__)` in the `analyze` fallback would put the draft fallback in server logs as well. This was also requested in Local integrations.
 6. **Optional, `local_compact.py`:** port `s12_grounding` into `CompactLocal._compose` if auto should get the same fragment and chatter handling.
 7. Rerun `test_integration.py` and the heavyweight suites during integration. They were not run here.
 

@@ -1,12 +1,12 @@
-# Virasat • Sprint 2
+# Virasat • Recipe processing
 
-Read only your assigned section plus the shared rules here. This file supersedes the Sprint 1 assignments in WORK.md. Inspect current code and your previous HANDOFF.md before editing. Implement, test and report, without waiting for a planning round.
+Read only your assigned section plus the shared rules here. This file supersedes the initial assignments in WORK.md. Inspect current code and your previous HANDOFF.md before editing. Implement, test and report, without waiting for a planning round.
 
 ## Shared rules
 
 - Three sessions share a working tree. Only edit the paths listed for your session. Never revert concurrent changes. No git writes, deployment, external API calls, paid features, credentials, remote assets, new model downloads or subagents. Use installed dependencies. No additional seats or overages. If a step needs spend or external access, skip it and record the blocker.
 - Codex owns root files, server.py, core.py, contracts, docs, integration, and live benchmarking. No session should load Ollama or Whisper weights while the others work. Run offline tests with injected providers. Do not claim real-world accuracy from fixtures. Do not touch private/ or change the bundled pasta media. No cloud fallback.
-- Preserve current interfaces, exact timestamped evidence, model-independent speech mode, the illustrated sample and the saved recording. No fabricated model output, medical or food safety guarantees, or invented measurements. Leave an updated report in your own directory named SPRINT2.md. Include changed files, test commands/results, remaining risks and anything Codex must integrate. End the session after reporting.
+- Preserve current interfaces, exact timestamped evidence, model-independent speech mode, the illustrated sample and the saved recording. No fabricated model output, medical or food safety guarantees, or invented measurements. Leave an updated report in your own directory named implementation.md. Include changed files, test commands/results, remaining risks and anything Codex must integrate. End the session after reporting.
 
 ## A · Web experience
 

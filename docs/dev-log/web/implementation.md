@@ -1,4 +1,4 @@
-# Virasat web · Sprint 2 report (Section A)
+# Recording playback and recipe navigation
 
 Scope: `web/` only. `web/public/laura-pasta-75.webm` was not touched. I made no git writes, started no servers, used no browser automation, made no network calls and added no dependencies.
 
@@ -51,17 +51,17 @@ Scope: `web/` only. `web/public/laura-pasta-75.webm` was not touched. I made no 
 - Grids and flex children get `min-width: 0`, long text wraps, and `body` has `overflow-x: clip` as a safety net against sideways scrolling.
 
 ## Files
-- **New:** `src/lib/recording.tsx` (clip data, constants, the shared `RecordingCredit`), `src/components/RecordedMoment.tsx`, `src/components/FrameThumb.tsx`, `SPRINT2.md`.
+- **New:** `src/lib/recording.tsx` (clip data, constants, the shared `RecordingCredit`), `src/components/RecordedMoment.tsx`, `src/components/FrameThumb.tsx`, `implementation.md`.
 - **Changed:**
   - `src/pages/Landing.tsx`, `src/pages/RecordingPage.tsx` (same behaviour, now uses the shared credit), `src/pages/RecipePage.tsx`, `src/pages/DemoPage.tsx`, `src/pages/UploadPage.tsx`
   - `src/components/RecipeView.tsx`, `src/components/Evidence.tsx`, `src/components/Chrome.tsx`, `src/components/SugarDemo.tsx` (h3 heading and arrow keys; the architect’s copy is kept)
   - `src/lib/session.tsx`, `src/styles.css`
   - Tests: `src/test/flows.test.tsx`, `src/test/recording.test.tsx` (the architect’s test is kept unchanged as its first case).
-- **Removed CSS:** rules for the deleted landing sections (said/seen, rescue band, closing, step numeral, old recipe grid). The old responsive block is replaced by a new one at the end of `styles.css`. A copy of the stylesheet as it was before my edits is in the git-ignored `web/.tools/styles.before-sprint2.css`.
+- **Removed CSS:** rules for the deleted landing sections (said/seen, rescue band, closing, step numeral, old recipe grid). The old responsive block is replaced by a new one at the end of `styles.css`.
 
 ## Tests
 Commands, run in `web/`:
-- `npm.cmd test`: **3 files, 28 tests passed**. There were 21 before this sprint.
+- `npm.cmd test`: **3 files, 28 tests passed**. There were 21 before this change.
 - `npm.cmd run typecheck`: no errors.
 - `npm.cmd run build`: succeeds. JS 271 kB (85 kB gzip), CSS 29 kB.
 
@@ -74,8 +74,8 @@ New tests, all with mocked HTTP or none:
 - The upload modes form a labelled group of 3 radios with quick as the default. Choosing spoken notes sends `X-Virasat-Mode: speech` and shows “Cooking notes, not a complete recipe”.
 - The landing test now also checks the play button, the quote, the AI-observation label, “not halwa”, and the header Upload link.
 
-## Visual assumptions not verified (no live server or browser this sprint)
-- The 390 × 844 and 1366 × 768 layouts and the absence of sideways scrolling are reasoned from the CSS. I didn’t render them this sprint.
+## Visual assumptions not verified (no live server or browser during this work)
+- The 390 × 844 and 1366 × 768 layouts and the absence of sideways scrolling are reasoned from the CSS. I didn’t render them during this work.
 - **First screen on a phone:** headline, recorded frame, play button, quote and credit should fit, with the key and Upload just below. **On a laptop:** the whole recorded card should fit at 768 px tall, thanks to a short-screen rule.
 - The hero shows the frame at 68.43 s only once the browser has loaded metadata and done the seek (`preload="metadata"`). Until then the stage is a dark 16:9 box with the chip and play button on top.
 - `FrameThumb` decodes the frame in a detached `<video>` and a canvas. If a browser refuses, a beige placeholder labelled “Frame · 1:08” stays and the text evidence still stands. The bundled webm codec decoding was not re-checked.

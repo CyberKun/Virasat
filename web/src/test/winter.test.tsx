@@ -45,7 +45,7 @@ it("links the Hindi summary to the original and keeps family answers separate", 
   sessionStorage.clear();
 });
 
-// ---- Sprint 7 · winter notebook reader -----------------------------------
+// ---- winter notebook reader -----------------------------------
 import { describe, afterEach } from "vitest";
 import { within } from "@testing-library/react";
 import { RecipeView } from "../components/RecipeView";
