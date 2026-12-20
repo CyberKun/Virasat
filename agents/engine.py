@@ -507,12 +507,16 @@ def _ground_steps(draft, segments, frames, notes, relations):
             evidence.append({"source": "visual", "at": frame["at"], "text": note["visible"]})
             frame_ids.append(fid)
         spoken = [e["text"] for e in evidence if e["source"] == "speech"]
-        if (not instruction or not cue or not evidence or _fold(instruction) in instructions
+        # An exact spoken command may recur at a separate point in the recipe.
+        # Keep deduplicating paraphrases and multiple drafts of the same quote.
+        identity = (_fold(instruction), tuple(e["at"] for e in evidence
+                    if e["source"] == "speech" and _fold(e["text"]) == _fold(instruction)))
+        if (not instruction or not cue or not evidence or identity in instructions
                 or any(ungrounded_units(field, spoken) for field in (instruction, cue, question))
                 or has_banned_claim(f"{instruction} {cue} {question}")):
             dropped += 1
             continue
-        instructions.add(_fold(instruction))
+        instructions.add(identity)
         conflicts = [c["note"] or "the video does not match what is said"
                      for sid in seg_ids for c in relations.get(sid, [])]
         steps.append({

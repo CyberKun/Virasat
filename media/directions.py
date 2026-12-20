@@ -804,16 +804,29 @@ def named_measurement(text):
             found = True
         elif unit in UNITS:
             j = _ingredient_at(words, k + (2 if _nxt(words, k) == "of" else 1))
-            if j is None:
+            if j is not None:
+                # "do cup cheeni aur doodh": one amount, two ingredients.
+                # A second ingredient with its own amount after it ("doodh,
+                # cheeni ek chammach") is a separate item, not a rival.
+                m = _ingredient_at(words, j + 2) if _nxt(words, j) in _ALTERNATIVE else None
+                if m is not None and not (m + 1 < len(words) and _is_number(words, m + 1)):
+                    return False
+            else:
                 p = i - 1
                 while p >= 0 and (_number(words[p]) is not None or words[p] in RANGE_SEP):
                     p -= 1                             # start of "2 se 3", "1 1/2"
                 if p < 0 or p in claimed or words[p] not in _INGREDIENTS or _verb_dal(words, p):
                     return False
+                if p >= 2 and words[p - 1] in _ALTERNATIVE and words[p - 2] in _INGREDIENTS \
+                        and p - 2 not in claimed:
+                    return False                       # "doodh aur cheeni do cup"
                 j = p
             claimed.add(j)
             found = True
     return found
+
+
+_ALTERNATIVE = S("aur", "and", "or", "ya", "और", "या") | {","}
 
 
 def _vague(toks):
@@ -923,9 +936,14 @@ def _joins(group, g: Analysis, seg, cur: Analysis, max_pause, max_span, max_segm
         return False
     gt, ct = g.toks, cur.toks
     closed = gt[-1] in TERMINAL
+    lead = 1 if ct[0] in LEAD_FILLER and len(ct) > 1 else 0
+    text = " ".join(s["text"] for s in group)
+    pending = g.measurement and not named_measurement(text)
+    if not closed and (pending or gt[-1] in OPEN_END) and gt[-1] not in _ALTERNATIVE \
+            and _separate(g, ct, cur, lead, pending):
+        return False                                   # "Add two cups of" + "then stir."
     if not closed and gt[-1] in OPEN_END:
         return True                                    # "isme thoda sa" + "ghee daal do"
-    lead = 1 if ct[0] in LEAD_FILLER and len(ct) > 1 else 0
     if _starts(ct, STEP_OPEN, lead):
         return False                                   # "ab", "phir", "and then"
     if g.cond_only:
@@ -941,6 +959,34 @@ def _joins(group, g: Analysis, seg, cur: Analysis, max_pause, max_span, max_segm
         return True                                    # "Abhi cheeni" + "mat daalna"
     if g.main_verb is None and cur.main_verb is not None and not closed:
         return True                                    # verbless lead-in + its verb
+    if cur.main_verb is None and g.main_verb is not None and g.measurement and not pending \
+            and _is_number(ct, lead) and _unit_after(ct, lead):
+        return False                                   # a complete addition, then a new amount
     if cur.main_verb is None and not cur.cond_only and not closed:
         return True                                    # verbless tail: "daal do" + "thoda sa"
     return False
+
+
+CORRECTION = S("no", "nahi", "nahin", "nhi", "sorry", "matlab", "wait", "नहीं", "नही", "मतलब")
+OPTIONAL = COND_HI | S("if", "optionally", "optional", "chahe", "chahen", "chaho",
+                      "चाहें", "चाहे", "चाहो")
+
+
+def _separate(g: Analysis, ct, cur: Analysis, lead, pending):
+    """The next segment is its own instruction, so it cannot finish the
+    group's open phrase or supply the ingredient for its unnamed amount."""
+    first = ct[lead]
+    if cur.main_verb is not None and _starts(ct, STEP_OPEN, lead):
+        return True                                    # "two cups of" + "then stir"
+    verb = _verb(ct, lead)
+    if (verb and verb[1] == 0 and first.isascii() and first not in HI_BARE
+            and first not in HI_FORMS and not first.endswith("ing")
+            and _nxt(ct, lead) != "of"):
+        return True                                    # English imperative: "stir the pot"
+    if not pending:
+        return False
+    if first in CORRECTION and cur.measurement:
+        return True                                    # "do cup" + "nahi, teen cup doodh"
+    if first in OPTIONAL and cur.main_verb is not None:
+        return True                                    # "do cup" + "agar chahe to doodh daal do"
+    return first in NEG_WORDS and cur.main_verb is not None and g.main_verb is not None

@@ -88,6 +88,7 @@ _OBS_HI_EXACT = _set(
     "gaadha", "gaadhi", "gaadhe", "kadak", "karara", "karari", "karare", "rang",
     "phool", "phoolne", "phoole", "phool", "sookh", "sookhne", "sookhe", "dhuan", "dhuaan",
     "kinare", "kinara", "bhura", "bhure", "bhuri",
+    "jhaag", "jhag", "pardarshi", "paardarshi", "झाग", "पारदर्शी",
     "नरम", "गल", "गले", "गली", "गलने", "गलना", "अलग", "लाल", "रंग", "किनारे", "किनारा",
     "फूल", "फूलने", "फूले", "कड़क", "धुआं", "धुआँ",
 )

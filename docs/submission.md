@@ -20,10 +20,10 @@ The [public build](public-qa.md) demonstrates playback and editing. To analyze y
 
 | Check | Result | Scope |
 | --- | --- | --- |
-| [Hindi speech recognition](hindi-benchmark.md) | Switching from Whisper Small to IndicConformer reduced word error from 69.5% to 18.5%. | Eight development excerpts, 233 reference words across four videos. |
-| [Paneer butter masala](paneer-quality.md) | Retrying low-confidence speech reduced errors from 21 to 15 on 42 paneer words. Improved caption reading recovered nine measurement events, up from four. | We visually checked all nine events. Two appearances of the oil label count separately. The separate midpoint speech check showed no further gain from retrying. |
-| [Full recipe generation](full-validation.md) | Four local uploads produced 55 steps across paratha, paneer, masala chai and dal. All four saved copies retained their evidence after reload. | Generation took 114–170 seconds per video on our test machine. These checks establish completion and persistence. |
-| [Live photo checks](full-validation.md#photo-controls-after-the-first-pass) | The checker recognized foamy tea and golden oil with manually supplied cues and withheld advice for mismatched dough photos. | Both subsequent winter-interface tests against generated steps returned “uncertain.” A photo cannot establish doneness reliably. |
+| [Hindi speech recognition](sprint14-validation.md) | 37 word errors across 233 reference words (15.9%), unchanged from Sprint 13. | Eight development excerpts across four videos. Full-video accuracy has not been established. |
+| [Paneer butter masala](paneer-quality.md) | All nine reviewed screen readings were retained, including the cashew range and optional honey. | The two oil additions count separately. The Hindi excerpts still had 15 errors in 42 words. |
+| [Full recipe generation](sprint14-validation.md) | Five local uploads produced 59 steps, including an additional paneer passage about butter and heat. All 59 speech citations matched the transcript and timestamp after saving and reopening. | Four Hindi videos and one 75-second English excerpt. Evidence fidelity alone cannot establish recipe completeness. |
+| [Cooking Rescue](sprint14-validation.md) | With manually chosen cues, the checker recognized foamy tea and golden oil and withheld advice on two unrelated dough photos. | All five automatically selected step checks returned “uncertain.” A single image cannot establish food safety. |
 
 ## Where AWS fits
 
