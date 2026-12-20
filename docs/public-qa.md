@@ -1,5 +1,25 @@
 # Static frontend checks
 
+## Winter Kitchen version 8
+
+[Public site](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/) · [Walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) · [Deployed revision](https://github.com/CyberKun/Virasat/commit/b745117c258ac9d22b4ece696f082c17633e7f48)
+
+On 20 December 2026, the Sprint 14 build passed all 27 checkpoints locally and again over public HTTPS. All 16 deployed assets checked separately matched the build byte for byte. The host added a script to the HTML.
+
+| Edge viewport | Input | Local build | Public version 8 |
+| --- | --- | --- | --- |
+| 1366 × 768 | Keyboard and mouse | 9/9 | 9/9 |
+| 390 × 844 | Emulated touch | 9/9 | 9/9 |
+| 320 × 680 | Emulated touch | 9/9 | 9/9 |
+
+The checks covered Home, setup, the empty cookbook, two legacy saved recipes, action replay, note entry, reopening and search. Version 7 missed a match for “cups” in the saved family answer. Version 8 found it at all three sizes. These tests used Edge on Windows. Physical phones, Safari and Firefox were outside this run.
+
+![Search finds the saved family answer on Winter Kitchen](screenshots/cookbook-search.png)
+
+## Repeat the checks
+
+From the repository root with Python Playwright and Edge installed, run `python qa_public.py https://virasat-winter-kitchen.aditya-2896.chatgpt.site/ kitchen-live` to check the public deployment.
+
 The static build offers an interactive walkthrough, setup instructions and a cookbook for entries saved in that browser on that origin. The walkthrough uses the licensed excerpt and its previously extracted evidence. It has no inference service.
 
 From `web` with Node.js 24 and dependencies installed, run `npm run build:sites` for root hosting or `npm run build:pages` for the `/Virasat/` base. Both replace `dist-pages`. Serve the output at the matching base. For the root build run `python -m http.server 4188 --bind 127.0.0.1 --directory dist-pages`.

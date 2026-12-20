@@ -14,7 +14,7 @@ Virasat keeps them separate. When a quantity or stopping point is unclear, **Dad
 
 The bilingual interface pairs a snowy kitchen window and a woven border with a quiet cook-along view. On the homepage, choose **See how it works**. The captioned walkthrough uses previously processed evidence from a licensed recording. Play Laura’s instruction at 0:30, compare “Combine them” at 68.43 seconds with the stirring observation at 68.50 seconds, then add an answer and reopen it in **My cookbook**.
 
-The [public build](public-qa.md) demonstrates playback and editing. To analyze your own recording, [run Virasat locally](../README.md#running-the-real-pipeline-locally). Choose Hindi or Hinglish narration when appropriate. Review the extracted words, screen readings and visual observations before saving.
+The [public build](public-qa.md) demonstrates playback and editing. Search for “cups” in **My cookbook** to find a saved family answer. To analyze your own recording, [run Virasat locally](../README.md#running-the-real-pipeline-locally). Choose Hindi or Hinglish narration when appropriate. Review the extracted words, screen readings and visual observations before saving.
 
 ## What we measured
 
@@ -27,7 +27,9 @@ The [public build](public-qa.md) demonstrates playback and editing. To analyze y
 
 ## Where AWS fits
 
-The [recorded pasta benchmark](media-validation.md) used the AWS open-source Strands Agents SDK with Ollama and local Qwen3-VL 2B. The [note builder](../agents/draft.py) selects frames and calls the [Strands provider](../agents/strands_provider.py). For the default local motion check, a [dedicated adapter](../agents/ollama_local.py) sends the image to Ollama or a temporary Windows runner. The [compact Windows path](../agents/local_compact.py) can also generate full recipes and check photos directly. These runs required no paid cloud inference. See [performance and limitations](performance.md).
+We ran the [Strands Agents SDK 1.70.0 check](demo-runbook.md#show-aws-strands-running-locally) on the licensed pasta clip using local Qwen3-VL 2B. All four calls ran through Strands. Observation, composition and verification produced two steps in 30.58 seconds overall. Cooking Rescue returned uncertain in 13.56 seconds. This was a separate local execution from the five-recording benchmark. The [public walkthrough](public-qa.md) replays prepared evidence.
+
+The [default local engine](../agents/local_compact.py) can generate recipes and review photos directly. The [Strands integration](../agents/s11_strands.py) is optional. Both routes ran without paid cloud inference.
 
 ## Credits
 

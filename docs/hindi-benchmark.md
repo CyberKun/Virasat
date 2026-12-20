@@ -1,5 +1,7 @@
 # Hindi transcription on four cooking videos
 
+For the latest five-recording results, see [Sprint 14 validation](sprint14-validation.md).
+
 The [follow-up benchmark](paneer-quality.md) uses the combined results below as its baseline. It covers the adaptive speech retry, multi-line OCR and visual checks.
 
 We compared the original Hindi Whisper Small pipeline at `2b8edca`, the same pipeline with IndicConformer, and a combined run that also changed step grouping, action vocabulary and OCR. All runs used Detailed notes on the original files. Processing was local on a Ryzen 5 5500U. No paid inference or cloud deployment was involved.

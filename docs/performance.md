@@ -1,5 +1,7 @@
 # Local speed and reliability checks
 
+For the latest five-recording results, see [Sprint 14 validation](sprint14-validation.md).
+
 From the repository root, activate the Python environment configured for [Hindi notes](hindi-ocr.md). Start local Ollama. Set `VIRASAT_REAL_VIDEO` to a local clip you can process. Run each test in a fresh Python process with the same computer load and model state. For cold runs, wait for the model to leave `ollama ps` between measurements.
 
 ```powershell
