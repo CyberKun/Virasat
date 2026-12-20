@@ -18,9 +18,18 @@ Replay a licensed recording, jump to a cooking step and save a family answer in 
 
 When someone says *thoda sa* while pouring, the camera helps locate the gesture. The quantity may still be unclear. **Dadi’s Andaaza** flags gaps and keeps family answers beside the evidence. In the [winter halwa example](docs/submission.md#what-the-camera-adds), a pour falls between two ingredient labels. Keeping their timestamps separate lets the cook decide which ingredient went in.
 
-| Local video selection | Public action replay | Public family note |
-|:---:|:---:|:---:|
-| ![Choose a local video](docs/screenshots/create-mobile.png) | ![Check the action](docs/screenshots/walkthrough-mobile.png) | ![Answer the quantity question](docs/screenshots/answer-mobile.png) |
+<table>
+  <tr>
+    <th width="33%">Local upload</th>
+    <th width="33%">Public replay</th>
+    <th width="33%">Public family note</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/create-mobile.png" width="260" alt="Choose a local video"></td>
+    <td align="center"><img src="docs/screenshots/walkthrough-mobile.png" width="260" alt="Check the action"></td>
+    <td align="center"><img src="docs/screenshots/answer-mobile.png" width="260" alt="Answer the quantity question"></td>
+  </tr>
+</table>
 
 [See a saved answer](docs/screenshots/saved-answer.png) · [Search the cookbook](docs/screenshots/cookbook-search.png) · [Public site verification](docs/public-qa.md)
 
