@@ -4,7 +4,8 @@ import re
 from media.directions import classify, named_measurement
 from .engine import has_banned_claim
 from .cues import spoken_cue
-from .hindi_notes import _summary, _topic
+from .hindi_notes import _FOODS, _summary, _topic
+from .ingredients import foods
 
 
 def _ask(step, quote, kind, question):
@@ -46,7 +47,9 @@ def _attach(steps, observations):
             best = min(d for d, _ in distances)
             owners = {s["id"]: s for d, s in distances if d == best}
             if len(owners) == 1:
-                next(iter(owners.values())).setdefault("captions", []).append(caption)
+                attached = next(iter(owners.values())).setdefault("captions", [])
+                if caption not in attached:  # enrichment may run twice
+                    attached.append(caption)
 
 
 def _review(step):
@@ -126,7 +129,39 @@ _PROMPTS = {
 }
 
 
-def _fallback(step, hindi, measured_starts):
+# An unclear duration ("thodi der", "for a bit") asks about time, not amount.
+_VAGUE_TIME = re.compile(r"(?:थो(?:ड़|ड़)ी\s+(?:सी\s+)?|कुछ\s+)देर"
+                         r"|\b(?:(?:thodi|thori|kuch)\s+(?:si\s+)?der|for\s+a\s+(?:little\s+)?(?:bit|while)"
+                         r"|a\s+while|briefly)\b", re.I)
+
+
+def _label_support(quotes, text, labels_by_start):
+    """A quantity can resolve only its own food in the same speech window."""
+    spoken = foods(text)
+    labels = [(q, label) for q in quotes for label in labels_by_start.get(q["at"], [])]
+    if not labels:
+        return None
+    for q, label in labels:
+        name = (label.get("ingredient") or "").casefold().removesuffix(" (optional)")
+        if not name or not label.get("amount"):
+            continue
+        target = foods(name)
+        if target and len(target) == 1 and target == spoken == foods(q["text"]):
+            return "match"
+        if not target and not spoken and (name in q["text"].casefold().split() or
+                                          (_FOODS.get(name) and _FOODS[name] in q["text"])):
+            return "match"
+    if spoken and all(label.get("ingredient") for _, label in labels):
+        return "other"
+    return "unknown"
+
+
+def _time_only(text, info):
+    return bool(info["vague"] and _VAGUE_TIME.search(text)
+                and not classify(_VAGUE_TIME.sub(" ", text))["vague"])
+
+
+def _fallback(step, hindi, labels_by_start):
     previous = step.get("question")
     if previous and previous not in _DRAFT_QUESTIONS:
         return
@@ -140,11 +175,18 @@ def _fallback(step, hindi, measured_starts):
             step.pop("question")
         return
     kind = _DRAFT_QUESTIONS.get(previous)
+    support = _label_support(quotes, text, labels_by_start)
+    if kind in (None, "amount") and _time_only(text, info):
+        kind = "timing"
+    if kind == "amount" and support == "match":
+        step.pop("question")
+        return
     if not kind:
         if (spoken_cue(text) or step.get("captions")
-                or any(q["at"] in measured_starts for q in quotes)
+                or support in ("match", "unknown")
                 or step["instruction"] == _topic(text)):
             # A label or a neutral replay note is not proof of a missing amount.
+            # A label for a different named food does not answer this one.
             return
         if len(quotes) > 1 and not info["vague"] and not info["measurement"]:
             return
@@ -157,7 +199,7 @@ def _fallback(step, hindi, measured_starts):
         elif info["action"] == "reduce":
             kind = "texture"
         elif info["action"] == "heat":
-            if re.search(r"थोड़ी देर|\b(?:thodi der|a while|briefly)\b", text, re.I):
+            if _VAGUE_TIME.search(text):
                 kind = "timing"
             elif not re.search(r"आँच|आंच|°|\b(?:aanch|low|medium|high|flame|degrees?)\b", text, re.I):
                 kind = "heat"
@@ -172,7 +214,12 @@ def _fallback(step, hindi, measured_starts):
         language = 1
     # Prefer the quote containing the ambiguity over an earlier grouped action.
     details = [(q, classify(q["text"])) for q in quotes]
-    anchor = next((q for q, detail in details if detail["vague"]), None)
+    anchor = None
+    if kind == "timing":
+        anchor = next((q for q in quotes if _VAGUE_TIME.search(q["text"])), None)
+    elif kind == "heat":
+        anchor = next((q for q, detail in details if detail["action"] == "heat"), None)
+    anchor = anchor or next((q for q, detail in details if detail["vague"]), None)
     if not anchor:
         anchor = next((q for q, detail in details if detail["measurement"]
                        and not named_measurement(q["text"])), None)
@@ -186,10 +233,13 @@ def enrich(recipe, observations, *, hindi):
     if hindi:
         _recover(steps, observations["segments"])
     _attach(steps, observations)
-    measured_starts = {segment["start"] for segment in observations["segments"]
-                       if any(segment["start"] <= label["at"] < segment["end"]
-                              for label in observations.get("measurements", []))}
+    labels_by_start = {}
+    for segment in observations["segments"]:
+        labels = [label for label in observations.get("measurements", [])
+                  if segment["start"] <= label["at"] < segment["end"]]
+        if labels:
+            labels_by_start.setdefault(segment["start"], []).extend(labels)
     for step in steps:
         if hindi:
             _review(step)
-        _fallback(step, hindi, measured_starts)
+        _fallback(step, hindi, labels_by_start)

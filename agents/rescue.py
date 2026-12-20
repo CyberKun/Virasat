@@ -24,6 +24,7 @@ import logging
 import re
 import unicodedata
 
+from .draft import ACTION_REVIEW, REPLAY, STOP_REVIEW
 from .engine import (CallBudget, MAX_PHOTO_BYTES, MIN_PHOTO_SIDE, check_photo, clean, has_banned_claim)
 
 log = logging.getLogger(__name__)
@@ -294,6 +295,12 @@ def _cue_text(step: dict) -> str:
     return clean(step.get("cue"), 200)
 
 
+# Review notes the speech draft (agents/draft.py) writes in place of a cue.
+# They ask the cook to replay or listen; a frame aligned with the spoken
+# action is not a visible endpoint, so a photo cannot meet or miss them.
+_REVIEW_CUES = frozenset((REPLAY, ACTION_REVIEW, STOP_REVIEW))
+
+
 def decide(step: dict, fields: dict, *, observe_only=False) -> dict:
     """Apply conservative rules to parsed fields. Always returns a valid check result."""
     if fields["_conflicts"]:
@@ -321,6 +328,8 @@ def decide(step: dict, fields: dict, *, observe_only=False) -> dict:
         reason, action = _VIEW_RETAKE.get(obscured, ("Glare or something in the way hides part of the food.",
                                                      RETAKE))
         return uncertain(f"The view was marked clear, but the description says otherwise. {reason}", action)
+    if re.search(r"\b(?:bowl|plate|mug|glass dish)\b", seen, re.I):
+        return uncertain(*_VIEW_RETAKE["unrelated"])
     if _NO_FOOD.search(seen):
         return uncertain("The answer says there is food, but the description mentions none.",
                          _VIEW_RETAKE["unrelated"][1])
@@ -334,7 +343,7 @@ def decide(step: dict, fields: dict, *, observe_only=False) -> dict:
     if liquid == "pooling" and look == "dry":
         return uncertain("The answer says the pan is dry and also that liquid is pooling.")
 
-    if observe_only:
+    if observe_only or _cue_text(step) in _REVIEW_CUES:
         # A picture cannot establish a duration, heat setting or quantity.
         return uncertain(f"{quoted} This step has no confirmed visual stopping point.",
                          "Ask the cook what to look for before moving on.")
@@ -356,6 +365,10 @@ def decide(step: dict, fields: dict, *, observe_only=False) -> dict:
                          f"Retake the photo so it shows the cue: {cue_text}" if cue_text else RETAKE)
 
     reduction = bool(_REDUCTION.search(f"{step.get('cue', '')} {step.get('instruction', '')}"))
+    # A request to see bubbles or foam in milk is not a dryness test.
+    if (re.search(r"\b(?:bubbling|foamy|frothy)\b", cue_text, re.I)
+            and not _REDUCTION.search(re.sub(r"\b(?:milk|doodh)\b|दूध", "", cue_text, flags=re.I))):
+        reduction = False
     if not reduction:
         # Without liquid fields to cross-check, the description itself must
         # mention the cue, and a cue about something stopping or being absent

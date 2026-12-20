@@ -7,6 +7,8 @@ from .cues import spoken_cue
 from .frame_budget import ACTION_WEIGHT, ranked_moments
 
 REPLAY = "Replay the cook's words to confirm this instruction."
+ACTION_REVIEW = "A nearby frame also suggests this action. Check the video for the stopping point."
+STOP_REVIEW = "Listen for what to stop or avoid before continuing."
 
 
 class NoDirections(ValueError):
@@ -22,7 +24,8 @@ def _spoken_action(text):
 
 def _sentences(segments):
     """Keep exact quotes even when Whisper omits punctuation across steps."""
-    for group in group_segments(segments):
+    # Steps follow the recording. A stable sort keeps equal starts in order.
+    for group in group_segments(sorted(segments, key=lambda s: s["start"])):
         refs = []
         for seg in group:
             for part in re.split(r"(?<=[.!?\u0964])\s+", seg["text"].strip()):
@@ -53,10 +56,18 @@ def _instruction_groups(segments):
         # fragment. Never separate a leading/trailing qualification.
         if len({q["at"] for q in refs}) != len(refs):
             continue
-        if any(_dependent_window(q["text"]) for q in refs):
-            continue
-        for quote in refs:
-            yield [quote]
+        # Split only between two independent windows. A dependent window
+        # stays joined to both neighbours, so its qualification is never
+        # separated; a joined run that is still too long is skipped later.
+        dependent = [bool(_dependent_window(q["text"])) for q in refs]
+        run = [refs[0]]
+        for i in range(1, len(refs)):
+            if dependent[i - 1] or dependent[i]:
+                run.append(refs[i])
+            else:
+                yield run
+                run = [refs[i]]
+        yield run
 
 
 def _dependent_window(line):
@@ -67,6 +78,7 @@ def _dependent_window(line):
 
 
 def extract_steps(obs):
+    from .s12_grounding import is_fragment, review_question
     steps = []
     for refs in _instruction_groups(obs["segments"]):
         text = " ".join(x["text"] for x in refs)
@@ -82,19 +94,28 @@ def extract_steps(obs):
                 "equal parts" in s["instruction"].lower() for s in steps[-2:]):
             continue
         if steps and steps[-1]["instruction"].casefold() == text.casefold():
-            continue
+            # Drop only an ASR repeat: no other speech between the quotes and
+            # a short pause. A later separate addition keeps its own step.
+            before, after = steps[-1]["evidence"][-1]["at"], refs[0]["at"]
+            end = max((s["end"] for s in obs["segments"] if s["start"] == before), default=before)
+            if after - end <= 2 and not any(before < s["start"] < after for s in obs["segments"]):
+                continue
         cue = spoken_cue(text)
         step = dict(id=f"s{len(steps)+1}", instruction=text,
                     cue=cue or REPLAY,
                     evidence=[{k:r[k] for k in ("source","at","text")} for r in refs])
         if info["negated"] and not cue:
-            step["cue"] = "Listen for what to stop or avoid before continuing."
+            step["cue"] = STOP_REVIEW
         if cue and info["vague"] and not classify(text.replace(cue, "", 1))["vague"]:
             step["question"] = "What should I look for before moving on?"
         elif info["vague"]:
             step["question"] = "How much did the cook mean here?"
         elif measured and not named_measurement(text):
             step["question"] = "Which ingredients and amounts did the cook mean?"
+        if is_fragment(refs[-1]["text"]):
+            # The quote stops on a dangling word. Keep it verbatim and ask
+            # for the missing part instead of an amount or texture.
+            step["question"] = review_question(text)
         steps.append(step)
         if len(steps) == 30:
             break
@@ -254,7 +275,7 @@ def build(obs, folder, *, vision=True, detailed=False):
                 continue
             step["evidence"].append(dict(source="visual", at=frame["at"], text=visible))
             if step["cue"] == REPLAY and verb != "gesture":
-                step["cue"] = "A nearby frame also suggests this action. Check the video for the stopping point."
+                step["cue"] = ACTION_REVIEW
             recipe["draft"] = "matched"
     except (RuntimeError, ValueError, ImportError, OSError, KeyError, IndexError):
         failed = True

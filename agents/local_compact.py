@@ -3,9 +3,10 @@ import base64
 import json
 import re
 
-from . import brief, draft, engine, ollama_local, rescue
+from . import brief, draft, engine, ollama_local, rescue, s12_grounding
 from .compact_vision import CompactVision, installation
 from .cues import spoken_cue
+from .ingredients import ALIASES, foods
 
 
 def _object(fields):
@@ -66,17 +67,18 @@ def _description_matches(step, seen):
                "brown smooth soft bright clear thick thin evenly everything together")
     excluded = rescue._VISUAL_STATES | rescue._cue_stems(generic)
     text = step["instruction"] + " " + step["cue"]
-    aliases = {"दाल": "lentils dal", "चाय": "tea", "आटा": "dough flour", "पनीर": "paneer",
-               "आलू": "potato potatoes", "टमाटर": "tomato tomatoes", "दूध": "milk", "पानी": "water",
-               "प्याज": "onions onion", "चावल": "rice", "तेल": "oil", "चीनी": "sugar"}
-    words = set(rescue._words(text))
-    subjects = set()
-    for hindi, english in aliases.items():
-        names = {hindi, *english.split()}
-        if names & words:
-            subjects.update(rescue._stem(w) for w in names)
-    if not subjects:
-        subjects = rescue._cue_stems(text) - excluded
+    # Check the food named by the cue before other foods in the instruction.
+    targets = foods(step["cue"]) or foods(step["instruction"])
+    if targets:
+        for key in targets:
+            names = ALIASES[key]
+            if key == "flour":
+                names = names | {"dough"}
+            found, denied = rescue._cue_mentions(seen, {rescue._stem(w) for w in names})
+            if not found or denied:
+                return False
+        return True
+    subjects = rescue._cue_stems(text) - excluded
     found, denied = rescue._cue_mentions(seen, subjects)
     return found and not denied
 
@@ -181,6 +183,12 @@ class CompactLocal:
             task = ("Give the dish title and summarize each line as a short cooking command. "
                     "Use ONLY that line. Omit quantities and times. Use '-' for chatter or unclear lines.")
         answer = self._ask("compose", self._prefix() + task, fields, min(800, 56 + 28 * len(self.sources)))
+        # A model verdict cannot fill in the end of a recording. Apply the
+        # same fragment checks to the default English path as to the opt-in
+        # engine. Keep original segments intact for citation and verification.
+        if not self.extractive:
+            shown, fragments, dropped = s12_grounding.prepare(segments)
+            fragment_text = {s["id"]: s["text"].strip() for s in shown if s["id"] in fragments}
         steps = []
         for key, seg in self.sources.items():
             text, value = seg["text"].strip(), answer[key].strip()
@@ -191,12 +199,16 @@ class CompactLocal:
                 command = text
                 cue, question = _checkpoint(text, value)
             else:
-                command = value
+                if key in dropped:
+                    continue
+                command = fragment_text.get(key, value)
                 cue = spoken_cue(text)
                 if len(command) < 4 or re.search(r"\d|https?:|<|>", command):
                     continue
                 if not cue:
                     cue, question = ASK, "What should this look like before moving on?"
+                if key in fragments:
+                    cue, question = ASK, s12_grounding.review_question(command)
             if command in self.refs or len(command) > 300:
                 continue
             verb = draft._spoken_action(seg["text"])
