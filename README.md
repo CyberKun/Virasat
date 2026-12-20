@@ -20,8 +20,8 @@ When someone says *thoda sa* while pouring, the camera helps locate the gesture.
 
 <table>
   <tr>
-    <th width="33%">Local video selection</th>
-    <th width="33%">Public action replay</th>
+    <th width="33%">Local upload</th>
+    <th width="33%">Public replay</th>
     <th width="33%">Public family note</th>
   </tr>
   <tr>
