@@ -10,7 +10,7 @@ Use an original or explicitly licensed narrated video. Confirm permission for an
 
 ## Show AWS Strands running locally
 
-On 20 December 2026, we ran the command below on the [validated build](recipe-validation.md) with Strands Agents SDK 1.70.0, Whisper Tiny and local Qwen3-VL 2B. Full generation returned two steps in 30.58 seconds. The photo check returned uncertain in 13.56 seconds. These elapsed times include work outside the model calls.
+On 20 December 2026, we ran the command below on the [validated build](recipe-validation.md) with Strands Agents SDK 1.70.0, Whisper Tiny and local Qwen3-VL 2B. Full recipe generation produced two steps in 30.58 seconds. Cooking Rescue reviewed the photo in 13.56 seconds and withheld a recommendation. Both times include processing outside the model calls.
 
 | Role | Task | Recorded model call | Execution path |
 | --- | --- | ---: | --- |
@@ -33,7 +33,8 @@ $env:VIRASAT_WHISPER_MODEL = (Resolve-Path media/models/faster-whisper-tiny).Pat
 
 Look for four successful `LIVE` roles on `strands-compact-agent` and a zero
 exit code. Use `--photo <path-to-jpeg>` to supply a specific comparison photo.
-An uncertain decision means the cook still needs to check the cue.
+The API decision `uncertain` appears in the app as **Can’t tell from this photo**.
+Show the explanation and the **Retake the photo** option. The cook can also replay the original action.
 The `--offline` option exercises mocked replies. Keep it out of the live demo.
 See the [validation report](local-integrations.md) for scope and timings.
 
@@ -83,11 +84,13 @@ speech  68.43s  Combine them.
 visual  68.50s  whisking
 ```
 
-Timing and wording vary. If the trace line is absent, check the model and environment settings. An SDK version banner alone cannot establish the call. If the run reports no match, show the uncertainty or retry with the licensed clip. Close the demo shell when finished.
+Timing and wording vary. Verify the SDK call using the trace line. If only the version banner appears, check the model and environment settings. If the run finds no match, show that outcome and replay the source clip. Close the demo shell when finished.
 
 **Suggested narration.** “AWS’s open-source Strands Agents SDK sends a selected frame to Qwen running locally through Ollama. We can replay the whisking just after the cook says ‘Combine them.’ That helps us locate the action. The amount is still a question for the cook.”
 
 ## Demo chapters
+
+These timings describe the 2:58 local reference cut. Use the published edit’s actual timestamps when preparing YouTube chapters.
 
 | Time | Show |
 | --- | --- |

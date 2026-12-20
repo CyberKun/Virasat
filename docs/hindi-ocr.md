@@ -55,7 +55,7 @@ Use the caption timestamp to check the on-screen text and the replay button unde
 
 ### Beyond the winter recipe
 
-The local speech, quick and detailed modes also ask about missing information in other dishes. The prompts use the cited speech and link to a speech timestamp. They never fill in a family answer.
+In **Spoken notes only**, **Cooking notes** and **Detailed notes**, each clarification question links back to the cook’s words. Replay that moment, then ask the family for the detail you need. The answer stays blank until someone adds it.
 
 | Spoken example | What the reader asks about |
 | --- | --- |

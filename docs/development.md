@@ -4,10 +4,18 @@
 
 ## Choose an upload mode
 
-- Cooking notes extracts timestamped sentences and asks local Qwen about one visible action when it finds a matching frame. An action match does not verify an amount or establish when cooking is complete.
-- Detailed notes is under **Other options** on the local upload page. It checks up to three different steps, one frame per call. Each step keeps its own spoken and visual timestamps. A gesture can be replayed to ask the family about a quantity. It cannot measure that quantity. [Timing and selection rules](../evaluation/adaptive.md)
-- Spoken notes skips vision. All three notes modes use phrase matching and may omit directions or retain transcription errors. Notes are drafts, with pan checks disabled.
-- Full recipe generates steps, checks them against the recording and enables live photo checks. On supported Windows installs the local Qwen runner keeps Hindi directions in the cook’s transcribed words and selects checkpoints for review. Transcription errors can carry through. Repeated on-screen measurements are retained separately. If generation fails, spoken notes are shown when available. A clip without usable spoken directions may fail. See [current results](recipe-validation.md) and the [test procedure](full-validation.md).
+| Mode | When to use it | What Virasat checks |
+| --- | --- | --- |
+| Cooking notes | Find an instruction quickly | Timestamps spoken directions and asks local Qwen about one visible action when a matching frame is available. |
+| Detailed notes | Compare several gestures | Checks up to three steps, one frame per call. Speech and images keep separate timestamps. |
+| Spoken notes only | Review the cook’s words alone | Extracts spoken directions without running the vision model. |
+| Full recipe · experimental | Cook along and review a photo | Generates steps, checks their sources and enables Cooking Rescue. |
+
+**Cooking notes** is the default. Find the other three modes under **Other options**. All three note modes use phrase matching and produce drafts without photo checks. They can miss instructions. Review each draft against the recording.
+
+On supported Windows installations, the local Qwen runner keeps Hindi directions in the cook’s transcribed words and selects checkpoints for review. Transcription errors can carry through. The app keeps repeated on-screen measurements separate. If Full recipe generation fails, the app shows spoken notes when available. A clip without usable spoken directions may produce no result.
+
+[Frame selection rules](../evaluation/adaptive.md) · [Current results](recipe-validation.md) · [Test procedure](full-validation.md)
 
 ## Development server and tests
 
@@ -21,7 +29,10 @@ From the repository root with Python 3.12 run `python -m unittest -v` and `pytho
 The local API is for a single developer on loopback. Keep the server private. See contracts/ for sample responses.
 
 ## Evidence checks
-The API checks for nonempty evidence and matches quoted speech to timestamped segments or visual citations to frame timestamps. These checks do not establish that a visual interpretation or cooking instruction is correct. The cook should verify ambiguous steps.
+
+The API requires evidence for each step. It checks quoted words against timestamped speech and visual citations against frame times. A matching timestamp establishes where to look. Replay the clip to judge whether the instruction matches the action.
+
+Cooking Rescue maps `uncertain` to **Can’t tell from this photo**. A completed model review and a fallback after a model error can both produce this value. Check the execution record before counting a call as successful. See the [photo comparison](baseline-validation.md) for examples.
 
 ## Benchmark fixtures
 
