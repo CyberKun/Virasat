@@ -2,7 +2,7 @@
 
 When Dadi says “thoda sa” over a pot of gajar ka halwa, the spoon tells part of the story. On your first winter away from home, finding that gesture in a long recording is hard with one hand on the pan. Virasat turns narrated cooking videos into recipe steps you can replay, correct and keep.
 
-[Open Winter Kitchen](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/) · [Try the interactive walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) · [Reproduce the AWS Strands call](demo-runbook.md#show-aws-strands-running-locally)
+[Watch the demo on YouTube (2:54)](https://youtu.be/KZwVDPrAPpI) · [Open Winter Kitchen](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/) · [Try the interactive walkthrough](https://virasat-winter-kitchen.aditya-2896.chatgpt.site/?view=walkthrough) · [Reproduce the AWS Strands call](demo-runbook.md#show-aws-strands-running-locally)
 
 ## What the camera adds
 
@@ -11,6 +11,8 @@ Which ingredient went in? In [step 8 of the reviewed halwa example](../contracts
 Virasat gives the speech, labels and gesture their own timestamps. When a measurement or stopping point needs confirmation, **Dadi’s Andaaza** prompts the cook to ask the family. Their answer stays beside the original evidence. The browser saves text and timestamps only.
 
 ## Where AWS fits
+
+[Jump to the local Strands run at 1:46](https://youtu.be/KZwVDPrAPpI?t=106)
 
 We used the [AWS open-source Strands Agents SDK](demo-runbook.md#show-aws-strands-running-locally) with local Qwen3-VL 2B. Three calls examined a frame, drafted a recipe and verified its evidence. A fourth reviewed a photo and withheld a recommendation. We verified all four calls in the execution log.
 
@@ -31,4 +33,4 @@ The [public walkthrough](public-qa.md) uses prepared evidence. [Run Virasat loca
 
 ## Credits
 
-We used Kiro and OpenAI ChatGPT/Codex for planning, implementation, testing, debugging and documentation. Gemini assisted with review. Our original code is [MIT licensed](../LICENSE). The walkthrough uses the first 75 seconds of [*Cooking with Laura Homemade Pasta*](https://commons.wikimedia.org/wiki/File:Cooking_with_Laura_Homemade_Pasta.webm) by Northampton Community Television, trimmed, transcoded, transcribed and captioned under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). [Media credits](media-validation.md) · [Demo recording checklist](demo-runbook.md)
+We used Kiro and OpenAI ChatGPT/Codex for planning, implementation, testing, debugging and documentation. Gemini assisted with review. Our original code is [MIT licensed](../LICENSE). The walkthrough uses the first 75 seconds of [*Cooking with Laura Homemade Pasta*](https://commons.wikimedia.org/wiki/File:Cooking_with_Laura_Homemade_Pasta.webm) by Northampton Community Television, trimmed, transcoded, transcribed and captioned under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). [Media credits](media-validation.md) · [Local demo runbook](demo-runbook.md)

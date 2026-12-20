@@ -90,7 +90,7 @@ Timing and wording vary. Verify the SDK call using the trace line. If only the v
 
 ## Demo chapters
 
-These timings describe the 2:58 local reference cut. Use the published edit’s actual timestamps when preparing YouTube chapters.
+[Watch the demo on YouTube (2:54)](https://youtu.be/KZwVDPrAPpI). The timings below apply only to the 2:58 local reference cut.
 
 | Time | Show |
 | --- | --- |
@@ -103,5 +103,3 @@ These timings describe the 2:58 local reference cut. Use the published edit’s 
 | 2:39–2:58 | Return to Laura’s original words and credit the recording, Kokoro-82M narration and original score. |
 
 The public walkthrough uses saved evidence. Uploads and photo checks run locally. Credit [Cooking with Laura Homemade Pasta](https://commons.wikimedia.org/wiki/File:Cooking_with_Laura_Homemade_Pasta.webm) by Northampton Community Television, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), first 75 seconds remuxed. List any further edits and [other media credits](media-validation.md).
-
-Keep the final video under three minutes. Upload it to YouTube as public or unlisted, check playback while signed out and add the verified URL to the README.
